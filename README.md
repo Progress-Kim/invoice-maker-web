@@ -69,7 +69,7 @@ python3 -m http.server 8000
 ```bash
 python3 tests/check_static.py   # 메타데이터·마크업·후원 설정·i18n 키 정적 검사
 python3 tests/run_core.py       # 기존 발행기 기능 회귀 (260개)
-python3 tests/run_support.py    # GeoIP 분기·후원 모달·계좌 복사 (307개)
+python3 tests/run_support.py    # GeoIP 분기·후원 모달·계좌 복사 (313개)
 python3 tests/run_i18n.py       # 7개 국어 사전·판별·화면·계산서·PNG (533개)
 ```
 
