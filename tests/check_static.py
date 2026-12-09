@@ -58,8 +58,10 @@ if m:
     for key in ('tossUrl', 'kakaoUrl', 'bankName', 'accountNumber', 'accountHolder',
                 'buyMeACoffeeUrl', 'kofiUrl', 'paypalUrl'):
         chk('SUPPORT_CONFIG.%s' % key, ("%s:" % key) in block)
-    chk('기본값은 모두 빈 문자열', len(re.findall(r":\s*''", block)) == 8,
+    chk('비어 있는 값은 7개 (BMC 링크만 채움)', len(re.findall(r":\s*''", block)) == 7,
         re.findall(r"(\w+):\s*'([^']*)'", block))
+    chk('배포본 BMC 링크', "buyMeACoffeeUrl: 'https://buymeacoffee.com/SB74'" in block,
+        re.findall(r"buyMeACoffeeUrl:\s*'([^']*)'", block))
     chk('SUPPORT_CONFIG.banks 배열', bool(re.search(r'banks:\s*\[', block)))
     for bank, acc in (('토스뱅크', '1001-8520-7715'), ('카카오뱅크', '7777-02-7043424')):
         chk('계좌 %s %s' % (bank, acc), bank in block and acc in block)

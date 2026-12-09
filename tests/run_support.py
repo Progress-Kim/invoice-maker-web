@@ -94,6 +94,7 @@ def run_simple(name, plan, lang, expect, cache=None, no_fetch=False, extra_steps
         c.step('__S.copyLegacyAfter();')
         c.step('__S.copyNoNameAfter();')
         c.step('__S.shippedKr();')
+        c.step('__S.shippedGlobal();')
         c.step('__S.copyFirst();')
         c.step('__S.copyFirstAfter();')
         c.step('__S.copySecond();')

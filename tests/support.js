@@ -49,6 +49,22 @@ function krRestore(){
   c.banks = JSON.parse(JSON.stringify(s.banks || []));
   return c;
 }
+/* 해외 후원 설정을 완전히 비운다 */
+function glEmpty(){
+  var g = cfg().global;
+  g.buyMeACoffeeUrl = '';
+  g.kofiUrl = '';
+  g.paypalUrl = '';
+  return g;
+}
+function glRestore(){
+  var s = (__shipped && __shipped.global) || {};
+  var g = cfg().global;
+  g.buyMeACoffeeUrl = s.buyMeACoffeeUrl || '';
+  g.kofiUrl = s.kofiUrl || '';
+  g.paypalUrl = s.paypalUrl || '';
+  return g;
+}
 
 globalThis.__S = {
   /* ---------- 0. 배포본 설정값 기록 (이후 단계에서 복원) ---------- */
@@ -141,6 +157,7 @@ globalThis.__S = {
     ok('국내 탭 안내 한글', el('supNote').textContent.indexOf('후원은 전적으로 선택') === 0, el('supNote').textContent);
   },
   emptyGlobal: function(){
+    glEmpty();
     API().supportSelectTab('global', true);
     var h = supHTML();
     eq('빈 해외 탭: 링크 0개', supLinks().length, 0);
@@ -271,6 +288,20 @@ globalThis.__S = {
       for (var i = 0; i < nodes.length; i++) ids.push(nodes[i].getAttribute('id'));
       return ids.length === 2 && ids[0] !== ids[1] && ids[0] === 'supAcctNo0' && ids[1] === 'supAcctNo1';
     })());
+  },
+  /* ---------- 6-3. index.html 에 실제로 넣은 해외 링크 ---------- */
+  shippedGlobal: function(){
+    glRestore();
+    eq('배포본 BMC URL', String(cfg().global.buyMeACoffeeUrl), 'https://buymeacoffee.com/SB74');
+    API().supportSelectTab('global', true);
+    var a = supLinks();
+    var h = supHTML();
+    eq('배포본 해외 탭: 링크 1개', a.length, 1);
+    eq('배포본 BMC 링크 href', a[0].getAttribute('href'), 'https://buymeacoffee.com/SB74');
+    ok('배포본 BMC 카드 활성', String(a[0].className).indexOf('is-off') < 0, String(a[0].className));
+    eq('배포본 해외 탭: 비활성 카드 2개', supOffs().length, 2);
+    eq('배포본 해외 탭: Coming soon 2개', (h.match(/Coming soon/g) || []).length, 2);
+    API().supportSelectTab('kr', true);
   },
   copyFirst: function(){
     clipStub();
