@@ -1,0 +1,77 @@
+# 🧾 계산서 발행기 (웹 버전)
+
+무료 온라인 계산서·거래명세서 발행기 — 회원가입 없이 브라우저에서 바로 쓰고, 입력한 내용은 서버로 전송되지 않고 이 브라우저(localStorage)에만 저장됩니다.
+
+- 주소: <https://progress-kim.github.io/invoice-maker-web/>
+- 단일 파일: `index.html` (CSS·JS·아이콘 모두 인라인, 외부 라이브러리 0개)
+- 주제: 거래명세서 / 청구서 / 간이영수증, 부가세 별도·포함·면세, 일반·서비스·할인 표기, 품목 즐겨찾기, 환율·환산과 목표 합계 역산, 빨간 도장 미리보기, 2x PNG 저장, 다크 모드
+
+## 후원 링크 넣기 (1분)
+
+`index.html` 안의 `SUPPORT_CONFIG` 한 곳만 고치면 됩니다.
+
+```js
+var SUPPORT_CONFIG = {
+  kr: {
+    tossUrl: 'https://toss.me/아이디',            // 토스 송금 링크
+    kakaoUrl: 'https://qr.kakaopay.com/xxxxxxx',  // 카카오페이 송금 링크
+    bankName: '국민은행',
+    accountNumber: '123456-01-234567',
+    accountHolder: '김승빈'
+  },
+  global: {
+    buyMeACoffeeUrl: 'https://www.buymeacoffee.com/아이디',
+    kofiUrl: 'https://ko-fi.com/아이디',
+    paypalUrl: 'https://paypal.me/아이디'
+  }
+};
+```
+
+- 값을 `''`로 두면 해당 버튼은 **“링크 준비 중” / “Coming soon”** 비활성 카드로 표시됩니다. 깨진 링크(`href="#"`)는 생기지 않습니다.
+- `http://` 또는 `https://`로 시작하는 주소만 링크로 쓰입니다.
+- 후원 모달은 접속 국가(IP)를 한 번 확인해 **국내 후원 / Global** 탭을 자동으로 골라 열어 줍니다. 방문자는 언제든 탭을 바꿀 수 있습니다.
+
+접속 국가 확인 순서: `sessionStorage.geo_country` 캐시 → `https://api.country.is/` (2.5초 제한) → `https://ipapi.co/country/` → 브라우저 언어(`ko*` → 국내) → 해외.
+
+## GitHub Pages 켜기
+
+1. 이 폴더를 `invoice-maker-web` 저장소로 push
+2. GitHub → **Settings → Pages**
+3. **Build and deployment → Source: Deploy from a branch**, Branch: `main` / 폴더: `/ (root)` → **Save**
+4. 1~2분 뒤 `https://<아이디>.github.io/invoice-maker-web/` 접속
+
+`.nojekyll` 파일이 있어 Jekyll 처리 없이 그대로 올라갑니다.
+
+> 카톡·SNS 공유 미리보기에 큰 이미지를 넣고 싶다면 `og-image.png`(권장 1200×630)을 추가하고 `<head>`에 `<meta property="og:image" content="https://progress-kim.github.io/invoice-maker-web/og-image.png">` 한 줄을 넣으면 됩니다.
+
+## 로컬에서 보기
+
+```bash
+python3 -m http.server 8000
+# http://localhost:8000/
+```
+
+> `file://`로 열어도 화면은 뜨지만, 그 경우 클립보드 복사와 GeoIP 요청이 브라우저 보안 정책에 막힐 수 있습니다.
+
+## 테스트
+
+```bash
+python3 tests/check_static.py   # 메타데이터·마크업·후원 설정 정적 검사
+python3 tests/run_core.py       # 기존 발행기 기능 회귀 (260개)
+python3 tests/run_support.py    # GeoIP 분기·후원 모달 (278개)
+```
+
+QuickJS(`pip install quickjs`)와 DOM 스텁(`tests/domstub.js`)으로 브라우저 없이 실행합니다.
+
+## 파일
+
+```
+index.html            앱 전체 (배포 대상)
+.nojekyll             GitHub Pages 용
+tests/                정적 검사 + QuickJS 회귀 테스트
+```
+
+## 개인정보
+
+- 계산서·상인 정보는 `localStorage`에만 저장되며 어디로도 전송되지 않습니다.
+- 후원 모달을 열 때(정확히는 페이지 로드 시) 접속 국가 확인을 위해 IP가 `api.country.is`(실패 시 `ipapi.co`)에 한 번 조회되고, 결과 국가 코드만 `sessionStorage`에 남습니다.
