@@ -105,6 +105,37 @@ chk('Pretendard / JetBrains Mono', "'Pretendard'" in html and "'JetBrains Mono'"
 chk('tabular-nums', 'tabular-nums' in html)
 chk('임시 표식 없음', not re.search(r'TODO|FIXME|placeholder_token', html))
 
+# ---------- 다국어 (ko · en · ja · zh · es · fr · de) ----------
+chk('LANGS 7개', bool(re.search(r"var LANGS = \['ko', 'en', 'ja', 'zh', 'es', 'fr', 'de'\]", script)))
+chk('LANG_KEY = ui_lang', "LANG_KEY = 'ui_lang'" in script)
+chk('언어 선택기', 'id="langSel"' in html and all(('value="%s"' % l) in html for l in ('ko', 'en', 'ja', 'zh', 'es', 'fr', 'de')))
+chk('언어 선택기 컴팩트', '.lang-sel{' in html and 'flex:0 0 auto' in html)
+chk('헤드라인 줄바꿈 방지', '.brand h1{' in html and 'text-overflow:ellipsis' in html)
+chk('data-i18n 표식', html.count('data-i18n=') >= 40, html.count('data-i18n='))
+chk('GeoIP 국가→언어 표', 'LANG_BY_COUNTRY' in script and "MX: 'es'" in script and "CH: 'de'" in script)
+chk('브라우저 언어 판별', 'function langFromBrowser' in script and 'LANG_BY_BROWSER' in script)
+_names = ['ko', 'en', 'ja', 'zh', 'es', 'fr', 'de']
+chk('I18N 7개 언어', all(re.search(r'\n%s: \{' % n, script) for n in _names),
+    [n for n in _names if not re.search(r'\n%s: \{' % n, script)])
+_ko = re.search(r'\nko: \{(.*?)\n\},', script, re.S)
+chk('ko 사전 블록', bool(_ko))
+if _ko:
+    _keys = set(re.findall(r"'([A-Za-z0-9_.]+)':", _ko.group(1)))
+    _used = set(re.findall(r'data-i18n="([A-Za-z0-9_.]+)"', html))
+    _used |= set(re.findall(r'data-i18n-ph="([A-Za-z0-9_.]+)"', html))
+    _used |= set(re.findall(r'data-i18n-aria="([A-Za-z0-9_.]+)"', html))
+    _used |= set(re.findall(r"tr\('([A-Za-z0-9_.]+)'", script))
+    _used = {k for k in _used if not k.endswith('.')}
+    _missing = sorted(k for k in _used if k not in _keys)
+    chk('쓰는 i18n 키가 모두 사전에 있음', not _missing, _missing[:8])
+    chk('키 수 200개 이상', len(_keys) >= 200, len(_keys))
+chk('언어별 제목 변경', "document.title = tr('app.docTitle')" in script)
+chk('계산서 HTML 번역', "tr('sheet.colName')" in script and "tr('sheet.colAmount')" in script)
+chk('PNG 라벨 번역', "var heads = [tr('sheet.colName')" in script)
+chk('PNG 다국어 폰트', "'Hiragino Sans'" in script and "'Microsoft YaHei'" in script)
+chk('GeoIP 언어 자동 전환', "setLang(nextLang, false, false)" in script)
+chk('수동 선택 고정', 'if (!langState.manual' in script and "lsRawSet(LANG_KEY, code)" in script)
+
 # ---------- id 중복 · $() 참조 ----------
 ids = re.findall(r'\sid="([^"]+)"', html)
 dups = sorted({i for i in ids if ids.count(i) > 1})

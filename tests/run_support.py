@@ -39,6 +39,8 @@ class Case:
 
         ctx = self.ctx = quickjs.Context()
         ctx.eval(STUB)
+        # 화면 언어는 한국어로 고정 (이 스위트는 후원 모달의 한국어 문구를 검사한다)
+        ctx.eval('localStorage.setItem("ui_lang", "ko");')
         ctx.eval(PRELUDE)
         ctx.eval(SUPPORT)
         ctx.eval('setLanguage(%s);' % json.dumps(lang))

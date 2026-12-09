@@ -115,6 +115,7 @@ __El.prototype.addEventListener = function(t, fn){ (this._listeners[t] = this._l
 __El.prototype.removeEventListener = function(){};
 __El.prototype.focus = function(){ document.activeElement = this; __fire(this, 'focus'); };
 __El.prototype.blur = function(){ if (document.activeElement === this) document.activeElement = null; __fire(this, 'blur'); };
+__El.prototype.click = function(){ __fire(this, 'click'); };
 __El.prototype.querySelectorAll = function(sel){ return __walkAll(this, sel); };
 __El.prototype.querySelector = function(sel){ return __walkFirst(this, sel); };
 __El.prototype.closest = function(sel){

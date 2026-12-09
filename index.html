@@ -124,22 +124,56 @@ h1,h2,h3,p{margin:0;}
   .topbar{background:rgba(18,18,16,.9);}
 }
 .topbar-inner{max-width:1080px;margin:0 auto;padding:0 16px;}
-.brand{display:flex;align-items:center;gap:10px;padding:12px 0 10px;}
+.brand{display:flex;align-items:center;gap:8px;padding:12px 0 10px;min-width:0;}
 .brand-mark{
   width:26px;height:26px;
   color:var(--stamp);
   flex:0 0 auto;
 }
 .brand-mark svg{width:100%;height:100%;display:block;}
-.brand h1{font-size:17px;font-weight:800;letter-spacing:-.03em;}
+.brand h1{
+  flex:1 1 auto;
+  min-width:0;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:-.03em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
 .brand .today{
-  margin-left:auto;
+  flex:0 0 auto;
   font-family:var(--mono);
   font-size:11px;
   color:var(--ink-3);
   letter-spacing:.02em;
   white-space:nowrap;
 }
+
+/* ============ language selector (header) ============ */
+.lang-sel{
+  flex:0 0 auto;
+  -webkit-appearance:none;
+  appearance:none;
+  border:1px solid var(--line-2);
+  border-radius:999px;
+  background:var(--sheet);
+  color:var(--ink-2);
+  padding:5px 3px;
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:0;
+  line-height:1.25;
+  text-align:center;
+  text-align-last:center;
+  cursor:pointer;
+  min-width:0;
+  max-width:64px;
+}
+.lang-sel:hover{border-color:var(--navy);color:var(--navy);}
+.lang-sel:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
+html:not([lang="ko"]) .krw-word{display:none;}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;}
 .tab{
   position:relative;
@@ -175,7 +209,7 @@ h1,h2,h3,p{margin:0;}
   display:inline-flex;
   align-items:center;
   gap:4px;
-  margin-left:8px;
+  margin-left:0;
   padding:5px 9px;
   border:1px solid var(--line-2);
   border-radius:999px;
@@ -502,7 +536,8 @@ textarea.input{resize:vertical;min-height:66px;line-height:1.5;}
   text-align:right;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;
 }
 .fx-rate input:focus{outline:0;}
-.fx-rate em{font-style:normal;color:var(--ink-3);font-size:10px;flex:0 0 auto;}
+.fx-rate em{font-style:normal;color:var(--ink-3);font-size:10px;flex:0 0 auto;white-space:nowrap;}
+.fx-rate > span{flex:0 0 auto;white-space:nowrap;}
 .fx-note{margin:7px 0 0;font-size:10.5px;line-height:1.45;color:var(--ink-3);letter-spacing:-.01em;}
 .fx-note b{color:var(--ink-2);font-weight:700;}
 .fx-sum{margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-2);letter-spacing:-.02em;}
@@ -1194,6 +1229,7 @@ a.sup-btn:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
 @media (max-width:560px){
   .site-foot .foot-line{flex-direction:column;gap:1px;}
   .site-foot .dot{display:none;}
+  .site-foot .nw{white-space:normal;}
 }
 .site-foot .foot-support{
   border:0;
@@ -1265,7 +1301,9 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
 @media (max-width:430px){
   .brand .today{display:none;}
   .brand{padding:11px 0 9px;}
-  .support-btn{margin-left:auto;padding:5px 8px;font-size:11.5px;}
+  .support-btn{padding:5px 6px;font-size:11.5px;}
+  .support-btn .support-btn-t{display:none;}
+  .brand h1{font-size:16px;}
 }
 @media (max-width:370px){
   .parties{grid-template-columns:minmax(0,1fr);}
@@ -1291,16 +1329,25 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
           <text x="50" y="68" text-anchor="middle" font-size="54" font-weight="700" fill="currentColor" font-family="'Hahmlet', serif">계</text>
         </svg>
       </span>
-      <h1>계산서 발행기</h1>
+      <h1 id="appTitle" data-i18n="app.title">계산서 발행기</h1>
       <span class="today mono" id="todayLabel">2026.12.09</span>
-      <button type="button" class="support-btn" id="btnSupport" aria-haspopup="dialog" aria-controls="supportModal">
-        <span aria-hidden="true">☕</span><span class="support-btn-t">후원하기</span>
+      <select class="lang-sel" id="langSel" title="Language · 언어" aria-label="언어 선택 · Language" data-i18n-aria="lang.aria">
+        <option value="ko">KO</option>
+        <option value="en">EN</option>
+        <option value="ja">JA</option>
+        <option value="zh">ZH</option>
+        <option value="es">ES</option>
+        <option value="fr">FR</option>
+        <option value="de">DE</option>
+      </select>
+      <button type="button" class="support-btn" id="btnSupport" aria-haspopup="dialog" aria-controls="supportModal" aria-label="후원하기" data-i18n-aria="support.btn">
+        <span aria-hidden="true">☕</span><span class="support-btn-t" data-i18n="support.btn">후원하기</span>
       </button>
     </div>
-    <nav class="tabs" aria-label="화면 선택">
-      <button type="button" class="tab is-on" data-tab="create" aria-selected="true">새 계산서</button>
-      <button type="button" class="tab" data-tab="history" aria-selected="false">발행 내역 <span class="tab-n" id="tabCount">0</span></button>
-      <button type="button" class="tab" data-tab="supplier" aria-selected="false">내 정보</button>
+    <nav class="tabs" aria-label="화면 선택" data-i18n-aria="nav.label">
+      <button type="button" class="tab is-on" data-tab="create" aria-selected="true"><span data-i18n="tab.create">새 계산서</span></button>
+      <button type="button" class="tab" data-tab="history" aria-selected="false"><span data-i18n="tab.history">발행 내역</span> <span class="tab-n" id="tabCount">0</span></button>
+      <button type="button" class="tab" data-tab="supplier" aria-selected="false"><span data-i18n="tab.supplier">내 정보</span></button>
     </nav>
   </div>
 </header>
@@ -1313,119 +1360,119 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
       <div class="create-main">
 
     <section class="block">
-      <div class="block-head"><span class="block-no">01</span><h2>서류</h2><span class="aside" id="typeHint">거래명세서</span></div>
-      <div class="seg" role="group" aria-label="문서 종류" data-seg="type">
-        <button type="button" class="seg-btn is-on" data-v="statement">거래명세서</button>
-        <button type="button" class="seg-btn" data-v="invoice">청구서</button>
-        <button type="button" class="seg-btn" data-v="receipt">간이영수증</button>
+      <div class="block-head"><span class="block-no">01</span><h2 data-i18n="block.doc">서류</h2><span class="aside" id="typeHint">거래명세서</span></div>
+      <div class="seg" role="group" aria-label="문서 종류" data-i18n-aria="doc.typeAria" data-seg="type">
+        <button type="button" class="seg-btn is-on" data-v="statement" data-i18n="doc.statement">거래명세서</button>
+        <button type="button" class="seg-btn" data-v="invoice" data-i18n="doc.invoice">청구서</button>
+        <button type="button" class="seg-btn" data-v="receipt" data-i18n="doc.receipt">간이영수증</button>
       </div>
-      <div class="seg" role="group" aria-label="부가세 방식" data-seg="vat">
-        <button type="button" class="seg-btn is-on" data-v="exclusive">부가세 별도</button>
-        <button type="button" class="seg-btn" data-v="inclusive">부가세 포함</button>
-        <button type="button" class="seg-btn" data-v="exempt">면세</button>
+      <div class="seg" role="group" aria-label="부가세 방식" data-i18n-aria="vat.modeAria" data-seg="vat">
+        <button type="button" class="seg-btn is-on" data-v="exclusive" data-i18n="vat.exclusive">부가세 별도</button>
+        <button type="button" class="seg-btn" data-v="inclusive" data-i18n="vat.inclusive">부가세 포함</button>
+        <button type="button" class="seg-btn" data-v="exempt" data-i18n="vat.exempt">면세</button>
       </div>
       <div class="gap-top">
-        <label class="f"><span>계산서 번호</span>
+        <label class="f"><span data-i18n="f.number">계산서 번호</span>
           <input class="input mono" id="fNumber" type="text" autocomplete="off" spellcheck="false" inputmode="text">
         </label>
       </div>
       <div class="grid-2 gap-top">
-        <label class="f"><span>발행일</span><input class="input mono" id="fIssueDate" type="date"></label>
-        <label class="f"><span>납기일 <i>선택</i></span><input class="input mono" id="fDueDate" type="date"></label>
+        <label class="f"><span data-i18n="f.issueDate">발행일</span><input class="input mono" id="fIssueDate" type="date"></label>
+        <label class="f"><span><span data-i18n="f.dueDate">납기일</span> <i data-i18n="opt">선택</i></span><input class="input mono" id="fDueDate" type="date"></label>
       </div>
     </section>
 
     <section class="block">
-      <div class="block-head"><span class="block-no">02</span><h2>공급받는 자</h2></div>
-      <label class="f"><span>상호 / 성함 <b>*</b></span>
-        <input class="input" id="fClient" type="text" placeholder="예: 한결상사" autocomplete="off">
+      <div class="block-head"><span class="block-no">02</span><h2 data-i18n="block.client">공급받는 자</h2></div>
+      <label class="f"><span><span data-i18n="f.client">상호 / 성함</span> <b>*</b></span>
+        <input class="input" id="fClient" type="text" placeholder="예: 한결상사" data-i18n-ph="ph.client" autocomplete="off">
       </label>
-      <label class="f gap-top"><span>사업자번호 <i>선택</i></span>
-        <input class="input mono" id="fClientBizNo" type="text" placeholder="000-00-00000" inputmode="numeric" autocomplete="off">
+      <label class="f gap-top"><span><span data-i18n="f.clientBizNo">사업자번호</span> <i data-i18n="opt">선택</i></span>
+        <input class="input mono" id="fClientBizNo" type="text" placeholder="000-00-00000" data-i18n-ph="ph.bizNo" inputmode="numeric" autocomplete="off">
       </label>
-      <label class="f gap-top"><span>연락처 / 이메일 <i>선택</i></span>
-        <input class="input" id="fClientContact" type="text" placeholder="010-0000-0000" autocomplete="off">
+      <label class="f gap-top"><span><span data-i18n="f.clientContact">연락처 / 이메일</span> <i data-i18n="opt">선택</i></span>
+        <input class="input" id="fClientContact" type="text" placeholder="010-0000-0000" data-i18n-ph="ph.contact" autocomplete="off">
       </label>
     </section>
 
     <section class="block">
-      <div class="block-head"><span class="block-no">03</span><h2>품목</h2><span class="aside" id="itemsCount">0개</span></div>
+      <div class="block-head"><span class="block-no">03</span><h2 data-i18n="block.items">품목</h2><span class="aside" id="itemsCount">0개</span></div>
       <div class="items" id="itemList"></div>
       <div class="row-add">
-        <button type="button" class="add-row" id="btnAddItem">＋ 품목 추가</button>
-        <button type="button" class="fav-btn" id="btnFavs" aria-expanded="false" aria-controls="favPanel">★ 즐겨찾기</button>
+        <button type="button" class="add-row" id="btnAddItem" data-i18n="btn.addItem">＋ 품목 추가</button>
+        <button type="button" class="fav-btn" id="btnFavs" aria-expanded="false" aria-controls="favPanel" data-i18n="btn.favs">★ 즐겨찾기</button>
       </div>
       <div class="fav-panel" id="favPanel" hidden>
-        <div class="fav-panel-head"><span>즐겨찾기 품목</span><button type="button" class="fav-close" id="btnFavClose" aria-label="즐겨찾기 닫기">닫기</button></div>
+        <div class="fav-panel-head"><span data-i18n="fav.title">즐겨찾기 품목</span><button type="button" class="fav-close" id="btnFavClose" aria-label="즐겨찾기 닫기" data-i18n-aria="fav.close" data-i18n="fav.close">닫기</button></div>
         <div class="fav-list" id="favList"></div>
       </div>
     </section>
 
     <section class="block" id="fxBlock">
       <div class="block-head">
-        <span class="block-no">04</span><h2>환율 · 환산</h2>
+        <span class="block-no">04</span><h2 data-i18n="block.fx">환율 · 환산</h2>
         <span class="aside">KRW · USD · RMB</span>
-        <button type="button" class="fx-fold" id="btnFxFold" aria-expanded="true" aria-controls="fxBody" aria-label="환율 환산 접기">
+        <button type="button" class="fx-fold" id="btnFxFold" aria-expanded="true" aria-controls="fxBody" aria-label="환율 환산 접기" data-i18n-aria="fx.foldAria">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>
         </button>
       </div>
       <div class="fx-body" id="fxBody">
         <div class="fx-board">
           <label class="fx-cell" data-cur="KRW">
-            <span class="fx-code">KRW <em>원</em><b class="fx-dot" data-role="anchor" hidden>기준</b></span>
-            <span class="fx-amt-wrap"><input class="fx-amt" id="fxKrwIn" type="text" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="원화 금액"><em>원</em></span>
+            <span class="fx-code">KRW <em class="krw-word">원</em><b class="fx-dot" data-role="anchor" hidden data-i18n="fx.anchor">기준</b></span>
+            <span class="fx-amt-wrap"><input class="fx-amt" id="fxKrwIn" type="text" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="원화 금액" data-i18n-aria="fx.aria.krw"><em data-i18n="cur.krw">원</em></span>
           </label>
           <label class="fx-cell" data-cur="USD">
-            <span class="fx-code">USD <em>$</em><b class="fx-dot" data-role="anchor" hidden>기준</b></span>
-            <span class="fx-amt-wrap"><input class="fx-amt" id="fxUsdIn" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="달러 금액"><em>$</em></span>
+            <span class="fx-code">USD <em>$</em><b class="fx-dot" data-role="anchor" hidden data-i18n="fx.anchor">기준</b></span>
+            <span class="fx-amt-wrap"><input class="fx-amt" id="fxUsdIn" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="달러 금액" data-i18n-aria="fx.aria.usd"><em>$</em></span>
           </label>
           <label class="fx-cell" data-cur="RMB">
-            <span class="fx-code">RMB <em>¥</em><b class="fx-dot" data-role="anchor" hidden>기준</b></span>
-            <span class="fx-amt-wrap"><input class="fx-amt" id="fxRmbIn" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="위안 금액"><em>¥</em></span>
+            <span class="fx-code">RMB <em>¥</em><b class="fx-dot" data-role="anchor" hidden data-i18n="fx.anchor">기준</b></span>
+            <span class="fx-amt-wrap"><input class="fx-amt" id="fxRmbIn" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="위안 금액" data-i18n-aria="fx.aria.rmb"><em>¥</em></span>
           </label>
         </div>
         <div class="fx-rates">
-          <label class="fx-rate"><span>1 $ =</span><input id="fxUsdKrw" type="text" inputmode="decimal" autocomplete="off" aria-label="1달러 원화 환율"><em>원</em></label>
-          <label class="fx-rate"><span>1 ¥ =</span><input id="fxRmbKrw" type="text" inputmode="decimal" autocomplete="off" aria-label="1위안 원화 환율"><em>원</em></label>
-          <label class="fx-rate"><span>1 $ =</span><input id="fxUsdRmb" type="text" inputmode="decimal" autocomplete="off" aria-label="1달러 위안 환율"><em>¥</em></label>
+          <label class="fx-rate"><span>1 $ =</span><input id="fxUsdKrw" type="text" inputmode="decimal" autocomplete="off" aria-label="1달러 원화 환율" data-i18n-aria="fx.aria.usdKrw"><em data-i18n="cur.krw">원</em></label>
+          <label class="fx-rate"><span>1 ¥ =</span><input id="fxRmbKrw" type="text" inputmode="decimal" autocomplete="off" aria-label="1위안 원화 환율" data-i18n-aria="fx.aria.rmbKrw"><em data-i18n="cur.krw">원</em></label>
+          <label class="fx-rate"><span>1 $ =</span><input id="fxUsdRmb" type="text" inputmode="decimal" autocomplete="off" aria-label="1달러 위안 환율" data-i18n-aria="fx.aria.usdRmb"><em>¥</em></label>
         </div>
         <p class="fx-sum" id="fxSumNote" hidden></p>
         <p class="fx-note" id="fxNote">두 칸만 채우면 나머지 금액과 환율이 자동으로 맞춰져요.</p>
         <div class="fx-rev">
           <div class="fx-rev-head">
-            <span>총액 → 단가 역산</span>
-            <button type="button" class="fx-link" id="btnUseTotal">현재 합계 넣기</button>
+            <span data-i18n="fx.revTitle">총액 → 단가 역산</span>
+            <button type="button" class="fx-link" id="btnUseTotal" data-i18n="fx.useTotal">현재 합계 넣기</button>
           </div>
           <div class="fx-rev-row">
-            <label class="f"><span id="fxTargetLabel">목표 합계</span>
-              <input class="input mono" id="fxTarget" type="text" inputmode="numeric" placeholder="예: 143,000" autocomplete="off">
+            <label class="f"><span id="fxTargetLabel" data-i18n="fx.target">목표 합계</span>
+              <input class="input mono" id="fxTarget" type="text" inputmode="numeric" placeholder="예: 143,000" data-i18n-ph="fx.targetPh" autocomplete="off">
             </label>
-            <button type="button" class="btn primary sm" id="btnReverse">단가 역산</button>
+            <button type="button" class="btn primary sm" id="btnReverse" data-i18n="btn.reverse">단가 역산</button>
           </div>
-          <button type="button" class="btn ghost fx-apply" id="btnApplyFx">환율 적용 → 원화 단가</button>
-          <button type="button" class="fx-link fx-undo" id="btnUndoReverse" hidden>↩ 적용 전 단가로 되돌리기</button>
+          <button type="button" class="btn ghost fx-apply" id="btnApplyFx" data-i18n="btn.applyFx">환율 적용 → 원화 단가</button>
+          <button type="button" class="fx-link fx-undo" id="btnUndoReverse" hidden data-i18n="btn.undo">↩ 적용 전 단가로 되돌리기</button>
           <p class="fx-note" id="fxRevNote">목표 합계를 넣고 역산하면 품목 비율대로 단가를 다시 계산해요.</p>
         </div>
-        <p class="fx-note" id="fxItemHint">품목 줄의 통화를 $ · ¥로 바꾸면 외화 단가로 입력할 수 있어요.</p>
+        <p class="fx-note" id="fxItemHint" data-i18n="fx.itemHint">품목 줄의 통화를 $ · ¥로 바꾸면 외화 단가로 입력할 수 있어요.</p>
       </div>
     </section>
 
     <section class="block">
-      <div class="block-head"><span class="block-no">05</span><h2>금액</h2></div>
+      <div class="block-head"><span class="block-no">05</span><h2 data-i18n="block.amount">금액</h2></div>
       <div class="totals">
-        <div class="trow"><span>공급가액</span><b id="tSupply">0원</b></div>
-        <div class="trow"><span id="tVatLabel">부가세 (10%)</span><b id="tVat">0원</b></div>
-        <div class="trow grand"><span>합계금액</span><b id="tGrand">0원</b></div>
+        <div class="trow"><span data-i18n="t.supply">공급가액</span><b id="tSupply">0원</b></div>
+        <div class="trow"><span id="tVatLabel" data-i18n="t.vat10">부가세 (10%)</span><b id="tVat">0원</b></div>
+        <div class="trow grand"><span data-i18n="t.grand">합계금액</span><b id="tGrand">0원</b></div>
       </div>
       <div class="korean" id="tKor">일금 영원정</div>
     </section>
 
     <section class="block">
-      <div class="block-head"><span class="block-no">06</span><h2>메모 · 입금 계좌</h2></div>
-      <label class="f"><span>비고</span>
-        <textarea class="input" id="fMemo" rows="3" placeholder="입금 계좌나 전달 사항을 적어 주세요"></textarea>
+      <div class="block-head"><span class="block-no">06</span><h2 data-i18n="block.memo">메모 · 입금 계좌</h2></div>
+      <label class="f"><span data-i18n="f.memo">비고</span>
+        <textarea class="input" id="fMemo" rows="3" placeholder="입금 계좌나 전달 사항을 적어 주세요" data-i18n-ph="ph.memo"></textarea>
       </label>
-      <button type="button" class="add-row" id="btnBank" hidden>＋ 저장된 입금 계좌 넣기</button>
+      <button type="button" class="add-row" id="btnBank" hidden data-i18n="btn.bank">＋ 저장된 입금 계좌 넣기</button>
     </section>
 
       </div><!-- /create-main -->
@@ -1436,16 +1483,16 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
             <span class="side-doc" id="sideDoc">거래명세서</span>
             <span class="side-no mono" id="sideNo">—</span>
           </div>
-          <div class="side-client"><span>수신</span><b id="sideClient">공급받는 자</b></div>
+          <div class="side-client"><span data-i18n="side.receive">수신</span><b id="sideClient">공급받는 자</b></div>
           <div class="side-rows">
-            <div><span>공급가액</span><em id="sideSupply">0원</em></div>
-            <div><span>부가세</span><em id="sideVat">0원</em></div>
-            <div class="g"><span>합계</span><em id="sideTotal">0원</em></div>
+            <div><span data-i18n="t.supply">공급가액</span><em id="sideSupply">0원</em></div>
+            <div><span data-i18n="vat.short">부가세</span><em id="sideVat">0원</em></div>
+            <div class="g"><span data-i18n="sheet.grand">합계</span><em id="sideTotal">0원</em></div>
           </div>
           <div class="side-kor" id="sideKor">일금 영원정</div>
           <div class="side-stamp" id="sideStamp"></div>
-          <button type="button" class="btn primary block-btn" id="btnPreviewSide">미리보기 &amp; 발행</button>
-          <p class="side-hint">도장은 ‘내 정보’의 상호로 찍혀요</p>
+          <button type="button" class="btn primary block-btn" id="btnPreviewSide" data-i18n="btn.preview">미리보기 &amp; 발행</button>
+          <p class="side-hint" data-i18n="side.hint">도장은 ‘내 정보’의 상호로 찍혀요</p>
         </div>
       </aside>
 
@@ -1457,15 +1504,15 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
     <div class="stats" id="hStats"></div>
     <div class="hist-tools">
       <div class="chips-wrap">
-        <div class="chips" role="group" aria-label="입금 상태 필터">
-          <button type="button" class="chip is-on" data-f="all">전체</button>
-          <button type="button" class="chip" data-f="unpaid">미수금</button>
-          <button type="button" class="chip" data-f="paid">입금완료</button>
+        <div class="chips" role="group" aria-label="입금 상태 필터" data-i18n-aria="hist.filterAria">
+          <button type="button" class="chip is-on" data-f="all" data-i18n="filter.all">전체</button>
+          <button type="button" class="chip" data-f="unpaid" data-i18n="filter.unpaid">미수금</button>
+          <button type="button" class="chip" data-f="paid" data-i18n="filter.paid">입금완료</button>
         </div>
       </div>
       <label class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="hSearch" placeholder="상호 · 번호 · 품목 검색" autocomplete="off">
+        <input type="search" id="hSearch" placeholder="상호 · 번호 · 품목 검색" data-i18n-ph="search.ph" autocomplete="off">
       </label>
     </div>
     <div class="hist-grid" id="hList"></div>
@@ -1473,9 +1520,9 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
       <div class="empty-mark">
         <svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="14" fill="none" stroke="currentColor" stroke-width="6"/><text x="50" y="66" text-anchor="middle" font-size="44" font-weight="700" fill="currentColor" font-family="'Hahmlet', serif">계</text></svg>
       </div>
-      <h3 id="hEmptyTitle">아직 발행한 계산서가 없어요</h3>
-      <p id="hEmptyText">첫 계산서를 만들어 볼까요?</p>
-      <button type="button" class="btn primary sm" id="btnEmptyGo">새 계산서 쓰기</button>
+      <h3 id="hEmptyTitle" data-i18n="empty.title">아직 발행한 계산서가 없어요</h3>
+      <p id="hEmptyText" data-i18n="empty.text">첫 계산서를 만들어 볼까요?</p>
+      <button type="button" class="btn primary sm" id="btnEmptyGo" data-i18n="empty.go">새 계산서 쓰기</button>
     </div>
   </section>
 
@@ -1483,45 +1530,45 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
   <section class="view" id="view-supplier" hidden>
     <div class="supplier-grid">
       <section class="block">
-        <div class="block-head"><span class="block-no">01</span><h2>공급자 정보</h2></div>
-        <label class="f"><span>상호 / 이름</span>
-          <input class="input" id="pName" type="text" placeholder="예: 승빈상회" autocomplete="off">
+        <div class="block-head"><span class="block-no">01</span><h2 data-i18n="block.supplier">공급자 정보</h2></div>
+        <label class="f"><span data-i18n="p.name">상호 / 이름</span>
+          <input class="input" id="pName" type="text" placeholder="예: 승빈상회" data-i18n-ph="ph.pName" autocomplete="off">
         </label>
         <div class="grid-2 gap-top">
-          <label class="f"><span>사업자등록번호</span>
-            <input class="input mono" id="pBizNo" type="text" placeholder="000-00-00000" inputmode="numeric" autocomplete="off">
+          <label class="f"><span data-i18n="p.bizNo">사업자등록번호</span>
+            <input class="input mono" id="pBizNo" type="text" placeholder="000-00-00000" data-i18n-ph="ph.bizNo" inputmode="numeric" autocomplete="off">
           </label>
-          <label class="f"><span>대표자</span>
-            <input class="input" id="pCeo" type="text" placeholder="홍길동" autocomplete="off">
+          <label class="f"><span data-i18n="p.ceo">대표자</span>
+            <input class="input" id="pCeo" type="text" placeholder="홍길동" data-i18n-ph="ph.ceo" autocomplete="off">
           </label>
         </div>
-        <label class="f gap-top"><span>주소</span>
-          <input class="input" id="pAddress" type="text" placeholder="서울시 ..." autocomplete="off">
+        <label class="f gap-top"><span data-i18n="p.address">주소</span>
+          <input class="input" id="pAddress" type="text" placeholder="서울시 ..." data-i18n-ph="ph.address" autocomplete="off">
         </label>
-        <label class="f gap-top"><span>연락처</span>
-          <input class="input" id="pPhone" type="text" placeholder="010-0000-0000" autocomplete="off">
+        <label class="f gap-top"><span data-i18n="p.phone">연락처</span>
+          <input class="input" id="pPhone" type="text" placeholder="010-0000-0000" data-i18n-ph="ph.contact" autocomplete="off">
         </label>
-        <label class="f gap-top"><span>입금 계좌</span>
-          <input class="input" id="pBank" type="text" placeholder="은행명 000-000-000000" autocomplete="off">
+        <label class="f gap-top"><span data-i18n="p.bank">입금 계좌</span>
+          <input class="input" id="pBank" type="text" placeholder="은행명 000-000-000000" data-i18n-ph="ph.bank" autocomplete="off">
         </label>
       </section>
       <aside class="stamp-card">
         <div class="stamp-frame" id="stampBig"></div>
-        <p class="stamp-note">상호를 입력하면 이 이름으로 도장이 찍혀요.</p>
-        <p class="save-state" id="saveState">입력하면 자동으로 저장돼요</p>
+        <p class="stamp-note" data-i18n="stamp.note">상호를 입력하면 이 이름으로 도장이 찍혀요.</p>
+        <p class="save-state" id="saveState" data-i18n="save.state">입력하면 자동으로 저장돼요</p>
       </aside>
     </div>
   </section>
 
   <footer class="site-foot">
-    <p class="foot-line"><span class="nw">무료 온라인 계산서 발행기</span><span class="dot" aria-hidden="true">·</span><span class="nw">브라우저에만 저장되며 서버로 전송되지 않습니다</span><span class="dot" aria-hidden="true">·</span><span class="nw"><button type="button" class="foot-support" data-open-support>☕ 개발자 후원하기</button></span></p>
+    <p class="foot-line"><span class="nw" data-i18n="footer.free">무료 온라인 계산서 발행기</span><span class="dot" aria-hidden="true">·</span><span class="nw" data-i18n="footer.local">브라우저에만 저장되며 서버로 전송되지 않습니다</span><span class="dot" aria-hidden="true">·</span><span class="nw"><button type="button" class="foot-support" data-open-support data-i18n="footer.support">☕ 개발자 후원하기</button></span></p>
   </footer>
 
 </main>
 
 <div class="actionbar" id="actionbar">
-  <div class="bar-sum"><span>합계</span><b id="barTotal">0원</b></div>
-  <button type="button" class="btn primary" id="btnPreview">미리보기 &amp; 발행</button>
+  <div class="bar-sum"><span data-i18n="bar.total">합계</span><b id="barTotal">0원</b></div>
+  <button type="button" class="btn primary" id="btnPreview" data-i18n="btn.preview">미리보기 &amp; 발행</button>
 </div>
 
 <div class="modal" id="modal" hidden>
@@ -1529,9 +1576,9 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
     <div class="sheet-wrap" id="sheetWrap"></div>
   </div>
   <div class="modal-bar">
-    <button type="button" class="btn ghost sm" id="btnClose">닫기</button>
-    <button type="button" class="btn ghost grow" id="btnPng">PNG 저장</button>
-    <button type="button" class="btn primary grow" id="btnSaveInvoice">발행 저장</button>
+    <button type="button" class="btn ghost sm" id="btnClose" data-i18n="modal.close">닫기</button>
+    <button type="button" class="btn ghost grow" id="btnPng" data-i18n="modal.png">PNG 저장</button>
+    <button type="button" class="btn primary grow" id="btnSaveInvoice" data-i18n="modal.save">발행 저장</button>
   </div>
 </div>
 
@@ -1540,16 +1587,16 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
 <!-- ================= 후원 모달 (IP 국가별 자동 분기) ================= -->
 <div class="support-modal" id="supportModal" hidden>
   <div class="support-card" role="dialog" aria-modal="true" aria-labelledby="supTitle" aria-describedby="supSub">
-    <button type="button" class="support-close" id="supClose" aria-label="닫기">✕</button>
+    <button type="button" class="support-close" id="supClose" aria-label="닫기" data-i18n-aria="sup.closeAria">✕</button>
     <div class="sup-head">
       <div class="sup-cup" aria-hidden="true">☕</div>
-      <h2 class="sup-title" id="supTitle">개발자 후원하기</h2>
-      <p class="sup-sub" id="supSub">이 발행기는 무료로 만들어졌어요. 필요할 때 작은 후원으로 응원해 주세요.</p>
+      <h2 class="sup-title" id="supTitle" data-i18n="sup.title">개발자 후원하기</h2>
+      <p class="sup-sub" id="supSub" data-i18n="sup.sub">이 발행기는 무료로 만들어졌어요. 필요할 때 작은 후원으로 응원해 주세요.</p>
       <div class="sup-badge" id="supBadge" role="status" aria-live="polite">🌐 접속 국가 확인 중…</div>
     </div>
-    <div class="sup-tabs" role="tablist" aria-label="후원 방식 선택">
-      <button type="button" class="sup-tab" id="supTabKr" data-sup-tab="kr" role="tab" aria-selected="false" aria-controls="supBody">🇰🇷 국내 후원</button>
-      <button type="button" class="sup-tab" id="supTabGlobal" data-sup-tab="global" role="tab" aria-selected="false" aria-controls="supBody">🌍 Global</button>
+    <div class="sup-tabs" role="tablist" aria-label="후원 방식 선택" data-i18n-aria="sup.tabsAria">
+      <button type="button" class="sup-tab" id="supTabKr" data-sup-tab="kr" role="tab" aria-selected="false" aria-controls="supBody" data-i18n="sup.tab.kr">🇰🇷 국내 후원</button>
+      <button type="button" class="sup-tab" id="supTabGlobal" data-sup-tab="global" role="tab" aria-selected="false" aria-controls="supBody" data-i18n="sup.tab.global">🌍 Global</button>
     </div>
     <div class="sup-list" id="supBody" role="tabpanel" aria-labelledby="supTabKr"></div>
     <p class="sup-note" id="supNote">후원은 전적으로 선택이에요. 금액과 상관없이 모든 기능을 그대로 쓸 수 있어요.<br>접속 국가는 후원 방식을 고르기 위해 IP로 한 번만 확인합니다.</p>
@@ -1566,6 +1613,1801 @@ var PROFILE_KEY = 'supplier_profile';
 var FAV_KEY = 'fav_items';
 var FAV_MAX = 50;
 var MIN_ROWS = 5;
+
+/* ============================================================
+   다국어 UI (ko · en · ja · zh)
+   ------------------------------------------------------------------
+   · localStorage.ui_lang 이 있으면 사용자가 직접 고른 것으로 보고 그대로 쓴다.
+   · 없으면 navigator.language 로 먼저 정하고, GeoIP 국가 응답이 도착하면
+     아직 직접 고르지 않은 경우에만 그 국가에 맞춰 바꾼다.
+   · 화면의 고정 문구는 data-i18n / data-i18n-ph / data-i18n-aria 로,
+     스크립트가 만드는 문구는 tr(키) 로 번역한다.
+   ============================================================ */
+var LANG_KEY = 'ui_lang';
+var LANGS = ['ko', 'en', 'ja', 'zh', 'es', 'fr', 'de'];
+var LANG_TAG = { ko: 'KO', en: 'EN', ja: 'JA', zh: 'ZH', es: 'ES', fr: 'FR', de: 'DE' };
+
+var I18N = {
+ko: {
+  'app.title': '계산서 발행기',
+  'app.docTitle': '계산서 발행기 · 무료 온라인 계산서·거래명세서 발행',
+  'nav.label': '화면 선택',
+  'tab.create': '새 계산서',
+  'tab.history': '발행 내역',
+  'tab.supplier': '내 정보',
+  'support.btn': '후원하기',
+  'lang.aria': '언어 선택 · Language',
+  'footer.free': '무료 온라인 계산서 발행기',
+  'footer.local': '브라우저에만 저장되며 서버로 전송되지 않습니다',
+  'footer.support': '☕ 개발자 후원하기',
+  'block.doc': '서류',
+  'block.client': '공급받는 자',
+  'block.items': '품목',
+  'block.fx': '환율 · 환산',
+  'block.amount': '금액',
+  'block.memo': '메모 · 입금 계좌',
+  'block.supplier': '공급자 정보',
+  'f.number': '계산서 번호',
+  'f.issueDate': '발행일',
+  'f.dueDate': '납기일',
+  'opt': '선택',
+  'doc.statement': '거래명세서',
+  'doc.invoice': '청구서',
+  'doc.receipt': '간이영수증',
+  'doc.quotation': '견적서',
+  'vat.exclusive': '부가세 별도',
+  'vat.inclusive': '부가세 포함',
+  'vat.exempt': '면세',
+  'doc.typeAria': '문서 종류',
+  'vat.modeAria': '부가세 방식',
+  'f.client': '상호 / 성함',
+  'f.clientBizNo': '사업자번호',
+  'f.clientContact': '연락처 / 이메일',
+  'ph.client': '예: 한결상사',
+  'ph.bizNo': '000-00-00000',
+  'ph.contact': '010-0000-0000',
+  'items.count': '{{n}}개',
+  'btn.addItem': '＋ 품목 추가',
+  'btn.favs': '★ 즐겨찾기',
+  'fav.title': '즐겨찾기 품목',
+  'fav.close': '닫기',
+  'fav.empty': '아직 저장한 품목이 없어요. 품목 줄의 ★를 누르면 여기에 쌓여요.',
+  'fav.aria.drop': '즐겨찾기에서 삭제',
+  'fav.aria.save': '이 품목을 즐겨찾기에 저장',
+  'item.aria.remove': '품목 삭제',
+  'item.spec': '규격/단위',
+  'item.qty': '수량',
+  'item.price': '단가',
+  'item.namePh': '품명',
+  'item.specPh': 'EA',
+  'item.pricePh': '0',
+  'item.discountPh': '할인액',
+  'item.freePh': '무상',
+  'item.kindAria': '품목 구분',
+  'item.curAria': '품목 통화',
+  'item.fxPh': '외화 단가',
+  'item.fxAria': '외화 단가',
+  'kind.normal': '일반',
+  'kind.service': '서비스',
+  'kind.discount': '할인',
+  'cur.krw': '원',
+  'cur.usd': '$',
+  'cur.rmb': '¥',
+  'fx.note': '두 칸만 채우면 나머지 금액과 환율이 자동으로 맞춰져요.',
+  'fx.noteManual1': '기준 환율로 나머지 두 칸을 채웠어요.',
+  'fx.rateNote': '두 금액으로 환율을 맞췄어요 · 1 $ = <b>{{rate}}{{unit}}</b>',
+  'fx.anchor': '기준',
+  'fx.revTitle': '총액 → 단가 역산',
+  'fx.useTotal': '현재 합계 넣기',
+  'fx.useTotalFx': '환산 금액 넣기',
+  'fx.target': '목표 합계',
+  'fx.targetIncl': '목표 합계 (VAT 포함)',
+  'fx.targetExempt': '목표 합계 (면세)',
+  'fx.targetPh': '예: 143,000',
+  'btn.reverse': '단가 역산',
+  'btn.applyFx': '환율 적용 → 원화 단가',
+  'btn.undo': '↩ 적용 전 단가로 되돌리기',
+  'fx.revNote': '목표 합계를 넣고 역산하면 품목 비율대로 단가를 다시 계산해요.',
+  'fx.revPreview': '공급가액 {{s}} · 부가세 {{v}} · 합계 {{g}}',
+  'fx.itemHint': '품목 줄의 통화를 $ · ¥로 바꾸면 외화 단가로 입력할 수 있어요.',
+  'fx.sum': '품목 합계 <b>{{krw}}</b> · <b>${{usd}}</b> · <b>¥{{rmb}}</b>',
+  'fx.aria.krw': '원화 금액',
+  'fx.aria.usd': '달러 금액',
+  'fx.aria.rmb': '위안 금액',
+  'fx.aria.usdKrw': '1달러 원화 환율',
+  'fx.aria.rmbKrw': '1위안 원화 환율',
+  'fx.aria.usdRmb': '1달러 위안 환율',
+  'fx.foldAria': '환율 환산 접기',
+  't.supply': '공급가액',
+  't.vat10': '부가세 (10%)',
+  't.vatIncl': '부가세 (포함)',
+  't.vatExempt': '면세',
+  'vat.short': '부가세',
+  't.grand': '합계금액',
+  'words.total': '일금 {{n}}원정',
+  'words.exclusive': '',
+  'words.inclusive': '',
+  'words.exempt': '',
+  'f.memo': '비고',
+  'ph.memo': '입금 계좌나 전달 사항을 적어 주세요',
+  'btn.bank': '＋ 저장된 입금 계좌 넣기',
+  'btn.bankWith': '＋ 입금 계좌 넣기 · {{bank}}',
+  'memo.bankLine': '입금 계좌: {{bank}}',
+  'side.receive': '수신',
+  'side.clientDefault': '공급받는 자',
+  'btn.preview': '미리보기 & 발행',
+  'side.hint': '도장은 ‘내 정보’의 상호로 찍혀요',
+  'stats.issued': '발행',
+  'stats.total': '총 금액',
+  'stats.unpaid': '미수금',
+  'unit.count': '건',
+  'unit.money': '원',
+  'filter.all': '전체',
+  'filter.unpaid': '미수금',
+  'filter.paid': '입금완료',
+  'hist.filterAria': '입금 상태 필터',
+  'search.ph': '상호 · 번호 · 품목 검색',
+  'empty.title': '아직 발행한 계산서가 없어요',
+  'empty.text': '첫 계산서를 만들어 볼까요?',
+  'empty.go': '새 계산서 쓰기',
+  'empty.filteredTitle': '조건에 맞는 내역이 없어요',
+  'empty.filteredText': '검색어나 필터를 바꿔 보세요.',
+  'status.paid': '입금완료',
+  'status.unpaid': '미수금',
+  'card.noName': '(상호 없음)',
+  'card.metaItems': '품목 {{n}}건',
+  'card.metaDue': '납기 {{date}}',
+  'act.preview': '미리보기',
+  'act.png': '이미지',
+  'act.dup': '복제',
+  'act.del': '삭제',
+  'act.delArm': '삭제할까요?',
+  'p.name': '상호 / 이름',
+  'p.bizNo': '사업자등록번호',
+  'p.ceo': '대표자',
+  'p.address': '주소',
+  'p.phone': '연락처',
+  'p.bank': '입금 계좌',
+  'ph.pName': '예: 승빈상회',
+  'ph.ceo': '홍길동',
+  'ph.address': '서울시 ...',
+  'ph.bank': '은행명 000-000-000000',
+  'stamp.default': '인',
+  'stamp.note': '상호를 입력하면 이 이름으로 도장이 찍혀요.',
+  'save.state': '입력하면 자동으로 저장돼요',
+  'save.saved': '저장됨 · {{time}}',
+  'bar.total': '합계',
+  'modal.close': '닫기',
+  'modal.png': 'PNG 저장',
+  'modal.save': '발행 저장',
+  'modal.saved': '발행 완료',
+  'toast.needItemFirst': '품목을 먼저 넣어 주세요',
+  'toast.needNameOrPrice': '품명이나 금액을 먼저 넣어 주세요',
+  'toast.favUpdated': '즐겨찾기를 새 값으로 바꿨어요',
+  'toast.favSaved': '즐겨찾기에 저장했어요',
+  'toast.favInserted': '{{name}} 즐겨찾기를 넣었어요',
+  'toast.favRemoved': '즐겨찾기에서 지웠어요',
+  'toast.fxApplied': '{{n}}개 품목을 환율로 바꿨어요',
+  'toast.fxNoForeign': '외화 단가를 넣은 품목이 없어요',
+  'toast.fxUndone': '적용 전 단가로 되돌렸어요',
+  'toast.targetFirst': '목표 합계를 먼저 넣어 주세요',
+  'toast.noItems': '품목을 먼저 넣어 주세요',
+  'toast.noNormal': '일반 품목이 없어 역산할 곳이 없어요',
+  'toast.discountTooBig': '할인액이 목표 합계보다 커서 맞출 수 없어요',
+  'toast.reversed': '{{n}}개 품목에 {{amt}}을 나눴어요',
+  'toast.reversedDiscount': ' · 할인 {{amt}} 반영',
+  'toast.reversedTotal': ' · 합계 {{amt}}',
+  'toast.clientFirst': '공급받는 자 상호를 입력해 주세요',
+  'toast.itemsFirst': '품목을 하나 이상 입력해 주세요',
+  'toast.saveFail': '저장하지 못했어요. 저장 공간을 확인해 주세요',
+  'toast.issued': '계산서를 발행했어요 · PNG로도 저장할 수 있어요',
+  'toast.paidOn': '입금완료로 표시했어요',
+  'toast.paidOff': '미수금으로 되돌렸어요',
+  'toast.deleted': '삭제했어요',
+  'toast.pngSaved': '이미지로 저장했어요',
+  'toast.pngFail': '이미지를 만들지 못했어요',
+  'toast.bankExists': '이미 계좌가 들어 있어요',
+  'toast.bankAdded': '계좌를 넣었어요',
+  'toast.dup': '복제했어요 · 내용을 고친 뒤 발행하세요',
+  'toast.copied': '복사했어요',
+  'toast.copyFail': '복사하지 못했어요 · 길게 눌러 선택해 주세요',
+  'toast.accountCopied': '{{bank}} 계좌번호를 복사했어요',
+  'toast.accountCopiedPlain': '계좌번호를 복사했어요',
+  'toast.accountMissing': '계좌번호가 아직 준비되지 않았어요',
+  'sheet.supplier': '공급자',
+  'sheet.client': '공급받는 자',
+  'sheet.regNo': '등록번호',
+  'sheet.name': '상호',
+  'sheet.ceo': '대표자',
+  'sheet.address': '주소',
+  'sheet.phone': '연락처',
+  'sheet.issueDate': '발행일',
+  'sheet.dueDate': '납기일',
+  'sheet.payment': '결제',
+  'sheet.colName': '품명',
+  'sheet.colSpec': '규격',
+  'sheet.colQty': '수량',
+  'sheet.colPrice': '단가',
+  'sheet.colAmount': '금액',
+  'sheet.wordsLabel': '합계금액',
+  'sheet.supply': '공급가액',
+  'sheet.vat': '부가세',
+  'sheet.grand': '합계',
+  'sheet.memo': '비고',
+  'sheet.footStatement': '위와 같이 계산함',
+  'sheet.footReceipt': '위 금액을 정히 영수함',
+  'sheet.free': '무상',
+  'png.subtitle': '계 산 서',
+  'png.filename': '계산서_',
+  'sup.title': '개발자 후원하기',
+  'sup.sub': '이 발행기는 무료로 만들어졌어요. 필요할 때 작은 후원으로 응원해 주세요.',
+  'sup.note': '후원은 전적으로 선택이에요. 금액과 상관없이 모든 기능을 그대로 쓸 수 있어요.<br>접속 국가는 후원 방식을 고르기 위해 IP로 한 번만 확인합니다.',
+  'sup.badge.checking': '🌐 접속 국가 확인 중…',
+  'sup.badge.kr': '🇰🇷 한국 접속 감지 · 국내 후원 추천',
+  'sup.badge.global': '🌍 해외 접속 감지 · Global Support',
+  'sup.tab.kr': '🇰🇷 국내 후원',
+  'sup.tab.global': '🌍 Global',
+  'sup.tabsAria': '후원 방식 선택',
+  'sup.bank.title': '계좌로 바로 송금',
+  'sup.bank.lbl': '계좌 송금',
+  'sup.bank.none': '은행 계좌 정보를 준비하고 있어요',
+  'sup.owner': '예금주 {{name}}',
+  'sup.soon': '준비 중',
+  'sup.copy': '📋 복사',
+  'sup.copyAcct': '📋 계좌번호 복사',
+  'sup.copyAria': '{{bank}} 계좌번호 복사',
+  'sup.copyAriaPlain': '계좌번호 복사',
+  'sup.toss': '토스로 송금',
+  'sup.kakao': '카카오페이로 송금',
+  'sup.bmc': 'Buy me a coffee',
+  'sup.kofi': 'Support on Ko-fi',
+  'sup.paypal': 'Donate with PayPal',
+  'sup.soonLink': '링크 준비 중',
+  'sup.closeAria': '닫기'
+},
+en: {
+  'app.title': 'Invoice Maker',
+  'app.docTitle': 'Invoice Maker · Free online invoice & statement generator',
+  'nav.label': 'Choose a screen',
+  'tab.create': 'New Invoice',
+  'tab.history': 'History',
+  'tab.supplier': 'My Info',
+  'support.btn': 'Support',
+  'lang.aria': 'Language',
+  'footer.free': 'Free online invoice maker',
+  'footer.local': 'Saved only in this browser — never sent to a server',
+  'footer.support': '☕ Support the developer',
+  'block.doc': 'Document',
+  'block.client': 'Bill to',
+  'block.items': 'Items',
+  'block.fx': 'FX · Convert',
+  'block.amount': 'Amount',
+  'block.memo': 'Memo · Bank account',
+  'block.supplier': 'Supplier info',
+  'f.number': 'Invoice No.',
+  'f.issueDate': 'Issue date',
+  'f.dueDate': 'Due date',
+  'opt': 'optional',
+  'doc.statement': 'Statement',
+  'doc.invoice': 'Invoice',
+  'doc.receipt': 'Receipt',
+  'doc.quotation': 'Quotation',
+  'vat.exclusive': 'VAT extra',
+  'vat.inclusive': 'VAT included',
+  'vat.exempt': 'Tax free',
+  'doc.typeAria': 'Document type',
+  'vat.modeAria': 'VAT method',
+  'f.client': 'Client name',
+  'f.clientBizNo': 'Business No.',
+  'f.clientContact': 'Contact / Email',
+  'ph.client': 'e.g. Hanjeol Trading',
+  'ph.bizNo': '000-00-00000',
+  'ph.contact': '010-0000-0000',
+  'items.count': '{{n}} items',
+  'btn.addItem': '＋ Add item',
+  'btn.favs': '★ Favorites',
+  'fav.title': 'Favorite items',
+  'fav.close': 'Close',
+  'fav.empty': 'No saved items yet. Tap ★ on an item row to save it here.',
+  'fav.aria.drop': 'Remove from favorites',
+  'fav.aria.save': 'Save this item to favorites',
+  'item.aria.remove': 'Delete item',
+  'item.spec': 'Spec / Unit',
+  'item.qty': 'Qty',
+  'item.price': 'Unit price',
+  'item.namePh': 'Item',
+  'item.specPh': 'EA',
+  'item.pricePh': '0',
+  'item.discountPh': 'Discount',
+  'item.freePh': 'Free',
+  'item.kindAria': 'Item type',
+  'item.curAria': 'Item currency',
+  'item.fxPh': 'Foreign price',
+  'item.fxAria': 'Foreign price',
+  'kind.normal': 'Normal',
+  'kind.service': 'Free',
+  'kind.discount': 'Discount',
+  'cur.krw': 'KRW',
+  'cur.usd': '$',
+  'cur.rmb': '¥',
+  'fx.note': 'Fill in two cells and the other amount and rate follow automatically.',
+  'fx.noteManual1': 'The other two cells were filled with the base rate.',
+  'fx.rateNote': 'Rate set from the two amounts · 1 $ = <b>{{rate}}{{unit}}</b>',
+  'fx.anchor': 'Base',
+  'fx.revTitle': 'Total → unit price',
+  'fx.useTotal': 'Use current total',
+  'fx.useTotalFx': 'Use converted amount',
+  'fx.target': 'Target total',
+  'fx.targetIncl': 'Target total (VAT included)',
+  'fx.targetExempt': 'Target total (tax free)',
+  'fx.targetPh': 'e.g. 143,000',
+  'btn.reverse': 'Reverse',
+  'btn.applyFx': 'Apply FX → KRW price',
+  'btn.undo': '↩ Restore previous prices',
+  'fx.revNote': 'Enter a target total and the prices are recalculated in proportion to the items.',
+  'fx.revPreview': 'Supply {{s}} · VAT {{v}} · Total {{g}}',
+  'fx.itemHint': 'Switch an item’s currency to $ or ¥ to enter a foreign price.',
+  'fx.sum': 'Items total <b>{{krw}}</b> · <b>${{usd}}</b> · <b>¥{{rmb}}</b>',
+  'fx.aria.krw': 'Amount in KRW',
+  'fx.aria.usd': 'Amount in USD',
+  'fx.aria.rmb': 'Amount in RMB',
+  'fx.aria.usdKrw': 'KRW per USD',
+  'fx.aria.rmbKrw': 'KRW per RMB',
+  'fx.aria.usdRmb': 'RMB per USD',
+  'fx.foldAria': 'Collapse the currency converter',
+  't.supply': 'Supply',
+  't.vat10': 'VAT (10%)',
+  't.vatIncl': 'VAT (included)',
+  't.vatExempt': 'Tax free',
+  'vat.short': 'VAT',
+  't.grand': 'Total',
+  'words.total': 'Total {{n}} KRW{{suffix}}',
+  'words.exclusive': ' (VAT excluded)',
+  'words.inclusive': ' (VAT included)',
+  'words.exempt': ' (tax exempt)',
+  'f.memo': 'Memo',
+  'ph.memo': 'Add a bank account or a note for the client',
+  'btn.bank': '＋ Add saved account',
+  'btn.bankWith': '＋ Add account · {{bank}}',
+  'memo.bankLine': 'Bank account: {{bank}}',
+  'side.receive': 'To',
+  'side.clientDefault': 'Bill to',
+  'btn.preview': 'Preview & Issue',
+  'side.hint': 'The stamp uses the name in My Info',
+  'stats.issued': 'Issued',
+  'stats.total': 'Total amount',
+  'stats.unpaid': 'Outstanding',
+  'unit.count': '',
+  'unit.money': ' KRW',
+  'filter.all': 'All',
+  'filter.unpaid': 'Unpaid',
+  'filter.paid': 'Paid',
+  'hist.filterAria': 'Filter by payment status',
+  'search.ph': 'Search name, number, item',
+  'empty.title': 'No invoices yet',
+  'empty.text': 'Shall we make the first one?',
+  'empty.go': 'New invoice',
+  'empty.filteredTitle': 'Nothing matches',
+  'empty.filteredText': 'Try another keyword or filter.',
+  'status.paid': 'Paid',
+  'status.unpaid': 'Unpaid',
+  'card.noName': '(no name)',
+  'card.metaItems': '{{n}} items',
+  'card.metaDue': 'Due {{date}}',
+  'act.preview': 'Preview',
+  'act.png': 'Image',
+  'act.dup': 'Duplicate',
+  'act.del': 'Delete',
+  'act.delArm': 'Delete?',
+  'p.name': 'Name / Trade name',
+  'p.bizNo': 'Business No.',
+  'p.ceo': 'Representative',
+  'p.address': 'Address',
+  'p.phone': 'Phone',
+  'p.bank': 'Bank account',
+  'ph.pName': 'e.g. Seungbin Trading',
+  'ph.ceo': 'Hong Gildong',
+  'ph.address': 'Seoul ...',
+  'ph.bank': 'Bank 000-000-000000',
+  'stamp.default': '✓',
+  'stamp.note': 'Enter a name and the stamp shows it.',
+  'save.state': 'Saved automatically as you type',
+  'save.saved': 'Saved · {{time}}',
+  'bar.total': 'Total',
+  'modal.close': 'Close',
+  'modal.png': 'Save PNG',
+  'modal.save': 'Save & issue',
+  'modal.saved': 'Issued',
+  'toast.needItemFirst': 'Add an item first',
+  'toast.needNameOrPrice': 'Enter a name or an amount first',
+  'toast.favUpdated': 'Favorite updated',
+  'toast.favSaved': 'Saved to favorites',
+  'toast.favInserted': 'Added {{name}} from favorites',
+  'toast.favRemoved': 'Removed from favorites',
+  'toast.fxApplied': 'Converted {{n}} items with the rate',
+  'toast.fxNoForeign': 'No item has a foreign price',
+  'toast.fxUndone': 'Previous prices restored',
+  'toast.targetFirst': 'Enter a target total first',
+  'toast.noItems': 'Add an item first',
+  'toast.noNormal': 'There is no normal item to reverse into',
+  'toast.discountTooBig': 'The discount is larger than the target total',
+  'toast.reversed': 'Split {{amt}} across {{n}} items',
+  'toast.reversedDiscount': ' · discount {{amt}} applied',
+  'toast.reversedTotal': ' · total {{amt}}',
+  'toast.clientFirst': 'Enter the client name',
+  'toast.itemsFirst': 'Add at least one item',
+  'toast.saveFail': 'Could not save. Check the storage space.',
+  'toast.issued': 'Invoice issued · you can save a PNG too',
+  'toast.paidOn': 'Marked as paid',
+  'toast.paidOff': 'Back to unpaid',
+  'toast.deleted': 'Deleted',
+  'toast.pngSaved': 'Image saved',
+  'toast.pngFail': 'Could not create the image',
+  'toast.bankExists': 'The account is already there',
+  'toast.bankAdded': 'Account added',
+  'toast.dup': 'Duplicated · edit it and issue again',
+  'toast.copied': 'Copied',
+  'toast.copyFail': 'Could not copy · press and hold to select',
+  'toast.accountCopied': '{{bank}} account number copied',
+  'toast.accountCopiedPlain': 'Account number copied',
+  'toast.accountMissing': 'No account number yet',
+  'sheet.supplier': 'Supplier',
+  'sheet.client': 'Bill to',
+  'sheet.regNo': 'Reg. No.',
+  'sheet.name': 'Name',
+  'sheet.ceo': 'Representative',
+  'sheet.address': 'Address',
+  'sheet.phone': 'Phone',
+  'sheet.issueDate': 'Issue date',
+  'sheet.dueDate': 'Due date',
+  'sheet.payment': 'Payment',
+  'sheet.colName': 'Item',
+  'sheet.colSpec': 'Spec',
+  'sheet.colQty': 'Qty',
+  'sheet.colPrice': 'Unit price',
+  'sheet.colAmount': 'Amount',
+  'sheet.wordsLabel': 'Total',
+  'sheet.supply': 'Supply',
+  'sheet.vat': 'VAT',
+  'sheet.grand': 'Total',
+  'sheet.memo': 'Memo',
+  'sheet.footStatement': 'Calculated as stated above.',
+  'sheet.footReceipt': 'Received the amount above in full.',
+  'sheet.free': 'Free',
+  'png.subtitle': 'D O C U M E N T',
+  'png.filename': 'invoice_',
+  'sup.title': 'Support the developer',
+  'sup.sub': 'This invoice maker is free to use. If it saves you time, a cup of coffee is a lovely way to say thanks.',
+  'sup.note': 'Support is always optional — every feature stays free for everyone.<br>Your region is checked once by IP, only to show the right options.',
+  'sup.badge.checking': '🌐 Checking your region…',
+  'sup.badge.kr': '🇰🇷 Korea detected · Local support',
+  'sup.badge.global': '🌍 Outside Korea · Global support',
+  'sup.tab.kr': '🇰🇷 Korea',
+  'sup.tab.global': '🌍 Global',
+  'sup.tabsAria': 'Choose a support method',
+  'sup.bank.title': 'Send straight to a bank account',
+  'sup.bank.lbl': 'Bank transfer',
+  'sup.bank.none': 'Bank account details are being prepared',
+  'sup.owner': 'Holder {{name}}',
+  'sup.soon': 'Coming soon',
+  'sup.copy': '📋 Copy',
+  'sup.copyAcct': '📋 Copy account number',
+  'sup.copyAria': 'Copy the {{bank}} account number',
+  'sup.copyAriaPlain': 'Copy the account number',
+  'sup.toss': 'Send with Toss',
+  'sup.kakao': 'Send with KakaoPay',
+  'sup.bmc': 'Buy me a coffee',
+  'sup.kofi': 'Support on Ko-fi',
+  'sup.paypal': 'Donate with PayPal',
+  'sup.soonLink': 'Coming soon',
+  'sup.closeAria': 'Close'
+},
+ja: {
+  'app.title': '請求書作成ツール',
+  'app.docTitle': '請求書作成ツール · 無料オンライン請求書・納品書',
+  'nav.label': '画面を選択',
+  'tab.create': '新規作成',
+  'tab.history': '発行履歴',
+  'tab.supplier': '事業者情報',
+  'support.btn': '支援',
+  'lang.aria': '言語選択 · Language',
+  'footer.free': '無料オンライン請求書作成ツール',
+  'footer.local': 'ブラウザにのみ保存され、サーバーには送信されません',
+  'footer.support': '☕ 開発者を支援',
+  'block.doc': '書類',
+  'block.client': '請求先',
+  'block.items': '品目',
+  'block.fx': '為替 · 換算',
+  'block.amount': '金額',
+  'block.memo': 'メモ · 入金口座',
+  'block.supplier': '事業者情報',
+  'f.number': '書類番号',
+  'f.issueDate': '発行日',
+  'f.dueDate': '支払期限',
+  'opt': '任意',
+  'doc.statement': '納品書',
+  'doc.invoice': '請求書',
+  'doc.receipt': '領収書',
+  'doc.quotation': '見積書',
+  'vat.exclusive': '税別',
+  'vat.inclusive': '税込',
+  'vat.exempt': '免税',
+  'doc.typeAria': '書類の種類',
+  'vat.modeAria': '税の方式',
+  'f.client': '取引先名',
+  'f.clientBizNo': '事業者番号',
+  'f.clientContact': '連絡先・メール',
+  'ph.client': '例：ハンギョル商会',
+  'ph.bizNo': '000-00-00000',
+  'ph.contact': '010-0000-0000',
+  'items.count': '{{n}}件',
+  'btn.addItem': '＋ 品目を追加',
+  'btn.favs': '★ お気に入り',
+  'fav.title': 'お気に入り品目',
+  'fav.close': '閉じる',
+  'fav.empty': '保存した品目はまだありません。品目行の★を押すとここに追加されます。',
+  'fav.aria.drop': 'お気に入りから削除',
+  'fav.aria.save': 'この品目をお気に入りに保存',
+  'item.aria.remove': '品目を削除',
+  'item.spec': '規格/単位',
+  'item.qty': '数量',
+  'item.price': '単価',
+  'item.namePh': '品名',
+  'item.specPh': 'EA',
+  'item.pricePh': '0',
+  'item.discountPh': '割引額',
+  'item.freePh': '無償',
+  'item.kindAria': '品目の区分',
+  'item.curAria': '品目の通貨',
+  'item.fxPh': '外貨単価',
+  'item.fxAria': '外貨単価',
+  'kind.normal': '通常',
+  'kind.service': 'サービス',
+  'kind.discount': '割引',
+  'cur.krw': 'ウォン',
+  'cur.usd': '$',
+  'cur.rmb': '¥',
+  'fx.note': '2つの欄を埋めると、残りの金額と為替が自動で合います。',
+  'fx.noteManual1': '基準の為替で残りの2欄を埋めました。',
+  'fx.rateNote': '2つの金額から為替を合わせました · 1 $ = <b>{{rate}}{{unit}}</b>',
+  'fx.anchor': '基準',
+  'fx.revTitle': '合計 → 単価の逆算',
+  'fx.useTotal': '現在の合計を入れる',
+  'fx.useTotalFx': '換算金額を入れる',
+  'fx.target': '目標合計',
+  'fx.targetIncl': '目標合計（税込）',
+  'fx.targetExempt': '目標合計（免税）',
+  'fx.targetPh': '例：143,000',
+  'btn.reverse': '単価を逆算',
+  'btn.applyFx': '為替を適用 → ウォン単価',
+  'btn.undo': '↩ 適用前の単価に戻す',
+  'fx.revNote': '目標合計を入れて逆算すると、品目の比率どおりに単価を計算し直します。',
+  'fx.revPreview': '供給価額 {{s}} · 税 {{v}} · 合計 {{g}}',
+  'fx.itemHint': '品目行の通貨を $・¥ に変えると、外貨単価で入力できます。',
+  'fx.sum': '品目合計 <b>{{krw}}</b> · <b>${{usd}}</b> · <b>¥{{rmb}}</b>',
+  'fx.aria.krw': 'ウォン金額',
+  'fx.aria.usd': 'ドル金額',
+  'fx.aria.rmb': '元金額',
+  'fx.aria.usdKrw': '1ドルのウォン為替',
+  'fx.aria.rmbKrw': '1元のウォン為替',
+  'fx.aria.usdRmb': '1ドルの元為替',
+  'fx.foldAria': '為替換算を折りたたむ',
+  't.supply': '供給価額',
+  't.vat10': '消費税 (10%)',
+  't.vatIncl': '消費税 (込)',
+  't.vatExempt': '免税',
+  'vat.short': '消費税',
+  't.grand': '合計金額',
+  'words.total': '合計 {{n}}ウォン{{suffix}}',
+  'words.exclusive': '（税別）',
+  'words.inclusive': '（税込）',
+  'words.exempt': '（免税）',
+  'f.memo': '備考',
+  'ph.memo': '入金口座や伝達事項を入力してください',
+  'btn.bank': '＋ 保存した入金口座を入れる',
+  'btn.bankWith': '＋ 入金口座を入れる · {{bank}}',
+  'memo.bankLine': '入金口座：{{bank}}',
+  'side.receive': '宛先',
+  'side.clientDefault': '請求先',
+  'btn.preview': 'プレビュー＆発行',
+  'side.hint': '印鑑は「事業者情報」の屋号で押されます',
+  'stats.issued': '発行',
+  'stats.total': '合計金額',
+  'stats.unpaid': '未収金',
+  'unit.count': '件',
+  'unit.money': 'ウォン',
+  'filter.all': 'すべて',
+  'filter.unpaid': '未収金',
+  'filter.paid': '入金済み',
+  'hist.filterAria': '入金状態のフィルター',
+  'search.ph': '取引先・番号・品目で検索',
+  'empty.title': '発行した請求書はまだありません',
+  'empty.text': '最初の請求書を作ってみましょう。',
+  'empty.go': '新しい請求書を作成',
+  'empty.filteredTitle': '条件に合う履歴がありません',
+  'empty.filteredText': '検索語やフィルターを変えてみてください。',
+  'status.paid': '入金済み',
+  'status.unpaid': '未収金',
+  'card.noName': '(屋号なし)',
+  'card.metaItems': '品目 {{n}}件',
+  'card.metaDue': '支払期限 {{date}}',
+  'act.preview': 'プレビュー',
+  'act.png': '画像',
+  'act.dup': '複製',
+  'act.del': '削除',
+  'act.delArm': '削除しますか？',
+  'p.name': '屋号・名前',
+  'p.bizNo': '事業者登録番号',
+  'p.ceo': '代表者',
+  'p.address': '住所',
+  'p.phone': '連絡先',
+  'p.bank': '入金口座',
+  'ph.pName': '例：スンビン商会',
+  'ph.ceo': '山田太郎',
+  'ph.address': 'ソウル市 ...',
+  'ph.bank': '銀行名 000-000-000000',
+  'stamp.default': '印',
+  'stamp.note': '屋号を入力すると、その名前で印鑑が押されます。',
+  'save.state': '入力すると自動で保存されます',
+  'save.saved': '保存済み · {{time}}',
+  'bar.total': '合計',
+  'modal.close': '閉じる',
+  'modal.png': 'PNGで保存',
+  'modal.save': '発行して保存',
+  'modal.saved': '発行済み',
+  'toast.needItemFirst': '先に品目を入れてください',
+  'toast.needNameOrPrice': '品名か金額を先に入力してください',
+  'toast.favUpdated': 'お気に入りを新しい値に更新しました',
+  'toast.favSaved': 'お気に入りに保存しました',
+  'toast.favInserted': '「{{name}}」をお気に入りから入れました',
+  'toast.favRemoved': 'お気に入りから削除しました',
+  'toast.fxApplied': '{{n}}件の品目を為替で換算しました',
+  'toast.fxNoForeign': '外貨単価を入れた品目がありません',
+  'toast.fxUndone': '適用前の単価に戻しました',
+  'toast.targetFirst': '先に目標合計を入れてください',
+  'toast.noItems': '先に品目を入れてください',
+  'toast.noNormal': '通常品目がないため逆算できません',
+  'toast.discountTooBig': '割引額が目標合計を超えているため合わせられません',
+  'toast.reversed': '{{n}}件の品目に {{amt}} を配分しました',
+  'toast.reversedDiscount': ' · 割引 {{amt}} を反映',
+  'toast.reversedTotal': ' · 合計 {{amt}}',
+  'toast.clientFirst': '請求先の名前を入力してください',
+  'toast.itemsFirst': '品目を1つ以上入力してください',
+  'toast.saveFail': '保存できませんでした。保存容量を確認してください。',
+  'toast.issued': '請求書を発行しました · PNGでも保存できます',
+  'toast.paidOn': '入金済みにしました',
+  'toast.paidOff': '未収金に戻しました',
+  'toast.deleted': '削除しました',
+  'toast.pngSaved': '画像として保存しました',
+  'toast.pngFail': '画像を作成できませんでした',
+  'toast.bankExists': 'すでに口座が入っています',
+  'toast.bankAdded': '口座を入れました',
+  'toast.dup': '複製しました · 内容を直して発行してください',
+  'toast.copied': 'コピーしました',
+  'toast.copyFail': 'コピーできませんでした · 長押しして選択してください',
+  'toast.accountCopied': '{{bank}} の口座番号をコピーしました',
+  'toast.accountCopiedPlain': '口座番号をコピーしました',
+  'toast.accountMissing': '口座番号がまだ準備されていません',
+  'sheet.supplier': '供給者',
+  'sheet.client': '請求先',
+  'sheet.regNo': '登録番号',
+  'sheet.name': '屋号',
+  'sheet.ceo': '代表者',
+  'sheet.address': '住所',
+  'sheet.phone': '連絡先',
+  'sheet.issueDate': '発行日',
+  'sheet.dueDate': '支払期限',
+  'sheet.payment': '入金状況',
+  'sheet.colName': '品名',
+  'sheet.colSpec': '規格',
+  'sheet.colQty': '数量',
+  'sheet.colPrice': '単価',
+  'sheet.colAmount': '金額',
+  'sheet.wordsLabel': '合計金額',
+  'sheet.supply': '供給価額',
+  'sheet.vat': '消費税',
+  'sheet.grand': '合計',
+  'sheet.memo': '備考',
+  'sheet.footStatement': '上記のとおり計算いたしました。',
+  'sheet.footReceipt': '上記の金額を正に領収いたしました。',
+  'sheet.free': '無償',
+  'png.subtitle': '書 類',
+  'png.filename': '請求書_',
+  'sup.title': '開発者を支援する',
+  'sup.sub': 'この作成ツールは無料で作られました。必要なときに小さな支援で応援してください。',
+  'sup.note': '支援はまったく任意です。金額に関係なくすべての機能をそのまま使えます。<br>接続国は支援方法を選ぶためにIPで一度だけ確認します。',
+  'sup.badge.checking': '🌐 接続国を確認中…',
+  'sup.badge.kr': '🇰🇷 韓国からのアクセス · 国内サポート',
+  'sup.badge.global': '🌍 海外からのアクセス · Global support',
+  'sup.tab.kr': '🇰🇷 国内サポート',
+  'sup.tab.global': '🌍 Global',
+  'sup.tabsAria': '支援方法を選択',
+  'sup.bank.title': '口座へ直接送金',
+  'sup.bank.lbl': '口座送金',
+  'sup.bank.none': '銀行口座の情報を準備しています',
+  'sup.owner': '口座名義 {{name}}',
+  'sup.soon': '準備中',
+  'sup.copy': '📋 コピー',
+  'sup.copyAcct': '📋 口座番号をコピー',
+  'sup.copyAria': '{{bank}} の口座番号をコピー',
+  'sup.copyAriaPlain': '口座番号をコピー',
+  'sup.toss': 'Tossで送金',
+  'sup.kakao': 'KakaoPayで送金',
+  'sup.bmc': 'Buy me a coffee',
+  'sup.kofi': 'Support on Ko-fi',
+  'sup.paypal': 'Donate with PayPal',
+  'sup.soonLink': '準備中',
+  'sup.closeAria': '閉じる'
+},
+zh: {
+  'app.title': '发票生成器',
+  'app.docTitle': '发票生成器 · 免费在线账单与对账单制作',
+  'nav.label': '选择页面',
+  'tab.create': '新建单据',
+  'tab.history': '开票记录',
+  'tab.supplier': '我的信息',
+  'support.btn': '赞赏支持',
+  'lang.aria': '语言选择 · Language',
+  'footer.free': '免费在线发票生成器',
+  'footer.local': '仅保存在浏览器中，不会发送到服务器',
+  'footer.support': '☕ 支持开发者',
+  'block.doc': '单据',
+  'block.client': '客户',
+  'block.items': '项目',
+  'block.fx': '汇率 · 换算',
+  'block.amount': '金额',
+  'block.memo': '备注 · 收款账户',
+  'block.supplier': '供应方信息',
+  'f.number': '单据编号',
+  'f.issueDate': '开票日期',
+  'f.dueDate': '到期日',
+  'opt': '可选',
+  'doc.statement': '对账单',
+  'doc.invoice': '账单',
+  'doc.receipt': '收据',
+  'doc.quotation': '报价单',
+  'vat.exclusive': '不含税',
+  'vat.inclusive': '含税',
+  'vat.exempt': '免税',
+  'doc.typeAria': '单据类型',
+  'vat.modeAria': '税额方式',
+  'f.client': '客户名称',
+  'f.clientBizNo': '营业执照号',
+  'f.clientContact': '联系方式 / 邮箱',
+  'ph.client': '例：汉杰商社',
+  'ph.bizNo': '000-00-00000',
+  'ph.contact': '010-0000-0000',
+  'items.count': '{{n}}项',
+  'btn.addItem': '＋ 添加项目',
+  'btn.favs': '★ 收藏',
+  'fav.title': '收藏的项目',
+  'fav.close': '关闭',
+  'fav.empty': '还没有保存的项目。点击项目行的 ★ 即可收藏到这里。',
+  'fav.aria.drop': '从收藏中删除',
+  'fav.aria.save': '将此项目加入收藏',
+  'item.aria.remove': '删除项目',
+  'item.spec': '规格/单位',
+  'item.qty': '数量',
+  'item.price': '单价',
+  'item.namePh': '项目名称',
+  'item.specPh': 'EA',
+  'item.pricePh': '0',
+  'item.discountPh': '折扣额',
+  'item.freePh': '赠送',
+  'item.kindAria': '项目类型',
+  'item.curAria': '项目货币',
+  'item.fxPh': '外币单价',
+  'item.fxAria': '外币单价',
+  'kind.normal': '普通',
+  'kind.service': '赠送',
+  'kind.discount': '折扣',
+  'cur.krw': '韩元',
+  'cur.usd': '$',
+  'cur.rmb': '¥',
+  'fx.note': '填两格，其余金额和汇率会自动对齐。',
+  'fx.noteManual1': '已按基准汇率填好另外两格。',
+  'fx.rateNote': '已按两个金额对齐汇率 · 1 $ = <b>{{rate}}{{unit}}</b>',
+  'fx.anchor': '基准',
+  'fx.revTitle': '总额 → 反推单价',
+  'fx.useTotal': '填入当前合计',
+  'fx.useTotalFx': '填入换算金额',
+  'fx.target': '目标合计',
+  'fx.targetIncl': '目标合计（含税）',
+  'fx.targetExempt': '目标合计（免税）',
+  'fx.targetPh': '例：143,000',
+  'btn.reverse': '反推单价',
+  'btn.applyFx': '应用汇率 → 韩元单价',
+  'btn.undo': '↩ 恢复到应用前的单价',
+  'fx.revNote': '填入目标合计并反推，会按项目比例重新计算单价。',
+  'fx.revPreview': '不含税 {{s}} · 税额 {{v}} · 合计 {{g}}',
+  'fx.itemHint': '把项目行的货币改成 $ 或 ¥ 即可输入外币单价。',
+  'fx.sum': '项目合计 <b>{{krw}}</b> · <b>${{usd}}</b> · <b>¥{{rmb}}</b>',
+  'fx.aria.krw': '韩元金额',
+  'fx.aria.usd': '美元金额',
+  'fx.aria.rmb': '人民币金额',
+  'fx.aria.usdKrw': '1美元兑韩元',
+  'fx.aria.rmbKrw': '1元兑韩元',
+  'fx.aria.usdRmb': '1美元兑人民币',
+  'fx.foldAria': '折叠汇率换算',
+  't.supply': '不含税金额',
+  't.vat10': '税额 (10%)',
+  't.vatIncl': '税额 (含)',
+  't.vatExempt': '免税',
+  'vat.short': '税额',
+  't.grand': '合计金额',
+  'words.total': '合计 {{n}}韩元{{suffix}}',
+  'words.exclusive': '（不含税）',
+  'words.inclusive': '（含税）',
+  'words.exempt': '（免税）',
+  'f.memo': '备注',
+  'ph.memo': '填写收款账户或传达事项',
+  'btn.bank': '＋ 插入已保存的收款账户',
+  'btn.bankWith': '＋ 插入收款账户 · {{bank}}',
+  'memo.bankLine': '收款账户：{{bank}}',
+  'side.receive': '收件',
+  'side.clientDefault': '客户',
+  'btn.preview': '预览并开具',
+  'side.hint': '印章使用“我的信息”中的名称',
+  'stats.issued': '已开',
+  'stats.total': '总金额',
+  'stats.unpaid': '未收款',
+  'unit.count': '张',
+  'unit.money': '韩元',
+  'filter.all': '全部',
+  'filter.unpaid': '未收款',
+  'filter.paid': '已收款',
+  'hist.filterAria': '收款状态筛选',
+  'search.ph': '搜索名称 · 编号 · 项目',
+  'empty.title': '还没有开具的单据',
+  'empty.text': '要创建第一张单据吗？',
+  'empty.go': '新建单据',
+  'empty.filteredTitle': '没有符合条件的记录',
+  'empty.filteredText': '试试更换关键词或筛选。',
+  'status.paid': '已收款',
+  'status.unpaid': '未收款',
+  'card.noName': '(无名称)',
+  'card.metaItems': '项目 {{n}}项',
+  'card.metaDue': '到期 {{date}}',
+  'act.preview': '预览',
+  'act.png': '图片',
+  'act.dup': '复制',
+  'act.del': '删除',
+  'act.delArm': '确定删除？',
+  'p.name': '名称 / 姓名',
+  'p.bizNo': '营业执照号',
+  'p.ceo': '代表人',
+  'p.address': '地址',
+  'p.phone': '联系方式',
+  'p.bank': '收款账户',
+  'ph.pName': '例：承彬商社',
+  'ph.ceo': '张三',
+  'ph.address': '首尔市 ...',
+  'ph.bank': '银行名 000-000-000000',
+  'stamp.default': '印',
+  'stamp.note': '输入名称后，印章会显示该名称。',
+  'save.state': '输入后会自动保存',
+  'save.saved': '已保存 · {{time}}',
+  'bar.total': '合计',
+  'modal.close': '关闭',
+  'modal.png': '保存 PNG',
+  'modal.save': '开具并保存',
+  'modal.saved': '已开具',
+  'toast.needItemFirst': '请先添加项目',
+  'toast.needNameOrPrice': '请先填写名称或金额',
+  'toast.favUpdated': '已更新收藏',
+  'toast.favSaved': '已加入收藏',
+  'toast.favInserted': '已插入收藏项目 {{name}}',
+  'toast.favRemoved': '已从收藏中删除',
+  'toast.fxApplied': '已按汇率换算 {{n}} 个项目',
+  'toast.fxNoForeign': '没有填写外币单价的项目',
+  'toast.fxUndone': '已恢复到应用前的单价',
+  'toast.targetFirst': '请先填入目标合计',
+  'toast.noItems': '请先添加项目',
+  'toast.noNormal': '没有普通项目，无法反推',
+  'toast.discountTooBig': '折扣金额大于目标合计，无法匹配',
+  'toast.reversed': '已将 {{amt}} 分摊到 {{n}} 个项目',
+  'toast.reversedDiscount': ' · 已计入折扣 {{amt}}',
+  'toast.reversedTotal': ' · 合计 {{amt}}',
+  'toast.clientFirst': '请填写客户名称',
+  'toast.itemsFirst': '请至少添加一个项目',
+  'toast.saveFail': '保存失败，请检查存储空间。',
+  'toast.issued': '单据已开具 · 也可保存为 PNG',
+  'toast.paidOn': '已标记为已收款',
+  'toast.paidOff': '已改回未收款',
+  'toast.deleted': '已删除',
+  'toast.pngSaved': '已保存图片',
+  'toast.pngFail': '无法生成图片',
+  'toast.bankExists': '账户已存在',
+  'toast.bankAdded': '已插入账户',
+  'toast.dup': '已复制 · 修改后请开具',
+  'toast.copied': '已复制',
+  'toast.copyFail': '复制失败 · 请长按选择',
+  'toast.accountCopied': '已复制 {{bank}} 账户号',
+  'toast.accountCopiedPlain': '已复制账户号',
+  'toast.accountMissing': '账户号尚未准备',
+  'sheet.supplier': '供应方',
+  'sheet.client': '客户',
+  'sheet.regNo': '登记号',
+  'sheet.name': '名称',
+  'sheet.ceo': '代表人',
+  'sheet.address': '地址',
+  'sheet.phone': '联系方式',
+  'sheet.issueDate': '开票日期',
+  'sheet.dueDate': '到期日',
+  'sheet.payment': '收款状态',
+  'sheet.colName': '项目',
+  'sheet.colSpec': '规格',
+  'sheet.colQty': '数量',
+  'sheet.colPrice': '单价',
+  'sheet.colAmount': '金额',
+  'sheet.wordsLabel': '合计金额',
+  'sheet.supply': '不含税',
+  'sheet.vat': '税额',
+  'sheet.grand': '合计',
+  'sheet.memo': '备注',
+  'sheet.footStatement': '以上计算无误。',
+  'sheet.footReceipt': '已如数收讫上述金额。',
+  'sheet.free': '赠送',
+  'png.subtitle': '单 据',
+  'png.filename': '单据_',
+  'sup.title': '支持开发者',
+  'sup.sub': '这个生成器是免费制作的。需要的时候，一点小支持就是很大的鼓励。',
+  'sup.note': '支持完全是自愿的，无论金额多少都可以使用全部功能。<br>访问国家仅通过 IP 确认一次，用于选择支持方式。',
+  'sup.badge.checking': '🌐 正在确认访问国家…',
+  'sup.badge.kr': '🇰🇷 检测到韩国访问 · 推荐国内支持',
+  'sup.badge.global': '🌍 海外访问 · Global support',
+  'sup.tab.kr': '🇰🇷 韩国',
+  'sup.tab.global': '🌍 Global',
+  'sup.tabsAria': '选择支持方式',
+  'sup.bank.title': '直接转账到账户',
+  'sup.bank.lbl': '账户转账',
+  'sup.bank.none': '正在准备银行账户信息',
+  'sup.owner': '户名 {{name}}',
+  'sup.soon': '准备中',
+  'sup.copy': '📋 复制',
+  'sup.copyAcct': '📋 复制账户号',
+  'sup.copyAria': '复制 {{bank}} 账户号',
+  'sup.copyAriaPlain': '复制账户号',
+  'sup.toss': '用 Toss 转账',
+  'sup.kakao': '用 KakaoPay 转账',
+  'sup.bmc': 'Buy me a coffee',
+  'sup.kofi': 'Support on Ko-fi',
+  'sup.paypal': 'Donate with PayPal',
+  'sup.soonLink': '准备中',
+  'sup.closeAria': '关闭'
+},
+es: {
+  'app.title': 'Generador de facturas',
+  'app.docTitle': 'Generador de facturas · Facturas y albaranes online gratis',
+  'nav.label': 'Elegir pantalla',
+  'tab.create': 'Nueva factura',
+  'tab.history': 'Historial',
+  'tab.supplier': 'Mis datos',
+  'support.btn': 'Apoyar',
+  'lang.aria': 'Idioma · Language',
+  'footer.free': 'Generador de facturas online gratis',
+  'footer.local': 'Se guarda solo en este navegador y nunca se envía a un servidor',
+  'footer.support': '☕ Apoyar al desarrollador',
+  'block.doc': 'Documento',
+  'block.client': 'Cliente',
+  'block.items': 'Conceptos',
+  'block.fx': 'Divisas · Cambio',
+  'block.amount': 'Importe',
+  'block.memo': 'Nota · Cuenta bancaria',
+  'block.supplier': 'Datos del emisor',
+  'f.number': 'N.º de factura',
+  'f.issueDate': 'Fecha de emisión',
+  'f.dueDate': 'Vencimiento',
+  'opt': 'opcional',
+  'doc.statement': 'Albarán',
+  'doc.invoice': 'Factura',
+  'doc.receipt': 'Recibo',
+  'doc.quotation': 'Presupuesto',
+  'vat.exclusive': 'IVA aparte',
+  'vat.inclusive': 'IVA incluido',
+  'vat.exempt': 'Exento',
+  'doc.typeAria': 'Tipo de documento',
+  'vat.modeAria': 'Modo de IVA',
+  'f.client': 'Nombre del cliente',
+  'f.clientBizNo': 'N.º fiscal',
+  'f.clientContact': 'Contacto / correo',
+  'ph.client': 'p. ej. Comercial Hangel',
+  'ph.bizNo': '000-00-00000',
+  'ph.contact': '010-0000-0000',
+  'items.count': '{{n}} líneas',
+  'btn.addItem': '＋ Añadir concepto',
+  'btn.favs': '★ Favoritos',
+  'fav.title': 'Conceptos favoritos',
+  'fav.close': 'Cerrar',
+  'fav.empty': 'Aún no hay conceptos guardados. Pulsa ★ en una línea para guardarlo aquí.',
+  'fav.aria.drop': 'Quitar de favoritos',
+  'fav.aria.save': 'Guardar este concepto en favoritos',
+  'item.aria.remove': 'Eliminar concepto',
+  'item.spec': 'Espec./Unidad',
+  'item.qty': 'Cant.',
+  'item.price': 'Precio unit.',
+  'item.namePh': 'Concepto',
+  'item.specPh': 'EA',
+  'item.pricePh': '0',
+  'item.discountPh': 'Descuento',
+  'item.freePh': 'Gratis',
+  'item.kindAria': 'Tipo de concepto',
+  'item.curAria': 'Moneda del concepto',
+  'item.fxPh': 'Precio en divisa',
+  'item.fxAria': 'Precio en divisa',
+  'kind.normal': 'Normal',
+  'kind.service': 'Gratis',
+  'kind.discount': 'Descuento',
+  'cur.krw': 'KRW',
+  'cur.usd': '$',
+  'cur.rmb': '¥',
+  'fx.note': 'Rellena dos casillas y el importe y el tipo de cambio se ajustan solos.',
+  'fx.noteManual1': 'Las otras dos casillas se rellenaron con el tipo base.',
+  'fx.rateNote': 'Tipo ajustado con los dos importes · 1 $ = <b>{{rate}}{{unit}}</b>',
+  'fx.anchor': 'Base',
+  'fx.revTitle': 'Total → precio unitario',
+  'fx.useTotal': 'Usar el total actual',
+  'fx.useTotalFx': 'Usar el importe convertido',
+  'fx.target': 'Total objetivo',
+  'fx.targetIncl': 'Total objetivo (IVA incluido)',
+  'fx.targetExempt': 'Total objetivo (exento)',
+  'fx.targetPh': 'p. ej. 143.000',
+  'btn.reverse': 'Recalcular',
+  'btn.applyFx': 'Aplicar cambio → precio en KRW',
+  'btn.undo': '↩ Volver a los precios anteriores',
+  'fx.revNote': 'Escribe un total objetivo y los precios se recalculan en proporción a los conceptos.',
+  'fx.revPreview': 'Base {{s}} · IVA {{v}} · Total {{g}}',
+  'fx.itemHint': 'Cambia la moneda de una línea a $ o ¥ para escribir un precio en divisa.',
+  'fx.sum': 'Total de conceptos <b>{{krw}}</b> · <b>${{usd}}</b> · <b>¥{{rmb}}</b>',
+  'fx.aria.krw': 'Importe en KRW',
+  'fx.aria.usd': 'Importe en USD',
+  'fx.aria.rmb': 'Importe en RMB',
+  'fx.aria.usdKrw': 'KRW por USD',
+  'fx.aria.rmbKrw': 'KRW por RMB',
+  'fx.aria.usdRmb': 'RMB por USD',
+  'fx.foldAria': 'Contraer el conversor',
+  't.supply': 'Base imponible',
+  't.vat10': 'IVA (10%)',
+  't.vatIncl': 'IVA (incluido)',
+  't.vatExempt': 'Exento',
+  'vat.short': 'IVA',
+  't.grand': 'Total',
+  'words.total': 'Total {{n}} KRW{{suffix}}',
+  'words.exclusive': ' (IVA no incluido)',
+  'words.inclusive': ' (IVA incluido)',
+  'words.exempt': ' (exento de IVA)',
+  'f.memo': 'Nota',
+  'ph.memo': 'Añade una cuenta bancaria o una nota para el cliente',
+  'btn.bank': '＋ Añadir cuenta guardada',
+  'btn.bankWith': '＋ Añadir cuenta · {{bank}}',
+  'memo.bankLine': 'Cuenta bancaria: {{bank}}',
+  'side.receive': 'Para',
+  'side.clientDefault': 'Cliente',
+  'btn.preview': 'Vista previa y emitir',
+  'side.hint': 'El sello usa el nombre de Mis datos',
+  'stats.issued': 'Emitidas',
+  'stats.total': 'Importe total',
+  'stats.unpaid': 'Pendiente',
+  'unit.count': '',
+  'unit.money': ' KRW',
+  'filter.all': 'Todas',
+  'filter.unpaid': 'Pendientes',
+  'filter.paid': 'Cobradas',
+  'hist.filterAria': 'Filtrar por estado de cobro',
+  'search.ph': 'Buscar nombre, número, concepto',
+  'empty.title': 'Aún no hay facturas',
+  'empty.text': '¿Creamos la primera?',
+  'empty.go': 'Nueva factura',
+  'empty.filteredTitle': 'Sin resultados',
+  'empty.filteredText': 'Prueba otra palabra o filtro.',
+  'status.paid': 'Cobrada',
+  'status.unpaid': 'Pendiente',
+  'card.noName': '(sin nombre)',
+  'card.metaItems': '{{n}} conceptos',
+  'card.metaDue': 'Vence {{date}}',
+  'act.preview': 'Vista previa',
+  'act.png': 'Imagen',
+  'act.dup': 'Duplicar',
+  'act.del': 'Borrar',
+  'act.delArm': '¿Borrar?',
+  'p.name': 'Nombre / Razón social',
+  'p.bizNo': 'N.º fiscal',
+  'p.ceo': 'Representante',
+  'p.address': 'Dirección',
+  'p.phone': 'Teléfono',
+  'p.bank': 'Cuenta bancaria',
+  'ph.pName': 'p. ej. Comercial Seungbin',
+  'ph.ceo': 'Juan Pérez',
+  'ph.address': 'Seúl ...',
+  'ph.bank': 'Banco 000-000-000000',
+  'stamp.default': '✓',
+  'stamp.note': 'Escribe un nombre y el sello lo mostrará.',
+  'save.state': 'Se guarda solo mientras escribes',
+  'save.saved': 'Guardado · {{time}}',
+  'bar.total': 'Total',
+  'modal.close': 'Cerrar',
+  'modal.png': 'Guardar PNG',
+  'modal.save': 'Guardar y emitir',
+  'modal.saved': 'Emitida',
+  'toast.needItemFirst': 'Añade primero un concepto',
+  'toast.needNameOrPrice': 'Escribe primero un nombre o un importe',
+  'toast.favUpdated': 'Favorito actualizado',
+  'toast.favSaved': 'Guardado en favoritos',
+  'toast.favInserted': '«{{name}}» añadido desde favoritos',
+  'toast.favRemoved': 'Quitado de favoritos',
+  'toast.fxApplied': 'Se convirtieron {{n}} conceptos con el cambio',
+  'toast.fxNoForeign': 'Ningún concepto tiene precio en divisa',
+  'toast.fxUndone': 'Precios anteriores restaurados',
+  'toast.targetFirst': 'Escribe primero un total objetivo',
+  'toast.noItems': 'Añade primero un concepto',
+  'toast.noNormal': 'No hay conceptos normales para recalcular',
+  'toast.discountTooBig': 'El descuento supera el total objetivo',
+  'toast.reversed': 'Se repartieron {{amt}} entre {{n}} conceptos',
+  'toast.reversedDiscount': ' · descuento {{amt}} aplicado',
+  'toast.reversedTotal': ' · total {{amt}}',
+  'toast.clientFirst': 'Escribe el nombre del cliente',
+  'toast.itemsFirst': 'Añade al menos un concepto',
+  'toast.saveFail': 'No se pudo guardar. Revisa el espacio de almacenamiento.',
+  'toast.issued': 'Factura emitida · también puedes guardar un PNG',
+  'toast.paidOn': 'Marcada como cobrada',
+  'toast.paidOff': 'Vuelta a pendiente',
+  'toast.deleted': 'Borrada',
+  'toast.pngSaved': 'Imagen guardada',
+  'toast.pngFail': 'No se pudo crear la imagen',
+  'toast.bankExists': 'La cuenta ya está puesta',
+  'toast.bankAdded': 'Cuenta añadida',
+  'toast.dup': 'Duplicada · edítala y vuelve a emitir',
+  'toast.copied': 'Copiado',
+  'toast.copyFail': 'No se pudo copiar · mantén pulsado para seleccionar',
+  'toast.accountCopied': 'Número de cuenta de {{bank}} copiado',
+  'toast.accountCopiedPlain': 'Número de cuenta copiado',
+  'toast.accountMissing': 'Aún no hay número de cuenta',
+  'sheet.supplier': 'Emisor',
+  'sheet.client': 'Cliente',
+  'sheet.regNo': 'N.º reg.',
+  'sheet.name': 'Nombre',
+  'sheet.ceo': 'Representante',
+  'sheet.address': 'Dirección',
+  'sheet.phone': 'Teléfono',
+  'sheet.issueDate': 'Emisión',
+  'sheet.dueDate': 'Vencimiento',
+  'sheet.payment': 'Pago',
+  'sheet.colName': 'Concepto',
+  'sheet.colSpec': 'Espec.',
+  'sheet.colQty': 'Cant.',
+  'sheet.colPrice': 'Precio',
+  'sheet.colAmount': 'Importe',
+  'sheet.wordsLabel': 'Total',
+  'sheet.supply': 'Base',
+  'sheet.vat': 'IVA',
+  'sheet.grand': 'Total',
+  'sheet.memo': 'Nota',
+  'sheet.footStatement': 'Calculado según lo anterior.',
+  'sheet.footReceipt': 'Recibido el importe anterior en su totalidad.',
+  'sheet.free': 'Gratis',
+  'png.subtitle': 'D O C U M E N T O',
+  'png.filename': 'factura_',
+  'sup.title': 'Apoyar al desarrollador',
+  'sup.sub': 'Este generador es gratis. Si te ahorra tiempo, un café es una forma estupenda de dar las gracias.',
+  'sup.note': 'Apoyar es siempre opcional: todas las funciones siguen siendo gratis para todos.<br>Tu región se consulta una vez por IP solo para mostrar las opciones adecuadas.',
+  'sup.badge.checking': '🌐 Comprobando tu región…',
+  'sup.badge.kr': '🇰🇷 Corea detectada · Apoyo local',
+  'sup.badge.global': '🌍 Fuera de Corea · Apoyo global',
+  'sup.tab.kr': '🇰🇷 Corea',
+  'sup.tab.global': '🌍 Global',
+  'sup.tabsAria': 'Elegir forma de apoyo',
+  'sup.bank.title': 'Enviar directo a una cuenta',
+  'sup.bank.lbl': 'Transferencia',
+  'sup.bank.none': 'Estamos preparando los datos bancarios',
+  'sup.owner': 'Titular {{name}}',
+  'sup.soon': 'Próximamente',
+  'sup.copy': '📋 Copiar',
+  'sup.copyAcct': '📋 Copiar número de cuenta',
+  'sup.copyAria': 'Copiar el número de cuenta de {{bank}}',
+  'sup.copyAriaPlain': 'Copiar el número de cuenta',
+  'sup.toss': 'Enviar con Toss',
+  'sup.kakao': 'Enviar con KakaoPay',
+  'sup.bmc': 'Buy me a coffee',
+  'sup.kofi': 'Support on Ko-fi',
+  'sup.paypal': 'Donate with PayPal',
+  'sup.soonLink': 'Próximamente',
+  'sup.closeAria': 'Cerrar'
+},
+fr: {
+  'app.title': 'Générateur de factures',
+  'app.docTitle': 'Générateur de factures · Factures et bons de livraison en ligne gratuits',
+  'nav.label': 'Choisir un écran',
+  'tab.create': 'Nouvelle facture',
+  'tab.history': 'Historique',
+  'tab.supplier': 'Mes infos',
+  'support.btn': 'Soutenir',
+  'lang.aria': 'Langue · Language',
+  'footer.free': 'Générateur de factures en ligne gratuit',
+  'footer.local': 'Enregistré uniquement dans ce navigateur, jamais envoyé à un serveur',
+  'footer.support': '☕ Soutenir le développeur',
+  'block.doc': 'Document',
+  'block.client': 'Client',
+  'block.items': 'Articles',
+  'block.fx': 'Devises · Conversion',
+  'block.amount': 'Montant',
+  'block.memo': 'Note · Compte bancaire',
+  'block.supplier': 'Infos du fournisseur',
+  'f.number': 'N° de facture',
+  'f.issueDate': 'Date d’émission',
+  'f.dueDate': 'Échéance',
+  'opt': 'facultatif',
+  'doc.statement': 'Bon de livraison',
+  'doc.invoice': 'Facture',
+  'doc.receipt': 'Reçu',
+  'doc.quotation': 'Devis',
+  'vat.exclusive': 'HT',
+  'vat.inclusive': 'TTC',
+  'vat.exempt': 'Exonéré',
+  'doc.typeAria': 'Type de document',
+  'vat.modeAria': 'Mode de TVA',
+  'f.client': 'Nom du client',
+  'f.clientBizNo': 'N° fiscal',
+  'f.clientContact': 'Contact / e-mail',
+  'ph.client': 'ex. Hanjeol Trading',
+  'ph.bizNo': '000-00-00000',
+  'ph.contact': '010-0000-0000',
+  'items.count': '{{n}} lignes',
+  'btn.addItem': '＋ Ajouter un article',
+  'btn.favs': '★ Favoris',
+  'fav.title': 'Articles favoris',
+  'fav.close': 'Fermer',
+  'fav.empty': 'Aucun article enregistré. Touchez ★ sur une ligne pour l’ajouter ici.',
+  'fav.aria.drop': 'Retirer des favoris',
+  'fav.aria.save': 'Enregistrer cet article dans les favoris',
+  'item.aria.remove': 'Supprimer l’article',
+  'item.spec': 'Spéc./Unité',
+  'item.qty': 'Qté',
+  'item.price': 'Prix unit.',
+  'item.namePh': 'Article',
+  'item.specPh': 'EA',
+  'item.pricePh': '0',
+  'item.discountPh': 'Remise',
+  'item.freePh': 'Offert',
+  'item.kindAria': 'Type d’article',
+  'item.curAria': 'Devise de l’article',
+  'item.fxPh': 'Prix en devise',
+  'item.fxAria': 'Prix en devise',
+  'kind.normal': 'Normal',
+  'kind.service': 'Offert',
+  'kind.discount': 'Remise',
+  'cur.krw': 'KRW',
+  'cur.usd': '$',
+  'cur.rmb': '¥',
+  'fx.note': 'Remplissez deux cases et le montant et le taux se règlent tout seuls.',
+  'fx.noteManual1': 'Les deux autres cases ont été remplies avec le taux de base.',
+  'fx.rateNote': 'Taux ajusté à partir des deux montants · 1 $ = <b>{{rate}}{{unit}}</b>',
+  'fx.anchor': 'Base',
+  'fx.revTitle': 'Total → prix unitaire',
+  'fx.useTotal': 'Utiliser le total actuel',
+  'fx.useTotalFx': 'Utiliser le montant converti',
+  'fx.target': 'Total visé',
+  'fx.targetIncl': 'Total visé (TTC)',
+  'fx.targetExempt': 'Total visé (exonéré)',
+  'fx.targetPh': 'ex. 143 000',
+  'btn.reverse': 'Recalculer',
+  'btn.applyFx': 'Appliquer le taux → prix en KRW',
+  'btn.undo': '↩ Revenir aux prix précédents',
+  'fx.revNote': 'Saisissez un total visé et les prix sont recalculés au prorata des articles.',
+  'fx.revPreview': 'Base {{s}} · TVA {{v}} · Total {{g}}',
+  'fx.itemHint': 'Passez la devise d’une ligne en $ ou ¥ pour saisir un prix en devise.',
+  'fx.sum': 'Total des articles <b>{{krw}}</b> · <b>${{usd}}</b> · <b>¥{{rmb}}</b>',
+  'fx.aria.krw': 'Montant en KRW',
+  'fx.aria.usd': 'Montant en USD',
+  'fx.aria.rmb': 'Montant en RMB',
+  'fx.aria.usdKrw': 'KRW pour 1 USD',
+  'fx.aria.rmbKrw': 'KRW pour 1 RMB',
+  'fx.aria.usdRmb': 'RMB pour 1 USD',
+  'fx.foldAria': 'Réduire le convertisseur',
+  't.supply': 'Total HT',
+  't.vat10': 'TVA (10 %)',
+  't.vatIncl': 'TVA (incluse)',
+  't.vatExempt': 'Exonéré',
+  'vat.short': 'TVA',
+  't.grand': 'Total',
+  'words.total': 'Total {{n}} KRW{{suffix}}',
+  'words.exclusive': ' (HT)',
+  'words.inclusive': ' (TTC)',
+  'words.exempt': ' (exonéré de TVA)',
+  'f.memo': 'Note',
+  'ph.memo': 'Ajoutez un compte bancaire ou une note pour le client',
+  'btn.bank': '＋ Ajouter le compte enregistré',
+  'btn.bankWith': '＋ Ajouter le compte · {{bank}}',
+  'memo.bankLine': 'Compte bancaire : {{bank}}',
+  'side.receive': 'À',
+  'side.clientDefault': 'Client',
+  'btn.preview': 'Aperçu et émettre',
+  'side.hint': 'Le tampon reprend le nom de Mes infos',
+  'stats.issued': 'Émises',
+  'stats.total': 'Montant total',
+  'stats.unpaid': 'Impayé',
+  'unit.count': '',
+  'unit.money': ' KRW',
+  'filter.all': 'Toutes',
+  'filter.unpaid': 'Impayées',
+  'filter.paid': 'Payées',
+  'hist.filterAria': 'Filtrer par état de paiement',
+  'search.ph': 'Rechercher nom, numéro, article',
+  'empty.title': 'Aucune facture pour l’instant',
+  'empty.text': 'On crée la première ?',
+  'empty.go': 'Nouvelle facture',
+  'empty.filteredTitle': 'Aucun résultat',
+  'empty.filteredText': 'Essayez un autre mot ou filtre.',
+  'status.paid': 'Payée',
+  'status.unpaid': 'Impayée',
+  'card.noName': '(sans nom)',
+  'card.metaItems': '{{n}} articles',
+  'card.metaDue': 'Échéance {{date}}',
+  'act.preview': 'Aperçu',
+  'act.png': 'Image',
+  'act.dup': 'Dupliquer',
+  'act.del': 'Supprimer',
+  'act.delArm': 'Supprimer ?',
+  'p.name': 'Nom / Raison sociale',
+  'p.bizNo': 'N° fiscal',
+  'p.ceo': 'Représentant',
+  'p.address': 'Adresse',
+  'p.phone': 'Téléphone',
+  'p.bank': 'Compte bancaire',
+  'ph.pName': 'ex. Seungbin Trading',
+  'ph.ceo': 'Jean Dupont',
+  'ph.address': 'Séoul ...',
+  'ph.bank': 'Banque 000-000-000000',
+  'stamp.default': '✓',
+  'stamp.note': 'Saisissez un nom et le tampon l’affichera.',
+  'save.state': 'Enregistré automatiquement pendant la saisie',
+  'save.saved': 'Enregistré · {{time}}',
+  'bar.total': 'Total',
+  'modal.close': 'Fermer',
+  'modal.png': 'Enregistrer en PNG',
+  'modal.save': 'Enregistrer et émettre',
+  'modal.saved': 'Émise',
+  'toast.needItemFirst': 'Ajoutez d’abord un article',
+  'toast.needNameOrPrice': 'Saisissez d’abord un nom ou un montant',
+  'toast.favUpdated': 'Favori mis à jour',
+  'toast.favSaved': 'Ajouté aux favoris',
+  'toast.favInserted': '« {{name}} » ajouté depuis les favoris',
+  'toast.favRemoved': 'Retiré des favoris',
+  'toast.fxApplied': '{{n}} articles convertis avec le taux',
+  'toast.fxNoForeign': 'Aucun article avec un prix en devise',
+  'toast.fxUndone': 'Prix précédents restaurés',
+  'toast.targetFirst': 'Saisissez d’abord un total visé',
+  'toast.noItems': 'Ajoutez d’abord un article',
+  'toast.noNormal': 'Aucun article normal pour recalculer',
+  'toast.discountTooBig': 'La remise dépasse le total visé',
+  'toast.reversed': '{{amt}} répartis sur {{n}} articles',
+  'toast.reversedDiscount': ' · remise {{amt}} appliquée',
+  'toast.reversedTotal': ' · total {{amt}}',
+  'toast.clientFirst': 'Saisissez le nom du client',
+  'toast.itemsFirst': 'Ajoutez au moins un article',
+  'toast.saveFail': 'Enregistrement impossible. Vérifiez l’espace de stockage.',
+  'toast.issued': 'Facture émise · vous pouvez aussi enregistrer un PNG',
+  'toast.paidOn': 'Marquée comme payée',
+  'toast.paidOff': 'Remise en impayée',
+  'toast.deleted': 'Supprimée',
+  'toast.pngSaved': 'Image enregistrée',
+  'toast.pngFail': 'Impossible de créer l’image',
+  'toast.bankExists': 'Le compte est déjà présent',
+  'toast.bankAdded': 'Compte ajouté',
+  'toast.dup': 'Dupliquée · modifiez puis émettez',
+  'toast.copied': 'Copié',
+  'toast.copyFail': 'Copie impossible · appuyez longuement pour sélectionner',
+  'toast.accountCopied': 'Numéro de compte {{bank}} copié',
+  'toast.accountCopiedPlain': 'Numéro de compte copié',
+  'toast.accountMissing': 'Aucun numéro de compte pour l’instant',
+  'sheet.supplier': 'Fournisseur',
+  'sheet.client': 'Client',
+  'sheet.regNo': 'N° d’enreg.',
+  'sheet.name': 'Nom',
+  'sheet.ceo': 'Représentant',
+  'sheet.address': 'Adresse',
+  'sheet.phone': 'Téléphone',
+  'sheet.issueDate': 'Émission',
+  'sheet.dueDate': 'Échéance',
+  'sheet.payment': 'Paiement',
+  'sheet.colName': 'Article',
+  'sheet.colSpec': 'Spéc.',
+  'sheet.colQty': 'Qté',
+  'sheet.colPrice': 'Prix',
+  'sheet.colAmount': 'Montant',
+  'sheet.wordsLabel': 'Total',
+  'sheet.supply': 'Base',
+  'sheet.vat': 'TVA',
+  'sheet.grand': 'Total',
+  'sheet.memo': 'Note',
+  'sheet.footStatement': 'Calculé comme indiqué ci-dessus.',
+  'sheet.footReceipt': 'Montant ci-dessus reçu en totalité.',
+  'sheet.free': 'Offert',
+  'png.subtitle': 'D O C U M E N T',
+  'png.filename': 'facture_',
+  'sup.title': 'Soutenir le développeur',
+  'sup.sub': 'Ce générateur est gratuit. S’il vous fait gagner du temps, un café est une belle façon de dire merci.',
+  'sup.note': 'Le soutien est toujours facultatif — toutes les fonctions restent gratuites pour tous.<br>Votre région est vérifiée une fois par IP, seulement pour afficher les bonnes options.',
+  'sup.badge.checking': '🌐 Vérification de votre région…',
+  'sup.badge.kr': '🇰🇷 Corée détectée · Soutien local',
+  'sup.badge.global': '🌍 Hors de Corée · Soutien global',
+  'sup.tab.kr': '🇰🇷 Corée',
+  'sup.tab.global': '🌍 Global',
+  'sup.tabsAria': 'Choisir un moyen de soutien',
+  'sup.bank.title': 'Envoyer directement sur un compte',
+  'sup.bank.lbl': 'Virement',
+  'sup.bank.none': 'Les coordonnées bancaires sont en préparation',
+  'sup.owner': 'Titulaire {{name}}',
+  'sup.soon': 'Bientôt',
+  'sup.copy': '📋 Copier',
+  'sup.copyAcct': '📋 Copier le numéro de compte',
+  'sup.copyAria': 'Copier le numéro de compte {{bank}}',
+  'sup.copyAriaPlain': 'Copier le numéro de compte',
+  'sup.toss': 'Envoyer avec Toss',
+  'sup.kakao': 'Envoyer avec KakaoPay',
+  'sup.bmc': 'Buy me a coffee',
+  'sup.kofi': 'Support on Ko-fi',
+  'sup.paypal': 'Donate with PayPal',
+  'sup.soonLink': 'Bientôt',
+  'sup.closeAria': 'Fermer'
+},
+de: {
+  'app.title': 'Rechnungs-Generator',
+  'app.docTitle': 'Rechnungs-Generator · Kostenlose Rechnungen und Lieferscheine online',
+  'nav.label': 'Ansicht wählen',
+  'tab.create': 'Neue Rechnung',
+  'tab.history': 'Verlauf',
+  'tab.supplier': 'Meine Daten',
+  'support.btn': 'Unterstützen',
+  'lang.aria': 'Sprache · Language',
+  'footer.free': 'Kostenloser Online-Rechnungs-Generator',
+  'footer.local': 'Nur in diesem Browser gespeichert, nie an einen Server gesendet',
+  'footer.support': '☕ Entwickler unterstützen',
+  'block.doc': 'Dokument',
+  'block.client': 'Kunde',
+  'block.items': 'Positionen',
+  'block.fx': 'Devisen · Umrechnung',
+  'block.amount': 'Betrag',
+  'block.memo': 'Notiz · Bankkonto',
+  'block.supplier': 'Angaben zum Aussteller',
+  'f.number': 'Rechnungsnr.',
+  'f.issueDate': 'Ausstellungsdatum',
+  'f.dueDate': 'Fällig am',
+  'opt': 'optional',
+  'doc.statement': 'Lieferschein',
+  'doc.invoice': 'Rechnung',
+  'doc.receipt': 'Quittung',
+  'doc.quotation': 'Angebot',
+  'vat.exclusive': 'zzgl. MwSt.',
+  'vat.inclusive': 'inkl. MwSt.',
+  'vat.exempt': 'Steuerfrei',
+  'doc.typeAria': 'Dokumentart',
+  'vat.modeAria': 'MwSt.-Art',
+  'f.client': 'Kundenname',
+  'f.clientBizNo': 'Steuernr.',
+  'f.clientContact': 'Kontakt / E-Mail',
+  'ph.client': 'z. B. Hanjeol Handel',
+  'ph.bizNo': '000-00-00000',
+  'ph.contact': '010-0000-0000',
+  'items.count': '{{n}} Positionen',
+  'btn.addItem': '＋ Position hinzufügen',
+  'btn.favs': '★ Favoriten',
+  'fav.title': 'Favoriten-Positionen',
+  'fav.close': 'Schließen',
+  'fav.empty': 'Noch keine Position gespeichert. Tippe auf ★ in einer Zeile, um sie hier abzulegen.',
+  'fav.aria.drop': 'Aus Favoriten entfernen',
+  'fav.aria.save': 'Diese Position in Favoriten speichern',
+  'item.aria.remove': 'Position löschen',
+  'item.spec': 'Spez./Einheit',
+  'item.qty': 'Menge',
+  'item.price': 'Einzelpreis',
+  'item.namePh': 'Bezeichnung',
+  'item.specPh': 'EA',
+  'item.pricePh': '0',
+  'item.discountPh': 'Rabatt',
+  'item.freePh': 'Gratis',
+  'item.kindAria': 'Positionsart',
+  'item.curAria': 'Währung der Position',
+  'item.fxPh': 'Fremdwährungspreis',
+  'item.fxAria': 'Fremdwährungspreis',
+  'kind.normal': 'Normal',
+  'kind.service': 'Gratis',
+  'kind.discount': 'Rabatt',
+  'cur.krw': 'KRW',
+  'cur.usd': '$',
+  'cur.rmb': '¥',
+  'fx.note': 'Fülle zwei Felder, dann stimmen Betrag und Kurs automatisch.',
+  'fx.noteManual1': 'Die anderen zwei Felder wurden mit dem Basiskurs gefüllt.',
+  'fx.rateNote': 'Kurs aus den zwei Beträgen gesetzt · 1 $ = <b>{{rate}}{{unit}}</b>',
+  'fx.anchor': 'Basis',
+  'fx.revTitle': 'Summe → Einzelpreis',
+  'fx.useTotal': 'Aktuelle Summe einsetzen',
+  'fx.useTotalFx': 'Umgerechneten Betrag einsetzen',
+  'fx.target': 'Zielsumme',
+  'fx.targetIncl': 'Zielsumme (inkl. MwSt.)',
+  'fx.targetExempt': 'Zielsumme (steuerfrei)',
+  'fx.targetPh': 'z. B. 143.000',
+  'btn.reverse': 'Neu berechnen',
+  'btn.applyFx': 'Kurs anwenden → Preis in KRW',
+  'btn.undo': '↩ Vorherige Preise wiederherstellen',
+  'fx.revNote': 'Gib eine Zielsumme ein und die Preise werden im Verhältnis der Positionen neu berechnet.',
+  'fx.revPreview': 'Netto {{s}} · MwSt. {{v}} · Summe {{g}}',
+  'fx.itemHint': 'Ändere die Währung einer Zeile auf $ oder ¥, um einen Fremdwährungspreis einzugeben.',
+  'fx.sum': 'Positionssumme <b>{{krw}}</b> · <b>${{usd}}</b> · <b>¥{{rmb}}</b>',
+  'fx.aria.krw': 'Betrag in KRW',
+  'fx.aria.usd': 'Betrag in USD',
+  'fx.aria.rmb': 'Betrag in RMB',
+  'fx.aria.usdKrw': 'KRW je USD',
+  'fx.aria.rmbKrw': 'KRW je RMB',
+  'fx.aria.usdRmb': 'RMB je USD',
+  'fx.foldAria': 'Währungsrechner einklappen',
+  't.supply': 'Nettobetrag',
+  't.vat10': 'MwSt. (10 %)',
+  't.vatIncl': 'MwSt. (enthalten)',
+  't.vatExempt': 'Steuerfrei',
+  'vat.short': 'MwSt.',
+  't.grand': 'Gesamtbetrag',
+  'words.total': 'Gesamt {{n}} KRW{{suffix}}',
+  'words.exclusive': ' (zzgl. MwSt.)',
+  'words.inclusive': ' (inkl. MwSt.)',
+  'words.exempt': ' (steuerfrei)',
+  'f.memo': 'Notiz',
+  'ph.memo': 'Bankkonto oder Hinweis für den Kunden eintragen',
+  'btn.bank': '＋ Gespeichertes Konto einsetzen',
+  'btn.bankWith': '＋ Konto einsetzen · {{bank}}',
+  'memo.bankLine': 'Bankkonto: {{bank}}',
+  'side.receive': 'An',
+  'side.clientDefault': 'Kunde',
+  'btn.preview': 'Vorschau & ausstellen',
+  'side.hint': 'Der Stempel nutzt den Namen aus „Meine Daten“',
+  'stats.issued': 'Ausgestellt',
+  'stats.total': 'Gesamtbetrag',
+  'stats.unpaid': 'Offen',
+  'unit.count': '',
+  'unit.money': ' KRW',
+  'filter.all': 'Alle',
+  'filter.unpaid': 'Offen',
+  'filter.paid': 'Bezahlt',
+  'hist.filterAria': 'Nach Zahlungsstatus filtern',
+  'search.ph': 'Name, Nummer, Position suchen',
+  'empty.title': 'Noch keine Rechnung',
+  'empty.text': 'Sollen wir die erste erstellen?',
+  'empty.go': 'Neue Rechnung',
+  'empty.filteredTitle': 'Kein Treffer',
+  'empty.filteredText': 'Versuche ein anderes Wort oder einen anderen Filter.',
+  'status.paid': 'Bezahlt',
+  'status.unpaid': 'Offen',
+  'card.noName': '(ohne Namen)',
+  'card.metaItems': '{{n}} Positionen',
+  'card.metaDue': 'Fällig {{date}}',
+  'act.preview': 'Vorschau',
+  'act.png': 'Bild',
+  'act.dup': 'Duplizieren',
+  'act.del': 'Löschen',
+  'act.delArm': 'Löschen?',
+  'p.name': 'Name / Firma',
+  'p.bizNo': 'Steuernr.',
+  'p.ceo': 'Vertretung',
+  'p.address': 'Adresse',
+  'p.phone': 'Telefon',
+  'p.bank': 'Bankkonto',
+  'ph.pName': 'z. B. Seungbin Handel',
+  'ph.ceo': 'Max Mustermann',
+  'ph.address': 'Seoul ...',
+  'ph.bank': 'Bank 000-000-000000',
+  'stamp.default': '✓',
+  'stamp.note': 'Gib einen Namen ein und der Stempel zeigt ihn.',
+  'save.state': 'Wird beim Tippen automatisch gespeichert',
+  'save.saved': 'Gespeichert · {{time}}',
+  'bar.total': 'Summe',
+  'modal.close': 'Schließen',
+  'modal.png': 'PNG speichern',
+  'modal.save': 'Speichern & ausstellen',
+  'modal.saved': 'Ausgestellt',
+  'toast.needItemFirst': 'Füge zuerst eine Position hinzu',
+  'toast.needNameOrPrice': 'Gib zuerst einen Namen oder Betrag ein',
+  'toast.favUpdated': 'Favorit aktualisiert',
+  'toast.favSaved': 'In Favoriten gespeichert',
+  'toast.favInserted': '„{{name}}“ aus Favoriten eingesetzt',
+  'toast.favRemoved': 'Aus Favoriten entfernt',
+  'toast.fxApplied': '{{n}} Positionen mit dem Kurs umgerechnet',
+  'toast.fxNoForeign': 'Keine Position mit Fremdwährungspreis',
+  'toast.fxUndone': 'Vorherige Preise wiederhergestellt',
+  'toast.targetFirst': 'Gib zuerst eine Zielsumme ein',
+  'toast.noItems': 'Füge zuerst eine Position hinzu',
+  'toast.noNormal': 'Keine normale Position zum Neuberechnen',
+  'toast.discountTooBig': 'Der Rabatt ist größer als die Zielsumme',
+  'toast.reversed': '{{amt}} auf {{n}} Positionen verteilt',
+  'toast.reversedDiscount': ' · Rabatt {{amt}} berücksichtigt',
+  'toast.reversedTotal': ' · Summe {{amt}}',
+  'toast.clientFirst': 'Gib den Kundennamen ein',
+  'toast.itemsFirst': 'Füge mindestens eine Position hinzu',
+  'toast.saveFail': 'Speichern fehlgeschlagen. Bitte Speicherplatz prüfen.',
+  'toast.issued': 'Rechnung ausgestellt · du kannst auch ein PNG speichern',
+  'toast.paidOn': 'Als bezahlt markiert',
+  'toast.paidOff': 'Zurück auf offen',
+  'toast.deleted': 'Gelöscht',
+  'toast.pngSaved': 'Bild gespeichert',
+  'toast.pngFail': 'Bild konnte nicht erstellt werden',
+  'toast.bankExists': 'Das Konto ist schon eingesetzt',
+  'toast.bankAdded': 'Konto eingesetzt',
+  'toast.dup': 'Dupliziert · bearbeiten und erneut ausstellen',
+  'toast.copied': 'Kopiert',
+  'toast.copyFail': 'Kopieren fehlgeschlagen · lange drücken zum Auswählen',
+  'toast.accountCopied': 'Kontonummer von {{bank}} kopiert',
+  'toast.accountCopiedPlain': 'Kontonummer kopiert',
+  'toast.accountMissing': 'Noch keine Kontonummer',
+  'sheet.supplier': 'Aussteller',
+  'sheet.client': 'Kunde',
+  'sheet.regNo': 'Reg.-Nr.',
+  'sheet.name': 'Name',
+  'sheet.ceo': 'Vertretung',
+  'sheet.address': 'Adresse',
+  'sheet.phone': 'Telefon',
+  'sheet.issueDate': 'Ausstellung',
+  'sheet.dueDate': 'Fällig',
+  'sheet.payment': 'Zahlung',
+  'sheet.colName': 'Position',
+  'sheet.colSpec': 'Spez.',
+  'sheet.colQty': 'Menge',
+  'sheet.colPrice': 'Preis',
+  'sheet.colAmount': 'Betrag',
+  'sheet.wordsLabel': 'Gesamtbetrag',
+  'sheet.supply': 'Netto',
+  'sheet.vat': 'MwSt.',
+  'sheet.grand': 'Summe',
+  'sheet.memo': 'Notiz',
+  'sheet.footStatement': 'Wie oben berechnet.',
+  'sheet.footReceipt': 'Obigen Betrag vollständig erhalten.',
+  'sheet.free': 'Gratis',
+  'png.subtitle': 'D O K U M E N T',
+  'png.filename': 'Rechnung_',
+  'sup.title': 'Entwickler unterstützen',
+  'sup.sub': 'Dieser Generator ist kostenlos. Wenn er dir Zeit spart, ist ein Kaffee ein schönes Dankeschön.',
+  'sup.note': 'Unterstützung ist immer freiwillig — alle Funktionen bleiben für alle kostenlos.<br>Deine Region wird einmal per IP geprüft, nur um die passenden Optionen zu zeigen.',
+  'sup.badge.checking': '🌐 Region wird geprüft…',
+  'sup.badge.kr': '🇰🇷 Korea erkannt · Lokale Unterstützung',
+  'sup.badge.global': '🌍 Außerhalb Koreas · Globale Unterstützung',
+  'sup.tab.kr': '🇰🇷 Korea',
+  'sup.tab.global': '🌍 Global',
+  'sup.tabsAria': 'Unterstützungsart wählen',
+  'sup.bank.title': 'Direkt auf ein Konto senden',
+  'sup.bank.lbl': 'Überweisung',
+  'sup.bank.none': 'Bankdaten werden vorbereitet',
+  'sup.owner': 'Inhaber {{name}}',
+  'sup.soon': 'Demnächst',
+  'sup.copy': '📋 Kopieren',
+  'sup.copyAcct': '📋 Kontonummer kopieren',
+  'sup.copyAria': 'Kontonummer von {{bank}} kopieren',
+  'sup.copyAriaPlain': 'Kontonummer kopieren',
+  'sup.toss': 'Mit Toss senden',
+  'sup.kakao': 'Mit KakaoPay senden',
+  'sup.bmc': 'Buy me a coffee',
+  'sup.kofi': 'Support on Ko-fi',
+  'sup.paypal': 'Donate with PayPal',
+  'sup.soonLink': 'Demnächst',
+  'sup.closeAria': 'Schließen'
+}
+};
+
+var langState = { lang: 'ko', manual: false };
+
+function trIn(code, key, vars){
+  var table = I18N[code] || I18N.ko;
+  var s = table[key];
+  if (s === undefined || s === null) s = I18N.en[key];
+  if (s === undefined || s === null) s = I18N.ko[key];
+  if (s === undefined || s === null) return key;
+  s = String(s);
+  if (vars){
+    s = s.replace(/\{\{(\w+)\}\}/g, function(m, k){
+      return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
+    });
+  }
+  return s;
+}
+function tr(key, vars){ return trIn(langState.lang, key, vars); }
+/* 금액 단위: ko '원', 그 밖은 ' KRW'·'ウォン'·'韩元' 등 */
+function moneyUnitText(){ return tr('unit.money'); }
+var LANG_BY_BROWSER = ['ko', 'ja', 'zh', 'es', 'fr', 'de'];
+function langFromBrowser(tag){
+  var s = String(tag == null ? '' : tag).toLowerCase();
+  for (var i = 0; i < LANG_BY_BROWSER.length; i++){
+    if (s.indexOf(LANG_BY_BROWSER[i]) === 0) return LANG_BY_BROWSER[i];
+  }
+  return 'en';
+}
+/* GeoIP 국가 → 언어 (한국·일본·중화권·스페인어권·프랑스어권·독일어권, 나머지는 영어) */
+var LANG_BY_COUNTRY = {
+  KR: 'ko',
+  JP: 'ja',
+  CN: 'zh', TW: 'zh', HK: 'zh', MO: 'zh',
+  ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', EC: 'es',
+  GT: 'es', CU: 'es', BO: 'es', DO: 'es', HN: 'es', PY: 'es', SV: 'es', NI: 'es',
+  CR: 'es', PA: 'es', UY: 'es',
+  FR: 'fr', BE: 'fr', MC: 'fr', LU: 'fr',
+  DE: 'de', AT: 'de', CH: 'de', LI: 'de'
+};
+function langFromCountry(code){
+  var c = String(code == null ? '' : code).toUpperCase();
+  return LANG_BY_COUNTRY[c] || 'en';
+}
+function browserLanguage(){
+  try {
+    if (typeof navigator === 'undefined' || !navigator) return '';
+    return String(navigator.language || navigator.userLanguage || '');
+  } catch (e) { return ''; }
+}
+/* 화면에 붙은 data-i18n 표식들을 현재 언어로 다시 쓴다 */
+function applyI18nDOM(){
+  var nodes = document.querySelectorAll('[data-i18n]');
+  for (var i = 0; i < nodes.length; i++){
+    var k = nodes[i].getAttribute('data-i18n');
+    if (k) nodes[i].textContent = tr(k);
+  }
+  var phs = document.querySelectorAll('[data-i18n-ph]');
+  for (var j = 0; j < phs.length; j++){
+    var kp = phs[j].getAttribute('data-i18n-ph');
+    if (kp) phs[j].setAttribute('placeholder', tr(kp));
+  }
+  var ars = document.querySelectorAll('[data-i18n-aria]');
+  for (var a = 0; a < ars.length; a++){
+    var ka = ars[a].getAttribute('data-i18n-aria');
+    if (ka) ars[a].setAttribute('aria-label', tr(ka));
+  }
+  var tts = document.querySelectorAll('[data-i18n-title]');
+  for (var b = 0; b < tts.length; b++){
+    var kb = tts[b].getAttribute('data-i18n-title');
+    if (kb) tts[b].setAttribute('title', tr(kb));
+  }
+}
+/* 품목 줄의 언어별 표식(서비스·할인 단가 자리표시자는 종류에 따라 다르다) */
+function applyRowLabels(row){
+  if (!row || !row.querySelector) return;
+  var k = normKind(row.getAttribute ? row.getAttribute('data-kind') : 'normal');
+  var priceEl = row.querySelector('[data-f="price"]');
+  if (priceEl){
+    priceEl.placeholder = k === 'service' ? tr('item.freePh') : (k === 'discount' ? tr('item.discountPh') : tr('item.pricePh'));
+  }
+}
+function applyAllRowLabels(){
+  var list = $('itemList');
+  if (!list) return;
+  var rows = list.querySelectorAll('.item-row');
+  for (var i = 0; i < rows.length; i++) applyRowLabels(rows[i]);
+}
+function setLang(code, manual, silent){
+  if (LANGS.indexOf(code) < 0) code = 'en';
+  langState.lang = code;
+  if (manual === true) langState.manual = true;
+  if (langState.manual) lsRawSet(LANG_KEY, code);
+  try { document.documentElement.setAttribute('lang', code); } catch (e) {}
+  try { document.title = tr('app.docTitle'); } catch (e) {}
+  var sel = $('langSel');
+  if (sel) sel.value = code;
+  applyI18nDOM();
+  if (!silent){
+    applyAllRowLabels();
+    syncSegUI();
+    updateBankButton();
+    fxUpdateHint();
+    renderFavButton();
+    if (isFavOpen()) renderFavs();
+    renderHistory();
+    refreshCreate();
+    supportRenderBadge();
+    if (supportState.open) supportRender();
+  }
+}
+function initLang(){
+  var saved = lsRaw(LANG_KEY);
+  if (saved && LANGS.indexOf(saved) >= 0){
+    langState.manual = true;
+    setLang(saved, true, true);
+    return;
+  }
+  langState.manual = false;
+  setLang(langFromBrowser(browserLanguage()), false, true);
+}
 
 /* ============================================================
    후원(Support) 설정 · SUPPORT_CONFIG
@@ -1650,7 +3492,7 @@ function comma(n){
   var s = String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return (v < 0 ? '-' : '') + s;
 }
-function won(n){ return comma(n) + '원'; }
+function won(n){ return comma(n) + moneyUnitText(); }
 function num(v){
   var s = String(v == null ? '' : v).replace(/[^0-9.]/g, '');
   var n = parseFloat(s);
@@ -1686,10 +3528,39 @@ function dateKo(iso){
 }
 function timeNow(){
   var d = new Date();
-  var h = d.getHours();
-  var ampm = h < 12 ? '오전' : '오후';
+  var h = d.getHours(), m = pad2(d.getMinutes());
+  var L = langState.lang;
+  if (L === 'de' || L === 'fr' || L === 'es') return pad2(h) + ':' + m;
   var hh = h % 12; if (hh === 0) hh = 12;
-  return ampm + ' ' + hh + ':' + pad2(d.getMinutes());
+  var head = L === 'ko' ? (h < 12 ? '오전 ' : '오후 ')
+    : (L === 'ja' ? (h < 12 ? '午前 ' : '午後 ') : (h < 12 ? 'AM ' : 'PM '));
+  return head + hh + ':' + m;
+}
+
+/* ---------------- language-dependent labels ---------------- */
+function typeLabelOf(type){
+  var k = String(type || '');
+  if (['statement', 'invoice', 'receipt', 'quotation'].indexOf(k) < 0) k = 'statement';
+  return tr('doc.' + k);
+}
+function vatLabel(mode){
+  if (mode === 'inclusive') return tr('t.vatIncl');
+  if (mode === 'exempt') return tr('t.vatExempt');
+  return tr('t.vat10');
+}
+function vatShort(mode){
+  return mode === 'exempt' ? tr('t.vatExempt') : tr('vat.short');
+}
+/* 합계를 말로 표기: ko 는 '일금 …원정', 그 밖은 언어별 문장 */
+function amountWords(mode, value){
+  var n = Math.round(Number(value) || 0);
+  if (langState.lang === 'ko') return koreanAmount(n);
+  var suffix = mode === 'inclusive' ? tr('words.inclusive')
+    : (mode === 'exempt' ? tr('words.exempt') : tr('words.exclusive'));
+  return tr('words.total', { n: comma(n), suffix: suffix });
+}
+function dateLong(iso){
+  return langState.lang === 'ko' ? dateKo(iso) : dateDot(iso);
 }
 
 /* ---------------- money -> Korean words ---------------- */
@@ -1735,7 +3606,7 @@ function itemAmount(it){
 function kindPriceText(it){
   var kind = normKind(it && it.kind);
   var p = Math.round(Math.abs(Number(it && it.price) || 0));
-  if (kind === 'service') return '무상';
+  if (kind === 'service') return tr('sheet.free');
   return p ? comma(p) : '';
 }
 /* 미리보기·PNG의 금액 칸 */
@@ -1882,33 +3753,33 @@ function renderFavButton(){
   var btn = $('btnFavs');
   if (!btn) return;
   var n = favList().length;
-  btn.textContent = '★ 즐겨찾기' + (n > 0 ? ' (' + n + ')' : '');
+  btn.textContent = tr('btn.favs') + (n > 0 ? ' (' + n + ')' : '');
 }
 function renderFavs(){
   var box = $('favList');
   if (!box) return;
   var list = favList();
   if (!list.length){
-    box.innerHTML = '<p class="fav-empty">아직 저장한 품목이 없어요. 품목 줄의 ★를 누르면 여기에 쌓여요.</p>';
+    box.innerHTML = '<p class="fav-empty">' + esc(tr('fav.empty')) + '</p>';
     return;
   }
   var html = '';
   for (var i = 0; i < list.length; i++){
     var f = list[i];
     var kind = normKind(f.kind);
-    var tag = kind === 'service' ? '<span class="tag tag-svc">서비스</span>' : (kind === 'discount' ? '<span class="tag tag-disc">할인</span>' : '');
-    var priceText = kind === 'service' ? '무상' : (kind === 'discount' ? '할인 ' + comma(f.price) + '원' :
-      (f.cur === 'KRW' ? comma(f.price) + '원' : (f.cur === 'USD' ? '$' : '¥') + fxAmtText(f.cur, f.fx > 0 ? f.fx : f.price)));
+    var tag = kind === 'service' ? '<span class="tag tag-svc">' + esc(tr('kind.service')) + '</span>' : (kind === 'discount' ? '<span class="tag tag-disc">' + esc(tr('kind.discount')) + '</span>' : '');
+    var priceText = kind === 'service' ? tr('sheet.free') : (kind === 'discount' ? tr('kind.discount') + ' ' + comma(f.price) + moneyUnitText() :
+      (f.cur === 'KRW' ? comma(f.price) + moneyUnitText() : (f.cur === 'USD' ? '$' : '¥') + fxAmtText(f.cur, f.fx > 0 ? f.fx : f.price)));
     var meta = [];
     if (f.spec) meta.push(f.spec);
     if (Number(f.qty) !== 1) meta.push('×' + trimNum(f.qty));
     meta.push(priceText);
     html += '<div class="fav-item">' +
       '<button type="button" class="fav-add" data-act="use" data-i="' + i + '">' +
-        '<span class="fav-name">' + tag + esc(f.name || '(품명 없음)') + '</span>' +
+        '<span class="fav-name">' + tag + esc(f.name || tr('item.namePh')) + '</span>' +
         '<span class="fav-meta">' + esc(meta.join(' · ')) + '</span>' +
       '</button>' +
-      '<button type="button" class="icon-btn" data-act="drop" data-i="' + i + '" aria-label="즐겨찾기에서 삭제">' +
+      '<button type="button" class="icon-btn" data-act="drop" data-i="' + i + '" aria-label="' + esc(tr('fav.aria.drop')) + '">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
       '</button>' +
     '</div>';
@@ -1935,8 +3806,8 @@ function rowToFav(row){
 }
 function favFromRow(row){
   var fav = rowToFav(row);
-  if (!fav){ toast('품목을 먼저 넣어 주세요', 'warn'); return false; }
-  if (!fav.name && !fav.price && !(fav.fx > 0)){ toast('품명이나 금액을 먼저 넣어 주세요', 'warn'); return false; }
+  if (!fav){ toast(tr('toast.needItemFirst'), 'warn'); return false; }
+  if (!fav.name && !fav.price && !(fav.fx > 0)){ toast(tr('toast.needNameOrPrice'), 'warn'); return false; }
   var list = favList();
   var key = favKey(fav);
   var hit = -1;
@@ -1944,7 +3815,7 @@ function favFromRow(row){
   if (hit >= 0) list[hit] = fav;
   else list.unshift(fav);
   setFavList(list);
-  toast(hit >= 0 ? '즐겨찾기를 새 값으로 바꿨어요' : '즐겨찾기에 저장했어요');
+  toast(hit >= 0 ? tr('toast.favUpdated') : tr('toast.favSaved'));
   return true;
 }
 function markFavStar(row){
@@ -1986,14 +3857,14 @@ function insertFav(i){
   if (target) fillRow(target, item);
   else addItemRow(item);
   refreshCreate();
-  toast((f.name || '품목') + ' 즐겨찾기를 넣었어요');
+  toast(tr('toast.favInserted', { name: f.name || tr('item.namePh') }));
 }
 function removeFav(i){
   var list = favList();
   if (i < 0 || i >= list.length) return;
   list.splice(i, 1);
   setFavList(list);
-  toast('즐겨찾기에서 지웠어요');
+  toast(tr('toast.favRemoved'));
 }
 
 /* ---------------- profile ---------------- */
@@ -2020,7 +3891,7 @@ function saveProfile(silent){
   updateStampPreview();
   updateSide();
   updateBankButton();
-  if (!silent && $('saveState')) $('saveState').textContent = '저장됨 · ' + timeNow();
+  if (!silent && $('saveState')) $('saveState').textContent = tr('save.saved', { time: timeNow() });
 }
 function fillProfileForm(){
   Object.keys(PROFILE_FIELDS).forEach(function(id){
@@ -2038,13 +3909,25 @@ function updateBankButton(){
   var btn = $('btnBank');
   if (!btn) return;
   btn.hidden = !profile.bank;
-  if (profile.bank) btn.textContent = '＋ 입금 계좌 넣기 · ' + profile.bank;
+  if (profile.bank) btn.textContent = tr('btn.bankWith', { bank: profile.bank });
+  else btn.textContent = tr('btn.bank');
 }
 
 /* ---------------- stamp SVG ---------------- */
+/* 도장 글자: 한글·한자 이름은 글자 그대로, 라틴 이름은 단어 첫 글자로 */
+function stampChars(name){
+  var raw = String(name == null ? '' : name).trim();
+  if (!raw) return [tr('stamp.default')];
+  var cjk = /[\u3131-\uD7A3\u4E00-\u9FFF\u3040-\u30FF]/.test(raw);
+  var words = raw.split(/\s+/).filter(function(w){ return w; });
+  if (!cjk && words.length > 1){
+    return words.slice(0, 4).map(function(w){ return w.charAt(0).toUpperCase(); });
+  }
+  return raw.replace(/\s+/g, '').split('');
+}
 function stampSVG(name){
-  var chars = String(name || '').replace(/\s+/g, '').split('');
-  if (!chars.length) chars = ['인'];
+  var chars = stampChars(name);
+  if (!chars.length) chars = [tr('stamp.default')];
   var inner = '';
   var n = chars.length;
   if (n <= 4){
@@ -2097,14 +3980,14 @@ function applyKind(row, kind){
       if (prev !== 'service') row.setAttribute('data-prev-price', String(priceEl.value || ''));
       priceEl.value = '';
       priceEl.disabled = true;
-      priceEl.placeholder = '무상';
+      priceEl.placeholder = tr('item.freePh');
     }
     if (fxMini) fxMini.hidden = true;
   } else {
     if (priceEl){
       if (prev === 'service') priceEl.value = row.getAttribute('data-prev-price') || '';
       priceEl.disabled = false;
-      priceEl.placeholder = k === 'discount' ? '할인액' : '0';
+      priceEl.placeholder = k === 'discount' ? tr('item.discountPh') : tr('item.pricePh');
     }
     if (fxMini) fxMini.hidden = (k === 'discount');
     if (k === 'discount' && qtyEl && !(num(qtyEl.value) > 0)) qtyEl.value = '1';
@@ -2141,30 +4024,30 @@ function addItemRow(item){
   row.innerHTML =
     '<div class="item-head">' +
       '<span class="item-idx">1</span>' +
-      '<input class="input" data-f="name" type="text" placeholder="품명" autocomplete="off" spellcheck="false">' +
-      '<button type="button" class="icon-btn star-btn" data-act="fav" aria-label="이 품목을 즐겨찾기에 저장">★</button>' +
-      '<button type="button" class="icon-btn" data-act="remove" aria-label="품목 삭제">' +
+      '<input class="input" data-f="name" type="text" placeholder="' + esc(tr('item.namePh')) + '" data-i18n-ph="item.namePh" autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="icon-btn star-btn" data-act="fav" aria-label="' + esc(tr('fav.aria.save')) + '" data-i18n-aria="fav.aria.save">★</button>' +
+      '<button type="button" class="icon-btn" data-act="remove" aria-label="' + esc(tr('item.aria.remove')) + '" data-i18n-aria="item.aria.remove">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
       '</button>' +
     '</div>' +
     '<div class="item-grid">' +
-      '<label class="mini-field"><span>규격/단위</span><input class="input" data-f="spec" type="text" placeholder="EA" autocomplete="off"></label>' +
-      '<label class="mini-field"><span>수량</span><input class="input mono" data-f="qty" type="text" inputmode="decimal" value="1" autocomplete="off"></label>' +
-      '<label class="mini-field"><span>단가</span><input class="input mono" data-f="price" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></label>' +
+      '<label class="mini-field"><span data-i18n="item.spec">' + esc(tr('item.spec')) + '</span><input class="input" data-f="spec" type="text" placeholder="' + esc(tr('item.specPh')) + '" data-i18n-ph="item.specPh" autocomplete="off"></label>' +
+      '<label class="mini-field"><span data-i18n="item.qty">' + esc(tr('item.qty')) + '</span><input class="input mono" data-f="qty" type="text" inputmode="decimal" value="1" autocomplete="off"></label>' +
+      '<label class="mini-field"><span data-i18n="item.price">' + esc(tr('item.price')) + '</span><input class="input mono" data-f="price" type="text" inputmode="numeric" placeholder="' + esc(tr('item.pricePh')) + '" autocomplete="off"></label>' +
     '</div>' +
     '<div class="item-foot">' +
       '<span class="item-left">' +
-        '<select class="kind-sel" data-f="kind" aria-label="품목 구분">' +
-          '<option value="normal">일반</option><option value="service">서비스</option><option value="discount">할인</option>' +
+        '<select class="kind-sel" data-f="kind" aria-label="' + esc(tr('item.kindAria')) + '" data-i18n-aria="item.kindAria">' +
+          '<option value="normal" data-i18n="kind.normal">' + esc(tr('kind.normal')) + '</option><option value="service" data-i18n="kind.service">' + esc(tr('kind.service')) + '</option><option value="discount" data-i18n="kind.discount">' + esc(tr('kind.discount')) + '</option>' +
         '</select>' +
         '<span class="fx-mini">' +
-          '<select class="fx-cur" data-f="fxcur" aria-label="품목 통화">' +
-            '<option value="KRW">원</option><option value="USD">$</option><option value="RMB">¥</option>' +
+          '<select class="fx-cur" data-f="fxcur" aria-label="' + esc(tr('item.curAria')) + '" data-i18n-aria="item.curAria">' +
+            '<option value="KRW" data-i18n="cur.krw">' + esc(tr('cur.krw')) + '</option><option value="USD">$</option><option value="RMB">¥</option>' +
           '</select>' +
-          '<input class="fx-in" data-f="fx" type="text" inputmode="decimal" placeholder="외화 단가" aria-label="외화 단가" hidden>' +
+          '<input class="fx-in" data-f="fx" type="text" inputmode="decimal" placeholder="' + esc(tr('item.fxPh')) + '" data-i18n-ph="item.fxPh" aria-label="' + esc(tr('item.fxAria')) + '" data-i18n-aria="item.fxAria" hidden>' +
         '</span>' +
       '</span>' +
-      '<span class="item-amt"><em data-role="fxout" hidden></em><i class="amt-pre" data-role="amtpre">=</i><b data-role="amount">0</b><i data-role="amtunit">원</i></span>' +
+      '<span class="item-amt"><em data-role="fxout" hidden></em><i class="amt-pre" data-role="amtpre">=</i><b data-role="amount">0</b><i data-role="amtunit" data-i18n="cur.krw">' + esc(tr('cur.krw')) + '</i></span>' +
     '</div>';
   list.appendChild(row);
   if (item) fillRow(row, item);
@@ -2180,7 +4063,7 @@ function renumberItems(){
     if (idx) idx.textContent = String(i + 1);
   }
   var cnt = $('itemsCount');
-  if (cnt) cnt.textContent = rowsWithContent() + '개';
+  if (cnt) cnt.textContent = tr('items.count', { n: rowsWithContent() });
 }
 function rowsWithContent(){
   var rows = $('itemList').querySelectorAll('.item-row');
@@ -2357,17 +4240,17 @@ function fxUpdateHint(){
   if (!note) return;
   var vals = fxRead();
   var useBtn = $('btnUseTotal');
-  if (useBtn) useBtn.textContent = vals.KRW > 0 ? '환산 금액 넣기' : '현재 합계 넣기';
+  if (useBtn) useBtn.textContent = vals.KRW > 0 ? tr('fx.useTotalFx') : tr('fx.useTotal');
   var manualN = 0;
   for (var i = 0; i < FX_CURS.length; i++){
     if (fx.manual[FX_CURS[i]] && vals[FX_CURS[i]] > 0) manualN++;
   }
   if (manualN >= 2 && fx.rates.usdKrw > 0){
-    note.innerHTML = '두 금액으로 환율을 맞췄어요 · 1 $ = <b>' + fxRateText(fx.rates.usdKrw) + '원</b>';
+    note.innerHTML = tr('fx.rateNote', { rate: fxRateText(fx.rates.usdKrw), unit: moneyUnitText() });
   } else if (manualN === 1){
-    note.textContent = '기준 환율로 나머지 두 칸을 채웠어요.';
+    note.textContent = tr('fx.noteManual1');
   } else {
-    note.textContent = '두 칸만 채우면 나머지 금액과 환율이 자동으로 맞춰져요.';
+    note.textContent = tr('fx.note');
   }
 }
 /* 한 칸에 금액을 넣으면 나머지 칸을 채우고, 두 칸이면 그 둘로 환율을 맞춘다 */
@@ -2532,7 +4415,7 @@ function fxUpdateSummary(){
   var t = fxItemTotals();
   if (!t.any){ el.textContent = ''; el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = '품목 합계 <b>' + won(t.krw) + '</b> · <b>$' + fxAmtText('USD', t.usd) + '</b> · <b>¥' + fxAmtText('RMB', t.rmb) + '</b>';
+  el.innerHTML = tr('fx.sum', { krw: won(t.krw), usd: fxAmtText('USD', t.usd), rmb: fxAmtText('RMB', t.rmb) });
 }
 /* 환율 적용 → 품목의 원화 단가 채우기 */
 function fxApplyToItems(){
@@ -2553,8 +4436,8 @@ function fxApplyToItems(){
     n++;
   }
   refreshCreate();
-  if (n){ fxShowUndo(true); toast(n + '개 품목을 환율로 바꿨어요'); }
-  else { fxUndo = null; toast('외화 단가를 넣은 품목이 없어요'); }
+  if (n){ fxShowUndo(true); toast(tr('toast.fxApplied', { n: n })); }
+  else { fxUndo = null; toast(tr('toast.fxNoForeign')); }
 }
 
 /* ---------------- total -> unit price (역산) ---------------- */
@@ -2576,7 +4459,7 @@ function fxUndoLast(){
   fxUndo = null;
   fxShowUndo(false);
   refreshCreate();
-  toast('적용 전 단가로 되돌렸어요');
+  toast(tr('toast.fxUndone'));
 }
 function supplyForTotal(total, vatMode){
   var T = Math.round(fxNum(total));
@@ -2702,7 +4585,7 @@ function fxUpdateLabels(){
   var el = $('fxTargetLabel');
   if (el){
     var mode = state.form.vatMode;
-    el.textContent = mode === 'inclusive' ? '목표 합계 (VAT 포함)' : (mode === 'exempt' ? '목표 합계 (면세)' : '목표 합계');
+    el.textContent = mode === 'inclusive' ? tr('fx.targetIncl') : (mode === 'exempt' ? tr('fx.targetExempt') : tr('fx.target'));
   }
   fxUpdateRevNote();
 }
@@ -2712,12 +4595,12 @@ function fxUpdateRevNote(){
   var t = $('fxTarget');
   var T = t ? intNum(t.value) : 0;
   if (!(T > 0)){
-    el.textContent = '목표 합계를 넣고 역산하면 품목 비율대로 단가를 다시 계산해요.';
+    el.textContent = tr('fx.revNote');
     return;
   }
   var mode = state.form.vatMode;
   var tot = totalsFromSum(mode, supplyForTotal(T, mode));
-  el.textContent = '공급가액 ' + won(tot.supply) + ' · 부가세 ' + won(tot.vat) + ' · 합계 ' + won(tot.grand);
+  el.textContent = tr('fx.revPreview', { s: won(tot.supply), v: won(tot.vat), g: won(tot.grand) });
 }
 function fxUseTotal(){
   var el = $('fxTarget');
@@ -2734,9 +4617,9 @@ function fxUseTotal(){
 function fxReverse(){
   var tEl = $('fxTarget');
   var target = tEl ? intNum(tEl.value) : 0;
-  if (!(target > 0)){ toast('목표 합계를 먼저 넣어 주세요'); return; }
+  if (!(target > 0)){ toast(tr('toast.targetFirst')); return; }
   var rows = fxItemRows();
-  if (!rows.length){ toast('품목을 먼저 넣어 주세요'); return; }
+  if (!rows.length){ toast(tr('toast.noItems')); return; }
   var p = fxPer(fx.rates);
   var list = [];
   var fixed = 0;
@@ -2756,9 +4639,9 @@ function fxReverse(){
     else if (r.price > 0) weight = r.qty * r.price;
     list.push({ qty: r.qty, weight: weight });
   }
-  if (!normalCount){ toast('일반 품목이 없어 역산할 곳이 없어요', 'warn'); return; }
+  if (!normalCount){ toast(tr('toast.noNormal'), 'warn'); return; }
   var supplyTarget = supplyForTotal(target, state.form.vatMode) - fixed;
-  if (supplyTarget < 0){ toast('할인액이 목표 합계보다 커서 맞출 수 없어요', 'warn'); return; }
+  if (supplyTarget < 0){ toast(tr('toast.discountTooBig'), 'warn'); return; }
   var res = allocatePrices(supplyTarget, list);
   fxUndo = fxSnapshot();
   for (var j = 0; j < rows.length; j++){
@@ -2768,9 +4651,9 @@ function fxReverse(){
   refreshCreate();
   fxShowUndo(true);
   var tot = updateTotals();
-  var msg = normalCount + '개 품목에 ' + won(supplyTarget) + '을 나눴어요';
-  if (fixed) msg += ' · 할인 ' + won(-fixed) + ' 반영';
-  if (tot.grand !== target) msg += ' · 합계 ' + won(tot.grand);
+  var msg = tr('toast.reversed', { n: normalCount, amt: won(supplyTarget) });
+  if (fixed) msg += tr('toast.reversedDiscount', { amt: won(-fixed) });
+  if (tot.grand !== target) msg += tr('toast.reversedTotal', { amt: won(tot.grand) });
   toast(msg);
 }
 
@@ -2786,7 +4669,7 @@ function updateTotals(){
     var a = kind === 'service' ? 0 : (kind === 'discount' ? -Math.round(q * Math.abs(p)) : Math.round(q * p));
     sum += a;
     var cell = row.querySelector('[data-role="amount"]');
-    if (cell) cell.textContent = kind === 'service' ? '무상' : comma(a);
+    if (cell) cell.textContent = kind === 'service' ? tr('sheet.free') : comma(a);
     var pre = row.querySelector('[data-role="amtpre"]');
     if (pre) pre.hidden = kind === 'service';
     var unit = row.querySelector('[data-role="amtunit"]');
@@ -2814,22 +4697,22 @@ function updateTotals(){
   var t = totalsFromSum(state.form.vatMode, sum);
   if ($('tSupply')) $('tSupply').textContent = won(t.supply);
   if ($('tVat')) $('tVat').textContent = won(t.vat);
-  if ($('tVatLabel')) $('tVatLabel').textContent = VAT_LABEL[state.form.vatMode] || '부가세';
+  if ($('tVatLabel')) $('tVatLabel').textContent = vatLabel(state.form.vatMode);
   if ($('tGrand')) $('tGrand').textContent = won(t.grand);
-  if ($('tKor')) $('tKor').textContent = koreanAmount(t.grand);
+  if ($('tKor')) $('tKor').textContent = amountWords(state.form.vatMode, t.grand);
   if ($('barTotal')) $('barTotal').textContent = won(t.grand);
   return t;
 }
 function updateSide(precomputed){
   var t = precomputed || updateTotals();
-  var typeLabel = TYPES[state.form.type] || '거래명세서';
+  var typeLabel = typeLabelOf(state.form.type);
   if ($('sideDoc')) $('sideDoc').textContent = typeLabel;
   if ($('sideNo')) $('sideNo').textContent = ($('fNumber') && $('fNumber').value.trim()) || '—';
-  if ($('sideClient')) $('sideClient').textContent = ($('fClient') && $('fClient').value.trim()) || '공급받는 자';
+  if ($('sideClient')) $('sideClient').textContent = ($('fClient') && $('fClient').value.trim()) || tr('side.clientDefault');
   if ($('sideSupply')) $('sideSupply').textContent = won(t.supply);
   if ($('sideVat')) $('sideVat').textContent = won(t.vat);
   if ($('sideTotal')) $('sideTotal').textContent = won(t.grand);
-  if ($('sideKor')) $('sideKor').textContent = koreanAmount(t.grand);
+  if ($('sideKor')) $('sideKor').textContent = amountWords(state.form.vatMode, t.grand);
   if ($('typeHint')) $('typeHint').textContent = typeLabel;
 }
 function refreshCreate(){
@@ -2873,7 +4756,7 @@ function resetDraft(){
   $('fDueDate').value = addDays(today, 30);
   numberTouched = false;
   $('fNumber').value = numberForDate(today);
-  $('fMemo').value = profile.bank ? '입금 계좌: ' + profile.bank : '';
+  $('fMemo').value = profile.bank ? tr('memo.bankLine', { bank: profile.bank }) : '';
   $('itemList').innerHTML = '';
   addItemRow(null);
   addItemRow(null);
@@ -2927,13 +4810,13 @@ function partyHTML(title, rows, withStamp){
 }
 
 function sheetHTML(inv){
-  var typeLabel = TYPES[inv.type] || '거래명세서';
+  var typeLabel = typeLabelOf(inv.type);
   var t = calcTotals(inv.vatMode, inv.items);
   var items = inv.items || [];
   var rows = items.map(function(it){
     var kind = normKind(it.kind);
-    var tag = kind === 'service' ? '<span class="tag tag-svc">서비스</span>' :
-      (kind === 'discount' ? '<span class="tag tag-disc">할인</span>' : '');
+    var tag = kind === 'service' ? '<span class="tag tag-svc">' + esc(tr('kind.service')) + '</span>' :
+      (kind === 'discount' ? '<span class="tag tag-disc">' + esc(tr('kind.discount')) + '</span>' : '');
     return '<tr' + (kind === 'service' ? ' class="is-svc"' : (kind === 'discount' ? ' class="is-disc"' : '')) + '>' +
       '<td class="c-name">' + tag + esc(it.name || '') + '</td>' +
       '<td class="c-spec">' + esc(it.spec || '') + '</td>' +
@@ -2945,19 +4828,19 @@ function sheetHTML(inv){
   while (rows.length < MIN_ROWS) rows.push('<tr class="filler"><td></td><td></td><td></td><td></td><td></td></tr>');
 
   var supplierRows = [
-    ['등록번호', profile.bizNo, true],
-    ['상호', profile.name, false],
-    ['대표자', profile.ceo, false],
-    ['주소', profile.address, false],
-    ['연락처', profile.phone, true]
+    [tr('sheet.regNo'), profile.bizNo, true],
+    [tr('sheet.name'), profile.name, false],
+    [tr('sheet.ceo'), profile.ceo, false],
+    [tr('sheet.address'), profile.address, false],
+    [tr('sheet.phone'), profile.phone, true]
   ];
   var clientRows = [
-    ['등록번호', inv.clientBizNo, true],
-    ['상호', inv.clientName, false],
-    ['연락처', inv.clientContact, true]
+    [tr('sheet.regNo'), inv.clientBizNo, true],
+    [tr('sheet.name'), inv.clientName, false],
+    [tr('sheet.phone'), inv.clientContact, true]
   ];
 
-  var foot = inv.type === 'receipt' ? '위 금액을 정히 영수함' : '위와 같이 계산함';
+  var foot = inv.type === 'receipt' ? tr('sheet.footReceipt') : tr('sheet.footStatement');
 
   return '<article class="sheet">' +
     '<header class="sheet-head">' +
@@ -2966,29 +4849,29 @@ function sheetHTML(inv){
         '<div class="sheet-no">No. ' + esc(inv.number || '—') + '</div>' +
       '</div>' +
       '<div class="sheet-head-r">' +
-        '<div class="meta-row"><span>발행일</span><b>' + esc(dateDot(inv.issueDate)) + '</b></div>' +
-        (inv.dueDate ? '<div class="meta-row"><span>납기일</span><b>' + esc(dateDot(inv.dueDate)) + '</b></div>' : '') +
-        '<div class="meta-row"><span>결제</span><b>' + (inv.status === 'paid' ? '입금완료' : '미수금') + '</b></div>' +
+        '<div class="meta-row"><span>' + esc(tr('sheet.issueDate')) + '</span><b>' + esc(dateDot(inv.issueDate)) + '</b></div>' +
+        (inv.dueDate ? '<div class="meta-row"><span>' + esc(tr('sheet.dueDate')) + '</span><b>' + esc(dateDot(inv.dueDate)) + '</b></div>' : '') +
+        '<div class="meta-row"><span>' + esc(tr('sheet.payment')) + '</span><b>' + esc(inv.status === 'paid' ? tr('status.paid') : tr('status.unpaid')) + '</b></div>' +
       '</div>' +
     '</header>' +
     '<div class="parties">' +
-      partyHTML('공급자', supplierRows, true) +
-      partyHTML('공급받는 자', clientRows, false) +
+      partyHTML(tr('sheet.supplier'), supplierRows, true) +
+      partyHTML(tr('sheet.client'), clientRows, false) +
     '</div>' +
     '<table class="sheet-table">' +
-      '<thead><tr><th class="c-name">품명</th><th class="c-spec">규격</th><th class="c-qty">수량</th><th class="c-price">단가</th><th class="c-amt">금액</th></tr></thead>' +
+      '<thead><tr><th class="c-name">' + esc(tr('sheet.colName')) + '</th><th class="c-spec">' + esc(tr('sheet.colSpec')) + '</th><th class="c-qty">' + esc(tr('sheet.colQty')) + '</th><th class="c-price">' + esc(tr('sheet.colPrice')) + '</th><th class="c-amt">' + esc(tr('sheet.colAmount')) + '</th></tr></thead>' +
       '<tbody>' + rows.join('') + '</tbody>' +
     '</table>' +
     '<div class="sheet-sum">' +
-      '<div class="sheet-kor"><span class="kor-label">합계금액</span><span class="kor-text">' + esc(koreanAmount(t.grand)) + '</span></div>' +
+      '<div class="sheet-kor"><span class="kor-label">' + esc(tr('sheet.wordsLabel')) + '</span><span class="kor-text">' + esc(amountWords(inv.vatMode, t.grand)) + '</span></div>' +
       '<div class="sheet-lines">' +
-        '<div class="sl"><span>공급가액</span><b>' + comma(t.supply) + '</b></div>' +
-        '<div class="sl"><span>' + (VAT_SHORT[inv.vatMode] || '부가세') + '</span><b>' + comma(t.vat) + '</b></div>' +
-        '<div class="sl grand"><span>합계</span><b>' + comma(t.grand) + '</b></div>' +
+        '<div class="sl"><span>' + esc(tr('sheet.supply')) + '</span><b>' + comma(t.supply) + '</b></div>' +
+        '<div class="sl"><span>' + esc(vatShort(inv.vatMode)) + '</span><b>' + comma(t.vat) + '</b></div>' +
+        '<div class="sl grand"><span>' + esc(tr('sheet.grand')) + '</span><b>' + comma(t.grand) + '</b></div>' +
       '</div>' +
     '</div>' +
     '<div class="sheet-memo">' +
-      '<div class="memo-label">비고</div>' +
+      '<div class="memo-label">' + esc(tr('sheet.memo')) + '</div>' +
       '<div class="memo-text">' + (inv.memo ? esc(inv.memo) : '—') + '</div>' +
     '</div>' +
     '<div class="sheet-foot">' + esc(foot) + '</div>' +
@@ -3003,7 +4886,7 @@ function openPreview(inv, mode){
   var saveBtn = $('btnSaveInvoice');
   saveBtn.hidden = saved;
   saveBtn.disabled = false;
-  saveBtn.textContent = '발행 저장';
+  saveBtn.textContent = tr('modal.save');
   var png = $('btnPng');
   png.className = 'btn ' + (saved ? 'primary' : 'ghost') + ' grow';
   $('modal').hidden = false;
@@ -3024,12 +4907,12 @@ function closeModal(){
 function onPreview(){
   var draft = readDraft();
   if (!draft.clientName){
-    toast('공급받는 자 상호를 입력해 주세요', 'warn');
+    toast(tr('toast.clientFirst'), 'warn');
     $('fClient').focus();
     return;
   }
   if (!draft.items.length){
-    toast('품목을 하나 이상 입력해 주세요', 'warn');
+    toast(tr('toast.itemsFirst'), 'warn');
     var first = $('itemList').querySelector('[data-f="name"]');
     if (first) first.focus();
     return;
@@ -3049,7 +4932,7 @@ function saveInvoice(){
   inv.createdAt = new Date().toISOString();
   var ok = lsSet('inv_' + id, inv);
   if (!ok){
-    toast('저장하지 못했어요. 저장 공간을 확인해 주세요', 'warn');
+    toast(tr('toast.saveFail'), 'warn');
     return;
   }
   var key = seqKey(inv.issueDate || todayISO());
@@ -3060,13 +4943,13 @@ function saveInvoice(){
   state.invoices = loadInvoices();
   p.mode = 'saved';
   $('btnSaveInvoice').disabled = true;
-  $('btnSaveInvoice').textContent = '발행 완료';
+  $('btnSaveInvoice').textContent = tr('modal.saved');
   $('btnPng').className = 'btn primary grow';
   $('sheetWrap').innerHTML = sheetHTML(inv);
   state.pendingTab = 'history';
   resetDraft();
   renderHistory();
-  toast('계산서를 발행했어요 · PNG로도 저장할 수 있어요');
+  toast(tr('toast.issued'));
 }
 
 /* ---------------- history ---------------- */
@@ -3081,7 +4964,7 @@ function filteredInvoices(){
   });
 }
 function cardHTML(inv){
-  var typeLabel = TYPES[inv.type] || '거래명세서';
+  var typeLabel = typeLabelOf(inv.type);
   var paid = inv.status === 'paid';
   var count = (inv.items || []).filter(function(i){ return i.name || i.price; }).length;
   return '<article class="hcard' + (paid ? ' is-paid' : '') + '" data-id="' + esc(inv.id) + '">' +
@@ -3089,19 +4972,19 @@ function cardHTML(inv){
       '<div class="hcard-id"><span class="badge">' + esc(typeLabel) + '</span>' +
         '<span class="hnum">' + esc(inv.number || '—') + '</span></div>' +
       '<button type="button" class="status ' + (paid ? 'is-paid' : 'is-unpaid') + '" data-act="status" aria-pressed="' + (paid ? 'true' : 'false') + '">' +
-        '<span class="dot"></span>' + (paid ? '입금완료' : '미수금') + '</button>' +
+        '<span class="dot"></span>' + esc(paid ? tr('status.paid') : tr('status.unpaid')) + '</button>' +
     '</div>' +
     '<div class="hcard-main">' +
-      '<div class="hclient">' + esc(inv.clientName || '(상호 없음)') + '</div>' +
-      '<div class="hamount">' + comma(inv.grandTotal || 0) + '<span>원</span></div>' +
+      '<div class="hclient">' + esc(inv.clientName || tr('card.noName')) + '</div>' +
+      '<div class="hamount">' + comma(inv.grandTotal || 0) + '<span>' + esc(tr('unit.money').trim()) + '</span></div>' +
     '</div>' +
-    '<div class="hcard-meta">' + esc(dateDot(inv.issueDate)) + ' · 품목 ' + count + '건' +
-      (inv.dueDate ? ' · 납기 ' + esc(dateDot(inv.dueDate)) : '') + '</div>' +
+    '<div class="hcard-meta">' + esc(dateDot(inv.issueDate)) + ' · ' + esc(tr('card.metaItems', { n: count })) +
+      (inv.dueDate ? ' · ' + esc(tr('card.metaDue', { date: dateDot(inv.dueDate) })) : '') + '</div>' +
     '<div class="hcard-actions">' +
-      '<button type="button" class="mini" data-act="preview">미리보기</button>' +
-      '<button type="button" class="mini" data-act="png">이미지</button>' +
-      '<button type="button" class="mini" data-act="dup">복제</button>' +
-      '<button type="button" class="mini danger" data-act="del">삭제</button>' +
+      '<button type="button" class="mini" data-act="preview">' + esc(tr('act.preview')) + '</button>' +
+      '<button type="button" class="mini" data-act="png">' + esc(tr('act.png')) + '</button>' +
+      '<button type="button" class="mini" data-act="dup">' + esc(tr('act.dup')) + '</button>' +
+      '<button type="button" class="mini danger" data-act="del">' + esc(tr('act.del')) + '</button>' +
     '</div>' +
   '</article>';
 }
@@ -3118,9 +5001,9 @@ function renderHistory(){
   var stats = $('hStats');
   if (stats){
     stats.innerHTML =
-      '<div class="stat"><span>발행</span><b>' + count + '<em>건</em></b></div>' +
-      '<div class="stat"><span>총 금액</span><b>' + comma(total) + '<em>원</em></b></div>' +
-      '<div class="stat"><span>미수금</span><b class="' + (unpaid > 0 ? 'warn' : '') + '">' + comma(unpaid) + '<em>원</em></b></div>';
+      '<div class="stat"><span>' + esc(tr('stats.issued')) + '</span><b>' + count + '<em>' + esc(tr('unit.count')) + '</em></b></div>' +
+      '<div class="stat"><span>' + esc(tr('stats.total')) + '</span><b>' + comma(total) + '<em>' + esc(tr('unit.money').trim()) + '</em></b></div>' +
+      '<div class="stat"><span>' + esc(tr('stats.unpaid')) + '</span><b class="' + (unpaid > 0 ? 'warn' : '') + '">' + comma(unpaid) + '<em>' + esc(tr('unit.money').trim()) + '</em></b></div>';
   }
   var list = filteredInvoices();
   var box = $('hList');
@@ -3132,12 +5015,12 @@ function renderHistory(){
     var text = $('hEmptyText');
     var go = $('btnEmptyGo');
     if (count === 0){
-      if (title) title.textContent = '아직 발행한 계산서가 없어요';
-      if (text) text.textContent = '첫 계산서를 만들어 볼까요?';
-      if (go){ go.hidden = false; go.textContent = '새 계산서 쓰기'; }
+      if (title) title.textContent = tr('empty.title');
+      if (text) text.textContent = tr('empty.text');
+      if (go){ go.hidden = false; go.textContent = tr('empty.go'); }
     } else {
-      if (title) title.textContent = '조건에 맞는 내역이 없어요';
-      if (text) text.textContent = '검색어나 필터를 바꿔 보세요.';
+      if (title) title.textContent = tr('empty.filteredTitle');
+      if (text) text.textContent = tr('empty.filteredText');
       if (go) go.hidden = true;
     }
   }
@@ -3156,7 +5039,7 @@ function togglePaid(inv){
   lsSet('inv_' + copy.id, copy);
   state.invoices = loadInvoices();
   renderHistory();
-  toast(copy.status === 'paid' ? '입금완료로 표시했어요' : '미수금으로 되돌렸어요');
+  toast(copy.status === 'paid' ? tr('toast.paidOn') : tr('toast.paidOff'));
 }
 var deleteTimer = null;
 function armDelete(btn, inv){
@@ -3165,23 +5048,23 @@ function armDelete(btn, inv){
     lsDel('inv_' + inv.id);
     state.invoices = loadInvoices();
     renderHistory();
-    toast('삭제했어요');
+    toast(tr('toast.deleted'));
     return;
   }
   var armed = document.querySelectorAll('.mini.armed');
   for (var i = 0; i < armed.length; i++){
     armed[i].classList.remove('armed');
     armed[i].removeAttribute('data-armed');
-    armed[i].textContent = '삭제';
+    armed[i].textContent = tr('act.del');
   }
   btn.setAttribute('data-armed', '1');
   btn.classList.add('armed');
-  btn.textContent = '삭제할까요?';
+  btn.textContent = tr('act.delArm');
   clearTimeout(deleteTimer);
   deleteTimer = setTimeout(function(){
     btn.classList.remove('armed');
     btn.removeAttribute('data-armed');
-    btn.textContent = '삭제';
+    btn.textContent = tr('act.del');
   }, 3400);
 }
 
@@ -3324,14 +5207,19 @@ function supportSetCountry(code, source){
   supportState.region = supportRegionOf(supportState.country);
   supportState.source = source || '';
   if (!supportState.manual) supportState.tab = supportState.region;
+  /* 사용자가 언어를 직접 고르지 않았으면 접속 국가에 맞춰 UI 언어를 바꿔 준다 */
+  if (!langState.manual && (source === 'api' || source === 'cache')){
+    var nextLang = langFromCountry(supportState.country === 'GLOBAL' ? '' : supportState.country);
+    if (nextLang !== langState.lang) setLang(nextLang, false, false);
+  }
   supportRenderBadge();
   if (supportState.open) supportRender();
 }
 
 function supportBadgeText(){
-  if (!supportState.country) return '🌐 접속 국가 확인 중…';
-  if (supportState.region === 'kr') return '🇰🇷 한국 접속 감지 · 국내 후원 추천';
-  return '🌍 해외 접속 감지 · Global Support';
+  if (!supportState.country) return tr('sup.badge.checking');
+  if (supportState.region === 'kr') return tr('sup.badge.kr');
+  return tr('sup.badge.global');
 }
 function supportRenderBadge(){
   var el = $('supBadge');
@@ -3349,29 +5237,29 @@ function supportRender(){
 
   if (tab === 'kr'){
     var kr = cfg.kr || {};
-    html += supportLinkHTML('t-toss', '💙', '토스로 송금', 'toss.me', safeUrl(kr.tossUrl), '링크 준비 중');
-    html += supportLinkHTML('t-kakao', '💛', '카카오페이로 송금', 'kakaopay', safeUrl(kr.kakaoUrl), '링크 준비 중');
+    html += supportLinkHTML('t-toss', '💙', supT(tab, 'sup.toss'), 'toss.me', safeUrl(kr.tossUrl), supT(tab, 'sup.soonLink'));
+    html += supportLinkHTML('t-kakao', '💛', supT(tab, 'sup.kakao'), 'kakaopay', safeUrl(kr.kakaoUrl), supT(tab, 'sup.soonLink'));
     var banks = supportBanks(kr);
     if (banks.length){
       html += '<div class="sup-bank">' +
-        '<div class="sup-bank-top"><span aria-hidden="true">🏦</span><b>계좌로 바로 송금</b></div>' +
+        '<div class="sup-bank-top"><span aria-hidden="true">🏦</span><b>' + esc(supT(tab, 'sup.bank.title')) + '</b></div>' +
         '<div class="sup-bank-list">';
       for (var bi = 0; bi < banks.length; bi++){
-        html += supportBankRowHTML(banks[bi], bi);
+        html += supportBankRowHTML(banks[bi], bi, tab);
       }
       html += '</div></div>';
     } else {
       html += '<div class="sup-btn is-off" aria-disabled="true">' +
         '<span class="ico" aria-hidden="true">🏦</span>' +
-        '<span class="lbl"><b>계좌 송금</b><small>은행 계좌 정보를 준비하고 있어요</small></span>' +
-        '<span class="go">준비 중</span>' +
+        '<span class="lbl"><b>' + esc(supT(tab, 'sup.bank.lbl')) + '</b><small>' + esc(supT(tab, 'sup.bank.none')) + '</small></span>' +
+        '<span class="go">' + esc(supT(tab, 'sup.soon')) + '</span>' +
         '</div>';
     }
   } else {
     var g = cfg.global || {};
-    html += supportLinkHTML('t-bmc', '☕', 'Buy me a coffee', 'buymeacoffee.com', safeUrl(g.buyMeACoffeeUrl), 'Coming soon');
-    html += supportLinkHTML('t-kofi', '☕', 'Support on Ko-fi', 'ko-fi.com', safeUrl(g.kofiUrl), 'Coming soon');
-    html += supportLinkHTML('t-paypal', '💙', 'Donate with PayPal', 'paypal.me', safeUrl(g.paypalUrl), 'Coming soon');
+    html += supportLinkHTML('t-bmc', '☕', supT(tab, 'sup.bmc'), 'buymeacoffee.com', safeUrl(g.buyMeACoffeeUrl), supT(tab, 'sup.soonLink'));
+    html += supportLinkHTML('t-kofi', '☕', supT(tab, 'sup.kofi'), 'ko-fi.com', safeUrl(g.kofiUrl), supT(tab, 'sup.soonLink'));
+    html += supportLinkHTML('t-paypal', '💙', supT(tab, 'sup.paypal'), 'paypal.me', safeUrl(g.paypalUrl), supT(tab, 'sup.soonLink'));
   }
 
   body.innerHTML = html;
@@ -3418,17 +5306,20 @@ function supportBanks(kr){
 }
 
 /* 계좌 한 줄: 은행 · 예금주 / 계좌번호 / 복사 버튼 */
-function supportBankRowHTML(bank, idx){
+function supportBankRowHTML(bank, idx, tab){
+  tab = tab === 'global' ? 'global' : 'kr';
   var name = bank.bankName || '';
   var owner = bank.accountHolder || '';
-  var copyLabel = name ? '📋 복사' : '📋 계좌번호 복사';
+  var copyLabel = name ? supT(tab, 'sup.copy') : supT(tab, 'sup.copyAcct');
+  var ariaLabel = name ? supT(tab, 'sup.copyAria', { bank: name }) : supT(tab, 'sup.copyAriaPlain');
+  var ownerText = owner ? (name ? esc(name) + ' · ' + esc(supT(tab, 'sup.owner', { name: owner })) : esc(supT(tab, 'sup.owner', { name: owner }))) : esc(name);
   return '<div class="sup-bank-row">' +
-    (name || owner ? '<div class="sup-bank-own">' + esc(name) + (name && owner ? ' · 예금주 ' : (owner ? '예금주 ' : '')) + esc(owner) + '</div>' : '') +
+    (name || owner ? '<div class="sup-bank-own">' + ownerText + '</div>' : '') +
     '<div class="sup-bank-no" id="supAcctNo' + idx + '">' + esc(bank.accountNumber) + '</div>' +
     '<button type="button" class="sup-copy" data-act="copy-account"' +
       ' data-copy="' + esc(bank.accountNumber) + '"' +
       ' data-bank-name="' + esc(name) + '"' +
-      ' aria-label="' + esc(name ? name + ' 계좌번호 복사' : '계좌번호 복사') + '">' + copyLabel + '</button>' +
+      ' aria-label="' + esc(ariaLabel) + '">' + esc(copyLabel) + '</button>' +
     '</div>';
 }
 
@@ -3445,20 +5336,22 @@ function supportLinkHTML(cls, icon, label, hint, url, offLabel){
     '<span class="go" aria-hidden="true">↗</span></a>';
 }
 
-/* 탭에 맞춰 제목·설명·안내 문구를 한국어/영어로 바꿔 준다 */
+/* 탭에 맞춰 제목·설명·안내 문구를 번역한다 (한국어 사용자의 Global 탭은 영어) */
+function supLangOf(tab){
+  tab = tab === 'global' ? 'global' : 'kr';
+  return (langState.lang === 'ko' && tab === 'global') ? 'en' : langState.lang;
+}
+function supT(tab, key, vars){ return trIn(supLangOf(tab), key, vars); }
 function supportApplyLang(tab){
+  tab = tab === 'global' ? 'global' : 'kr';
   var title = $('supTitle'), sub = $('supSub'), note = $('supNote'), close = $('supClose');
-  if (tab === 'global'){
-    if (title) title.textContent = 'Support the developer';
-    if (sub) sub.textContent = 'This invoice maker is free to use. If it saves you time, a cup of coffee is a lovely way to say thanks.';
-    if (note) note.innerHTML = 'Support is always optional — every feature stays free for everyone.<br>Your region is checked once by IP, only to show the right options.';
-    if (close) close.setAttribute('aria-label', 'Close');
-  } else {
-    if (title) title.textContent = '개발자 후원하기';
-    if (sub) sub.textContent = '이 발행기는 무료로 만들어졌어요. 필요할 때 작은 후원으로 응원해 주세요.';
-    if (note) note.innerHTML = '후원은 전적으로 선택이에요. 금액과 상관없이 모든 기능을 그대로 쓸 수 있어요.<br>접속 국가는 후원 방식을 고르기 위해 IP로 한 번만 확인합니다.';
-    if (close) close.setAttribute('aria-label', '닫기');
-  }
+  if (title) title.textContent = supT(tab, 'sup.title');
+  if (sub) sub.textContent = supT(tab, 'sup.sub');
+  if (note) note.innerHTML = supT(tab, 'sup.note');
+  if (close) close.setAttribute('aria-label', supT(tab, 'sup.closeAria'));
+  var tabKr = $('supTabKr'), tabGl = $('supTabGlobal');
+  if (tabKr) tabKr.textContent = supT(tab, 'sup.tab.kr');
+  if (tabGl) tabGl.textContent = supT(tab, 'sup.tab.global');
 }
 
 function supportSelectTab(tab, manual){
@@ -3499,8 +5392,8 @@ function copyText(text, okMsg){
   var val = String(text == null ? '' : text);
   if (!val) return;
   function done(ok){
-    if (ok) toast(okMsg || '복사했어요');
-    else toast('복사하지 못했어요 · 길게 눌러 선택해 주세요', 'warn');
+    if (ok) toast(okMsg || tr('toast.copied'));
+    else toast(tr('toast.copyFail'), 'warn');
   }
   function fallback(){
     try {
@@ -3542,8 +5435,8 @@ function supportCopyAccount(btn){
     }
   }
   accNo = accNo.replace(/\s+/g, '');
-  if (!accNo){ toast('계좌번호가 아직 준비되지 않았어요', 'warn'); return; }
-  copyText(accNo, bankName ? bankName + ' 계좌번호를 복사했어요' : '계좌번호를 복사했어요');
+  if (!accNo){ toast(tr('toast.accountMissing'), 'warn'); return; }
+  copyText(accNo, bankName ? tr('toast.accountCopied', { bank: bankName }) : tr('toast.accountCopiedPlain'));
 }
 
 function supportBoot(){
@@ -3580,7 +5473,7 @@ function switchTab(tab, silent){
 /* ---------------- PNG export ---------------- */
 function exportPNG(inv){
   try {
-    var SANS = "Pretendard, -apple-system, sans-serif";
+    var SANS = "Pretendard, -apple-system, 'Hiragino Sans', 'Yu Gothic', 'Microsoft YaHei', 'Noto Sans JP', 'Noto Sans SC', sans-serif";
     var MONO = "'JetBrains Mono', monospace";
     var W = 900, L = 56, R = W - 56, IW = R - L;
     var items = inv.items || [];
@@ -3632,14 +5525,14 @@ function exportPNG(inv){
     ctx.lineWidth = 1;
     ctx.strokeRect(24.5, 24.5, W - 49, H - 49);
 
-    var typeLabel = TYPES[inv.type] || '거래명세서';
+    var typeLabel = typeLabelOf(inv.type);
     text(typeLabel, L, 98, '700 34px ' + SANS, '#18181B');
-    text('계 산 서', L, 122, '500 11px ' + SANS, '#8A8578');
+    text(tr('png.subtitle'), L, 122, '500 11px ' + SANS, '#8A8578');
 
     var my = 62;
     text('No. ' + (inv.number || '—'), R, my, '500 12px ' + MONO, '#41414A', 'right');
-    text('발행일 ' + dateDot(inv.issueDate), R, my + 21, '500 12px ' + MONO, '#41414A', 'right');
-    if (inv.dueDate) text('납기일 ' + dateDot(inv.dueDate), R, my + 42, '500 12px ' + MONO, '#41414A', 'right');
+    text(tr('sheet.issueDate') + ' ' + dateDot(inv.issueDate), R, my + 21, '500 12px ' + MONO, '#41414A', 'right');
+    if (inv.dueDate) text(tr('sheet.dueDate') + ' ' + dateDot(inv.dueDate), R, my + 42, '500 12px ' + MONO, '#41414A', 'right');
 
     ctx.fillStyle = '#18181B';
     ctx.fillRect(L, 132, IW, 2);
@@ -3657,26 +5550,35 @@ function exportPNG(inv){
       text(label, x + 12, y + 22, '700 10px ' + SANS, '#8A8578');
       var ry = y + 50;
       var reserve = stampW || 0;
+      /* 언어마다 라벨 폭이 달라 값 칸 시작을 라벨에 맞춘다 */
+      ctx.font = '600 10px ' + SANS;
+      var labelW = 0;
+      for (var li = 0; li < list.length; li++){
+        var lw = ctx.measureText(String(list[li][0] || '')).width;
+        if (lw > labelW) labelW = lw;
+      }
+      labelW = Math.max(38, Math.min(82, Math.round(labelW) + 6));
+      var vx = x + 12 + labelW;
       list.forEach(function(r){
         text(r[0], x + 12, ry, '600 10px ' + SANS, '#8A8578');
         var f = r[2] ? '500 12px ' + MONO : '500 12px ' + SANS;
-        text(cut(r[1] || '', w - 88 - reserve, f), x + 64, ry, f, '#18181B');
+        text(cut(r[1] || '', x + w - 12 - reserve - vx, f), vx, ry, f, '#18181B');
         ctx.strokeStyle = '#EFEAE0'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(x + 64, ry + 5); ctx.lineTo(x + w - 12 - reserve, ry + 5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(vx, ry + 5); ctx.lineTo(x + w - 12 - reserve, ry + 5); ctx.stroke();
         ry += 24;
       });
     }
-    party(L, py, bw, '공급자', [
-      ['등록번호', profile.bizNo, true],
-      ['상호', profile.name, false],
-      ['대표자', profile.ceo, false],
-      ['주소', profile.address, false],
-      ['연락처', profile.phone, true]
+    party(L, py, bw, tr('sheet.supplier'), [
+      [tr('sheet.regNo'), profile.bizNo, true],
+      [tr('sheet.name'), profile.name, false],
+      [tr('sheet.ceo'), profile.ceo, false],
+      [tr('sheet.address'), profile.address, false],
+      [tr('sheet.phone'), profile.phone, true]
     ], 52);
-    party(L + bw + gap, py, bw2, '공급받는 자', [
-      ['등록번호', inv.clientBizNo, true],
-      ['상호', inv.clientName, false],
-      ['연락처', inv.clientContact, true]
+    party(L + bw + gap, py, bw2, tr('sheet.client'), [
+      [tr('sheet.regNo'), inv.clientBizNo, true],
+      [tr('sheet.name'), inv.clientName, false],
+      [tr('sheet.phone'), inv.clientContact, true]
     ], 0);
 
     /* stamp */
@@ -3693,8 +5595,8 @@ function exportPNG(inv){
     ctx.globalAlpha = 0.7;
     rr(-25, -25, 50, 50, 5); ctx.stroke();
     ctx.globalAlpha = 0.9;
-    var chars = String(profile.name || '인').replace(/\s+/g, '').split('').slice(0, 4);
-    if (!chars.length) chars = ['인'];
+    var chars = stampChars(profile.name).slice(0, 4);
+    if (!chars.length) chars = [tr('stamp.default')];
     var sz = chars.length <= 2 ? 24 : (chars.length === 3 ? 17 : 15);
     var stepY = chars.length === 3 ? 15 : sz + 1;
     var startY = -((chars.length - 1) * stepY) / 2 + sz * 0.34;
@@ -3709,7 +5611,7 @@ function exportPNG(inv){
     /* items table */
     var ty = py + ph + 28;
     var cols = [L, L + Math.round(IW * 0.37), L + Math.round(IW * 0.52), L + Math.round(IW * 0.62), L + Math.round(IW * 0.81), R];
-    var heads = ['품 명', '규격', '수량', '단가', '금액'];
+    var heads = [tr('sheet.colName'), tr('sheet.colSpec'), tr('sheet.colQty'), tr('sheet.colPrice'), tr('sheet.colAmount')];
     ctx.fillStyle = '#F4F1EA';
     ctx.fillRect(L, ty, IW, headH);
     ctx.strokeStyle = '#DCD5C6';
@@ -3740,7 +5642,7 @@ function exportPNG(inv){
       if (ikind !== 'normal'){
         ctx.font = '500 12.5px ' + SANS;
         var nw = ctx.measureText(nameStr).width;
-        text(ikind === 'service' ? '서비스' : '할인', cols[0] + 8 + nw + 5, ry2,
+        text(ikind === 'service' ? tr('kind.service') : tr('kind.discount'), cols[0] + 8 + nw + 5, ry2,
           '700 9px ' + SANS, ikind === 'service' ? '#2F6B4F' : '#C83E37');
       }
       text(cut(it.spec || '', cols[2] - cols[1] - 12, '500 11px ' + SANS), cols[1] + 7, ry2, '500 11px ' + SANS, '#41414A');
@@ -3757,12 +5659,12 @@ function exportPNG(inv){
     rr(L, by, IW, 54, 4); ctx.fill();
     ctx.strokeStyle = '#DED7C8';
     rr(L + 0.5, by + 0.5, IW - 1, 53, 4); ctx.stroke();
-    text('합계금액', L + 14, by + 20, '700 9.5px ' + SANS, '#8A8578');
-    text(koreanAmount(t.grand), L + 14, by + 41, '600 12.5px ' + SANS, '#273B59');
+    text(tr('sheet.wordsLabel'), L + 14, by + 20, '700 9.5px ' + SANS, '#8A8578');
+    text(cut(amountWords(inv.vatMode, t.grand), IW - 14 - 20 - 170, '600 12.5px ' + SANS), L + 14, by + 41, '600 12.5px ' + SANS, '#273B59');
     text(comma(t.grand), R - 14, by + 37, '700 24px ' + MONO, '#18181B', 'right');
 
     var dy = by + 54 + 24;
-    text('비고', L, dy, '700 9.5px ' + SANS, '#8A8578');
+    text(tr('sheet.memo'), L, dy, '700 9.5px ' + SANS, '#8A8578');
     var memo = inv.memo || '—';
     var maxW = IW - 230;
     var lines = [];
@@ -3781,19 +5683,20 @@ function exportPNG(inv){
     }
 
     var tl = dy;
-    text('공급가액', R - 150, tl, '500 10.5px ' + SANS, '#8A8578');
+    var tlx = R - 172;
+    text(cut(tr('sheet.supply'), 150, '500 10.5px ' + SANS), tlx, tl, '500 10.5px ' + SANS, '#8A8578');
     text(comma(t.supply), R, tl, '500 11px ' + MONO, '#18181B', 'right');
-    text(VAT_SHORT[inv.vatMode] || '부가세', R - 150, tl + 19, '500 10.5px ' + SANS, '#8A8578');
+    text(cut(vatShort(inv.vatMode), 150, '500 10.5px ' + SANS), tlx, tl + 19, '500 10.5px ' + SANS, '#8A8578');
     text(comma(t.vat), R, tl + 19, '500 11px ' + MONO, '#18181B', 'right');
     ctx.strokeStyle = '#18181B'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(R - 150, tl + 27); ctx.lineTo(R, tl + 27); ctx.stroke();
-    text('합계금액', R - 150, tl + 46, '700 11px ' + SANS, '#18181B');
-    text(comma(t.grand) + '원', R, tl + 46, '700 14px ' + MONO, '#18181B', 'right');
+    ctx.beginPath(); ctx.moveTo(tlx, tl + 27); ctx.lineTo(R, tl + 27); ctx.stroke();
+    text(cut(tr('t.grand'), 150, '700 11px ' + SANS), tlx, tl + 46, '700 11px ' + SANS, '#18181B');
+    text(comma(t.grand) + moneyUnitText(), R, tl + 46, '700 14px ' + MONO, '#18181B', 'right');
 
-    text(inv.type === 'receipt' ? '위 금액을 정히 영수함' : '위와 같이 계산함', W / 2, H - 62, '500 10px ' + SANS, '#8A8578', 'center');
-    text('발행일 ' + dateKo(inv.issueDate), W / 2, H - 44, '500 9.5px ' + MONO, '#A29C8E', 'center');
+    text(inv.type === 'receipt' ? tr('sheet.footReceipt') : tr('sheet.footStatement'), W / 2, H - 62, '500 10px ' + SANS, '#8A8578', 'center');
+    text(tr('sheet.issueDate') + ' ' + dateLong(inv.issueDate), W / 2, H - 44, '500 9.5px ' + MONO, '#A29C8E', 'center');
 
-    var fname = '계산서_' + String(inv.number || 'draft').replace(/[\\/:*?"<>|\s]/g, '_') + '.png';
+    var fname = tr('png.filename') + String(inv.number || 'draft').replace(/[\\/:*?"<>|\s]/g, '_') + '.png';
     var anchor = document.createElement('a');
     anchor.download = fname;
 
@@ -3803,7 +5706,7 @@ function exportPNG(inv){
       anchor.click();
       setTimeout(function(){ if (anchor.parentNode) anchor.parentNode.removeChild(anchor); }, 1500);
       if (revoke){ setTimeout(function(){ try { URL.revokeObjectURL(href); } catch (e) {} }, 30000); }
-      toast('이미지로 저장했어요');
+      toast(tr('toast.pngSaved'));
     }
     if (canvas.toBlob){
       canvas.toBlob(function(blob){
@@ -3819,7 +5722,7 @@ function exportPNG(inv){
       fire(canvas.toDataURL('image/png'), false);
     }
   } catch (err){
-    toast('이미지를 만들지 못했어요', 'warn');
+    toast(tr('toast.pngFail'), 'warn');
   }
 }
 
@@ -4019,14 +5922,18 @@ function bind(){
   $('btnBank').addEventListener('click', function(){
     var memo = $('fMemo');
     if (!profile.bank) return;
-    var line = '입금 계좌: ' + profile.bank;
+    var line = tr('memo.bankLine', { bank: profile.bank });
     if (memo.value.indexOf(profile.bank) >= 0){
-      toast('이미 계좌가 들어 있어요');
+      toast(tr('toast.bankExists'));
       return;
     }
     memo.value = memo.value.trim() ? memo.value.trim() + '\n' + line : line;
-    toast('계좌를 넣었어요');
+    toast(tr('toast.bankAdded'));
   });
+
+  /* ---- 언어 선택 ---- */
+  var langSel = $('langSel');
+  if (langSel) langSel.addEventListener('change', function(){ setLang(this.value, true); });
 
   $('btnSaveInvoice').addEventListener('click', saveInvoice);
   $('btnPng').addEventListener('click', function(){
@@ -4080,7 +5987,7 @@ function bind(){
     else if (act === 'dup'){
       fillFormFrom(inv);
       switchTab('create');
-      toast('복제했어요 · 내용을 고친 뒤 발행하세요');
+      toast(tr('toast.dup'));
     }
     else if (act === 'del') armDelete(btn, inv);
   });
@@ -4111,6 +6018,7 @@ function bind(){
 
 /* ---------------- boot ---------------- */
 function boot(){
+  initLang();
   var defs = document.createElement('div');
   defs.innerHTML = STAMP_DEFS;
   document.body.insertBefore(defs.firstChild, document.body.firstChild);
@@ -4133,7 +6041,7 @@ function boot(){
   $('fIssueDate').value = today;
   $('fDueDate').value = addDays(today, 30);
   $('fNumber').value = numberForDate(today);
-  if (profile.bank) $('fMemo').value = '입금 계좌: ' + profile.bank;
+  if (profile.bank) $('fMemo').value = tr('memo.bankLine', { bank: profile.bank });
   addItemRow(null);
   addItemRow(null);
 
@@ -4209,7 +6117,24 @@ if (typeof globalThis !== 'undefined' && globalThis.__invoiceTest){
     geoDetect: geoDetect,
     geoLangCountry: geoLangCountry,
     geoCacheGet: geoCacheGet,
-    geoSetCountry: supportSetCountry
+    geoSetCountry: supportSetCountry,
+    /* 다국어 (ko · en · ja · zh · es · fr · de) */
+    langs: function(){ return LANGS.slice(); },
+    i18n: function(){ return I18N; },
+    langState: function(){ return langState; },
+    tr: tr,
+    trIn: trIn,
+    setLang: setLang,
+    applyI18nDOM: applyI18nDOM,
+    langFromBrowser: langFromBrowser,
+    langFromCountry: langFromCountry,
+    typeLabelOf: typeLabelOf,
+    vatLabel: vatLabel,
+    vatShort: vatShort,
+    amountWords: amountWords,
+    dateLong: dateLong,
+    exportPNG: exportPNG,
+    supportApplyLang: supportApplyLang
   };
 }
 

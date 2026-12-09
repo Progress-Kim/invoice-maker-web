@@ -4,7 +4,15 @@
 
 - 주소: <https://progress-kim.github.io/invoice-maker-web/>
 - 단일 파일: `index.html` (CSS·JS·아이콘 모두 인라인, 외부 라이브러리 0개)
-- 주제: 거래명세서 / 청구서 / 간이영수증, 부가세 별도·포함·면세, 일반·서비스·할인 표기, 품목 즐겨찾기, 환율·환산과 목표 합계 역산, 빨간 도장 미리보기, 2x PNG 저장, 다크 모드
+- 주제: 거래명세서 / 청구서 / 간이영수증, 부가세 별도·포함·면세, 일반·서비스·할인 표기, 품목 즐겨찾기, 환율·환산과 목표 합계 역산, 빨간 도장 미리보기, 2x PNG 저장, 다크 모드, 7개 국어(한·영·일·중·스페인·프랑스·독일)
+
+## 언어 (한국어 · English · 日本語 · 简体中文 · Español · Français · Deutsch)
+
+- 헤더의 `KO / EN / JA / ZH / ES / FR / DE` 선택기로 바꾸며, 고른 언어는 `localStorage.ui_lang` 에 남아 다음 방문에도 유지됩니다.
+- 고르지 않았다면 브라우저 언어(`navigator.language`)로 먼저 정하고, 접속 국가(IP) 확인 결과가 도착하면 그 국가에 맞춰 한 번 더 바꿉니다.
+  - `KR`→한국어, `JP`→일본어, `CN·TW·HK·MO`→중국어, 스페인어권 21개국→스페인어, `FR·BE·MC·LU`→프랑스어, `DE·AT·CH·LI`→독일어, 그 밖의 국가→영어
+- 화면 문구뿐 아니라 **미리보기 계산서와 2x PNG**의 문서명·표 머리글·공급자/공급받는 자·부가세·합계 문장(`일금 …원정` / `Total … KRW` / `合計 …ウォン` / `合计 …韩元` …)까지 함께 번역됩니다.
+- 문구는 `index.html` 안 `I18N` 한 곳에 모여 있어 새 언어를 추가할 때 `LANGS` 와 `I18N` 만 늘리면 됩니다.
 
 ## 후원 링크 넣기 (1분)
 
@@ -59,12 +67,19 @@ python3 -m http.server 8000
 ## 테스트
 
 ```bash
-python3 tests/check_static.py   # 메타데이터·마크업·후원 설정 정적 검사
+python3 tests/check_static.py   # 메타데이터·마크업·후원 설정·i18n 키 정적 검사
 python3 tests/run_core.py       # 기존 발행기 기능 회귀 (260개)
 python3 tests/run_support.py    # GeoIP 분기·후원 모달·계좌 복사 (307개)
+python3 tests/run_i18n.py       # 7개 국어 사전·판별·화면·계산서·PNG (533개)
 ```
 
 QuickJS(`pip install quickjs`)와 DOM 스텁(`tests/domstub.js`)으로 브라우저 없이 실행합니다.
+
+화면을 눈으로 확인하려면 (Playwright 설치 환경):
+
+```bash
+python3 tests/capture_i18n.py   # 320/360/1280px 넘침 검사 + 언어별 스크린샷·PNG
+```
 
 ## 파일
 
