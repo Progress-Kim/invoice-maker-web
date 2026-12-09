@@ -300,6 +300,16 @@ var __A = {
     eq('내 정보: 빈 칸 보충 없음(클라우드가 채움)', m.supplier_profile.bizNo, '111-11-11111');
     ok('합친 결과 updatedAt', !!m.updatedAt);
 
+    /* 환율 보드에 놓인 통화 목록: 나중에 저장한 쪽을 쓴다 */
+    eq('보드: 클라우드가 최신이면 클라우드', api.mergeState(
+      { fx: { board: ['KRW'], savedAt: 10 } },
+      { fx: { board: ['USD', 'EUR'], savedAt: 20 } }).fx.board.join(','), 'USD,EUR');
+    eq('보드: 로컬이 최신이면 로컬', api.mergeState(
+      { fx: { board: ['JPY', 'GBP'], savedAt: 30 } },
+      { fx: { board: ['KRW'], savedAt: 20 } }).fx.board.join(','), 'JPY,GBP');
+    eq('보드: 한쪽에만 있어도 유지', api.mergeState({}, { fx: { board: ['CNY'], savedAt: 5 } }).fx.board.join(','), 'CNY');
+    eq('보드: 둘 다 없으면 빈 값', api.mergeState({}, {}).fx, null);
+
     var onlyLocal = api.mergeState(local, {});
     eq('클라우드 비면 로컬 유지', onlyLocal.invoices.i1.grandTotal, 1000);
     eq('클라우드 비면 내 정보도 로컬', onlyLocal.supplier_profile.name, '로컬상사');

@@ -152,7 +152,7 @@ python3 tests/check_static.py   # 메타데이터·마크업·후원/계정 설�
 python3 tests/run_core.py       # 기존 발행기 기능 회귀 + 통화 11종·보드 자유 선택 + 게스트 모드 (489개)
 python3 tests/run_support.py    # GeoIP 분기·후원 모달·계좌 복사 (345개)
 python3 tests/run_i18n.py       # 7개 국어 사전·판별·화면·계산서·PNG (584개)
-python3 tests/run_auth.py       # 배포본 설정·로그인·클라우드 동기화·merge·디바운스 (389개)
+python3 tests/run_auth.py       # 배포본 설정·로그인·클라우드 동기화·merge·디바운스 (393개)
 ```
 
 QuickJS(`pip install quickjs`)와 DOM 스텁(`tests/domstub.js`)으로 브라우저 없이 실행합니다.
