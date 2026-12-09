@@ -60,6 +60,10 @@ if m:
         chk('SUPPORT_CONFIG.%s' % key, ("%s:" % key) in block)
     chk('기본값은 모두 빈 문자열', len(re.findall(r":\s*''", block)) == 8,
         re.findall(r"(\w+):\s*'([^']*)'", block))
+    chk('SUPPORT_CONFIG.banks 배열', bool(re.search(r'banks:\s*\[', block)))
+    for bank, acc in (('토스뱅크', '1001-8520-7715'), ('카카오뱅크', '7777-02-7043424')):
+        chk('계좌 %s %s' % (bank, acc), bank in block and acc in block)
+    chk('두 계좌 모두 예금주 김승빈', block.count("accountHolder: '김승빈'") == 2, block)
 chk('SUPPORT_CONFIG 주석 안내', 'toss.me' in script and 'buymeacoffee' in script.lower())
 
 # ---------- GeoIP ----------
@@ -78,6 +82,8 @@ chk('빈 href="#" 앵커 없음', not re.search(r'<a\\b[^>]*href="#"', html) and
 chk('링크는 http(s)만', "if (!/^https?:\\/\\//i.test(u))" in script or "return /^https?:\\/\\//i.test(u)" in script or '^https?:\\\\/\\\\/' in script)
 chk('target=_blank + rel', 'target="_blank"' in script and 'rel="noopener noreferrer"' in script)
 chk('계좌 복사 토스트 문구', '계좌번호를 복사했어요' in script)
+chk('계좌 여러 개 렌더', 'function supportBankRowHTML' in script and 'supportBanks' in script)
+chk('은행별 복사 data 속성', 'data-copy=' in script and 'data-bank-name=' in script)
 chk('clipboard.writeText + textarea 폴백', 'clipboard.writeText' in script and 'createElement(\'textarea\')' in script)
 
 # ---------- 기존 기능 보존 ----------

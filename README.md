@@ -15,9 +15,10 @@ var SUPPORT_CONFIG = {
   kr: {
     tossUrl: 'https://toss.me/아이디',            // 토스 송금 링크
     kakaoUrl: 'https://qr.kakaopay.com/xxxxxxx',  // 카카오페이 송금 링크
-    bankName: '국민은행',
-    accountNumber: '123456-01-234567',
-    accountHolder: '김승빈'
+    banks: [                                      // 계좌는 여러 개 · 각각 복사 버튼
+      { bankName: '토스뱅크', accountNumber: '1001-8520-7715', accountHolder: '김승빈' },
+      { bankName: '카카오뱅크', accountNumber: '7777-02-7043424', accountHolder: '김승빈' }
+    ]
   },
   global: {
     buyMeACoffeeUrl: 'https://www.buymeacoffee.com/아이디',
@@ -27,6 +28,8 @@ var SUPPORT_CONFIG = {
 };
 ```
 
+- `banks` 배열에 넣은 계좌가 국내 후원 탭에 한 줄씩 표시되고, 줄마다 `복사` 버튼과 `토스뱅크 계좌번호를 복사했어요` 같은 안내가 나옵니다.
+- 예전처럼 계좌 하나만 쓸 때는 `banks`를 빼고 `bankName` / `accountNumber` / `accountHolder`를 채우면 그대로 동작합니다.
 - 값을 `''`로 두면 해당 버튼은 **“링크 준비 중” / “Coming soon”** 비활성 카드로 표시됩니다. 깨진 링크(`href="#"`)는 생기지 않습니다.
 - `http://` 또는 `https://`로 시작하는 주소만 링크로 쓰입니다.
 - 후원 모달은 접속 국가(IP)를 한 번 확인해 **국내 후원 / Global** 탭을 자동으로 골라 열어 줍니다. 방문자는 언제든 탭을 바꿀 수 있습니다.
@@ -58,7 +61,7 @@ python3 -m http.server 8000
 ```bash
 python3 tests/check_static.py   # 메타데이터·마크업·후원 설정 정적 검사
 python3 tests/run_core.py       # 기존 발행기 기능 회귀 (260개)
-python3 tests/run_support.py    # GeoIP 분기·후원 모달 (283개)
+python3 tests/run_support.py    # GeoIP 분기·후원 모달·계좌 복사 (307개)
 ```
 
 QuickJS(`pip install quickjs`)와 DOM 스텁(`tests/domstub.js`)으로 브라우저 없이 실행합니다.

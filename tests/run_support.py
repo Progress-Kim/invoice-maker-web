@@ -50,6 +50,7 @@ class Case:
         ctx.eval('__load(%s, %s);' % (json.dumps(body_attrs), json.dumps(body_html, ensure_ascii=False)))
         ctx.eval('globalThis.__invoiceTest = {};')
         ctx.eval(self.script)
+        ctx.eval('__S.capture();')  # 배포본 SUPPORT_CONFIG 스냅숏
 
     def ev(self, js):
         return self.ctx.eval(js)
@@ -86,8 +87,15 @@ def run_simple(name, plan, lang, expect, cache=None, no_fetch=False, extra_steps
         c.step('__S.filledKr();')
         c.step('__S.filledGlobal();')
         c.step('__S.unsafe();')
-        c.step('__S.copyClick();')
-        c.step('__S.copyAfter();')
+        c.step('__S.legacyKr();')
+        c.step('__S.copyLegacy();')
+        c.step('__S.copyLegacyAfter();')
+        c.step('__S.copyNoNameAfter();')
+        c.step('__S.shippedKr();')
+        c.step('__S.copyFirst();')
+        c.step('__S.copyFirstAfter();')
+        c.step('__S.copySecond();')
+        c.step('__S.copySecondAfter();')
         c.step('__S.copyEmpty();')
         c.step('__S.lateRegion();')
 

@@ -13,8 +13,49 @@ function supHTML(){ return el('supBody').innerHTML; }
 function supLinks(){ return el('supBody').querySelectorAll('a'); }
 function supOffs(){ return el('supBody').querySelectorAll('.is-off'); }
 function cfg(){ return API().supportConfig(); }
+function supCopies(){ return el('supBody').querySelectorAll('[data-act="copy-account"]'); }
+/* 국내 후원 설정을 완전히 비운다 (banks 배열 + 예전 단일 계좌) */
+function krEmpty(){
+  var c = cfg().kr;
+  c.tossUrl = '';
+  c.kakaoUrl = '';
+  c.banks = [];
+  c.bankName = '';
+  c.accountNumber = '';
+  c.accountHolder = '';
+  return c;
+}
+function krBanks(list){
+  var c = krEmpty();
+  c.banks = list;
+  return c;
+}
+
+var __shipped = null;
+function clipStub(){
+  globalThis.__clip = '';
+  globalThis.navigator.clipboard = {
+    writeText: function(t){ globalThis.__clip = String(t); return Promise.resolve(); }
+  };
+}
+function krRestore(){
+  var s = (__shipped && __shipped.kr) || {};
+  var c = cfg().kr;
+  c.tossUrl = s.tossUrl || '';
+  c.kakaoUrl = s.kakaoUrl || '';
+  c.bankName = s.bankName || '';
+  c.accountNumber = s.accountNumber || '';
+  c.accountHolder = s.accountHolder || '';
+  c.banks = JSON.parse(JSON.stringify(s.banks || []));
+  return c;
+}
 
 globalThis.__S = {
+  /* ---------- 0. 배포본 설정값 기록 (이후 단계에서 복원) ---------- */
+  capture: function(){
+    __shipped = JSON.parse(JSON.stringify(API().supportConfig()));
+  },
+
   /* ---------- 1. 감지 전 (동기 부팅 직후) ---------- */
   before: function(pre){
     eq('부팅 직후 배지', el('supBadge').textContent, pre.badge);
@@ -86,6 +127,7 @@ globalThis.__S = {
 
   /* ---------- 4. SUPPORT_CONFIG 비어 있을 때 ---------- */
   emptyKr: function(){
+    krEmpty();
     API().supportSelectTab('kr', true);
     var h = supHTML();
     eq('빈 국내 탭: 링크 0개', supLinks().length, 0);
@@ -117,12 +159,12 @@ globalThis.__S = {
 
   /* ---------- 5. SUPPORT_CONFIG 채웠을 때 ---------- */
   filledKr: function(){
-    var c = cfg().kr;
+    var c = krBanks([
+      { bankName: '국민은행', accountNumber: '123456-01-234567', accountHolder: '김승빈' },
+      { bankName: '카카오뱅크', accountNumber: '7777-02-7043424', accountHolder: '김승빈' }
+    ]);
     c.tossUrl = 'https://toss.me/seungbin';
     c.kakaoUrl = 'https://qr.kakaopay.com/abc123';
-    c.bankName = '국민은행';
-    c.accountNumber = '123456-01-234567';
-    c.accountHolder = '김승빈';
     API().supportSelectTab('kr', true);
     var h = supHTML();
     var a = supLinks();
@@ -131,8 +173,12 @@ globalThis.__S = {
     eq('카카오 링크 href', a[1].getAttribute('href'), 'https://qr.kakaopay.com/abc123');
     eq('새 창 target', a[0].getAttribute('target'), '_blank');
     ok('rel=noopener', String(a[0].getAttribute('rel')).indexOf('noopener') >= 0 && String(a[0].getAttribute('rel')).indexOf('noreferrer') >= 0);
-    ok('계좌 카드 노출', h.indexOf('국민은행') >= 0 && h.indexOf('123456-01-234567') >= 0 && h.indexOf('김승빈') >= 0);
-    ok('복사 버튼 노출', !!el('supBody').querySelector('[data-act="copy-account"]'));
+    eq('계좌 2줄 노출', supCopies().length, 2);
+    ok('첫 계좌 카드 노출', h.indexOf('국민은행') >= 0 && h.indexOf('123456-01-234567') >= 0);
+    ok('둘째 계좌 카드 노출', h.indexOf('카카오뱅크') >= 0 && h.indexOf('7777-02-7043424') >= 0);
+    eq('예금주 2번 표기', (h.match(/예금주 김승빈/g) || []).length, 2);
+    eq('복사 버튼마다 자기 계좌번호', supCopies()[1].getAttribute('data-copy'), '7777-02-7043424');
+    eq('복사 버튼 aria-label (은행명)', supCopies()[1].getAttribute('aria-label'), '카카오뱅크 계좌번호 복사');
     eq('찬 국내 탭: 비활성 카드 없음', supOffs().length, 0);
     ok('찬 국내 탭: 준비 중 문구 없음', h.indexOf('링크 준비 중') < 0);
   },
@@ -167,31 +213,90 @@ globalThis.__S = {
     g.paypalUrl = 'https://paypal.me/seungbin';
   },
 
-  /* ---------- 7. 계좌번호 복사 ---------- */
-  copyClick: function(){
-    globalThis.__clip = '';
-    globalThis.navigator.clipboard = {
-      writeText: function(t){ globalThis.__clip = String(t); return Promise.resolve(); }
-    };
+  /* ---------- 6-1. 예전 단일 계좌 방식(banks 없음) ---------- */
+  legacyKr: function(){
+    var c = cfg().kr;
+    c.banks = [];
+    c.bankName = '국민은행';
+    c.accountNumber = '123456-01-234567';
+    c.accountHolder = '김승빈';
     API().supportSelectTab('kr', true);
-    var btn = el('supBody').querySelector('[data-act="copy-account"]');
-    ok('복사 버튼 찾음', !!btn);
-    click(btn);
+    var h = supHTML();
+    eq('예전 방식: 계좌 1줄', supCopies().length, 1);
+    ok('예전 방식: 계좌·예금주 노출', h.indexOf('국민은행') >= 0 && h.indexOf('123456-01-234567') >= 0 && h.indexOf('김승빈') >= 0);
+    eq('예전 방식: banks 로 변환', JSON.stringify(API().supportBanks(c)),
+      JSON.stringify([{ bankName: '국민은행', accountNumber: '123456-01-234567', accountHolder: '김승빈' }]));
+    var empty = API().supportBanks({});
+    eq('빈 설정: 계좌 없음', empty.length, 0);
   },
-  copyAfter: function(){
-    eq('클립보드에 계좌번호', globalThis.__clip, '123456-01-234567');
-    eq('복사 토스트', el('toast').textContent, '계좌번호를 복사했어요');
+  copyLegacy: function(){
+    clipStub();
+    click(el('supBody').querySelector('[data-act="copy-account"]'));
+  },
+  copyLegacyAfter: function(){
+    eq('예전 방식 클립보드', globalThis.__clip, '123456-01-234567');
+    eq('예전 방식 토스트(은행명)', el('toast').textContent, '국민은행 계좌번호를 복사했어요');
+    /* 은행명이 없으면 일반 문구 */
+    var c = cfg().kr;
+    c.bankName = '';
+    API().supportSelectTab('kr', true);
+    eq('은행명 없는 버튼 라벨', String(supCopies()[0].textContent), '📋 계좌번호 복사');
+    click(supCopies()[0]);
+  },
+  copyNoNameAfter: function(){
+    eq('은행명 없을 때 토스트', el('toast').textContent, '계좌번호를 복사했어요');
     ok('복사 토스트 show', String(el('toast').className).indexOf('show') >= 0);
   },
+
+  /* ---------- 6-2. index.html 에 실제로 넣은 두 계좌 ---------- */
+  shippedKr: function(){
+    krRestore();
+    ok('배포본 banks 2개', (cfg().kr.banks || []).length === 2, JSON.stringify(cfg().kr.banks));
+    API().supportSelectTab('kr', true);
+    var h = supHTML();
+    var btns = supCopies();
+    eq('배포본: 계좌 2줄', btns.length, 2);
+    ok('배포본: 토스뱅크 1001-8520-7715', h.indexOf('토스뱅크') >= 0 && h.indexOf('1001-8520-7715') >= 0);
+    ok('배포본: 카카오뱅크 7777-02-7043424', h.indexOf('카카오뱅크') >= 0 && h.indexOf('7777-02-7043424') >= 0);
+    eq('배포본 예금주 표기 2번', (h.match(/예금주 김승빈/g) || []).length, 2);
+    eq('배포본 1번 버튼', btns[0].getAttribute('data-copy'), '1001-8520-7715');
+    eq('배포본 2번 버튼', btns[1].getAttribute('data-copy'), '7777-02-7043424');
+    eq('배포본 1번 aria-label', btns[0].getAttribute('aria-label'), '토스뱅크 계좌번호 복사');
+    ok('배포본: 계좌 카드는 활성', !!el('supBody').querySelector('.sup-bank') &&
+      String(el('supBody').querySelector('.sup-bank').className).indexOf('is-off') < 0);
+    eq('배포본: 링크 2개는 준비 중', supOffs().length, 2);
+    ok('배포본: 계좌번호 id 중복 없음', (function(){
+      var ids = [];
+      var nodes = el('supBody').querySelectorAll('.sup-bank-no');
+      for (var i = 0; i < nodes.length; i++) ids.push(nodes[i].getAttribute('id'));
+      return ids.length === 2 && ids[0] !== ids[1] && ids[0] === 'supAcctNo0' && ids[1] === 'supAcctNo1';
+    })());
+  },
+  copyFirst: function(){
+    clipStub();
+    API().supportSelectTab('kr', true);
+    click(supCopies()[0]);
+  },
+  copyFirstAfter: function(){
+    eq('토스뱅크 클립보드', globalThis.__clip, '1001-8520-7715');
+    eq('토스뱅크 복사 토스트', el('toast').textContent, '토스뱅크 계좌번호를 복사했어요');
+  },
+  copySecond: function(){
+    click(supCopies()[1]);
+  },
+  copySecondAfter: function(){
+    eq('카카오뱅크 클립보드', globalThis.__clip, '7777-02-7043424');
+    eq('카카오뱅크 복사 토스트', el('toast').textContent, '카카오뱅크 계좌번호를 복사했어요');
+  },
+
+  /* ---------- 7. 계좌번호 복사 분기 ---------- */
   copyEmpty: function(){
-    var c = cfg().kr;
-    var saved = c.accountNumber;
-    c.accountNumber = '';
+    krEmpty();
     API().supportSelectTab('kr', true);
     eq('계좌 없으면 복사 버튼 없음', !!el('supBody').querySelector('[data-act="copy-account"]'), false);
     API().supportCopyAccount();
     eq('계좌 없음 안내', el('toast').textContent, '계좌번호가 아직 준비되지 않았어요');
-    c.accountNumber = saved;
+    krRestore();
   },
 
   /* ---------- 8. 타임아웃 단계 ---------- */
