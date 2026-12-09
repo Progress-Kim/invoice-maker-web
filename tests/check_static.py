@@ -108,7 +108,14 @@ if _m:
     _fbblock = _m.group(1)
     for key in ('apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'):
         chk('FIREBASE_CONFIG.%s' % key, ('%s:' % key) in _fbblock)
-    chk('배포본은 apiKey 비움(게스트 우선)', "apiKey: ''" in _fbblock, re.findall(r"apiKey:\s*'([^']*)'", _fbblock))
+    chk('배포본 projectId = invoice-maker-web-8af43',
+        "projectId: 'invoice-maker-web-8af43'" in _fbblock, re.findall(r"projectId:\s*'([^']*)'", _fbblock))
+    chk('배포본 authDomain', "authDomain: 'invoice-maker-web-8af43.firebaseapp.com'" in _fbblock,
+        re.findall(r"authDomain:\s*'([^']*)'", _fbblock))
+    chk('배포본 Firebase 6개 값 모두 채움', not re.search(r":\s*''", _fbblock),
+        re.findall(r"(\w+):\s*'([^']*)'", _fbblock))
+    chk('배포본 apiKey 형식', bool(re.search(r"apiKey: 'AIza[0-9A-Za-z_-]{20,}'", _fbblock)),
+        re.findall(r"apiKey:\s*'([^']*)'", _fbblock))
 chk('설정 안내 주석', 'console.firebase.google.com' in script and 'firestore.rules' in script)
 chk('SDK 동적 로딩(태그 없이)', 'createElement(\'script\')' in script and 'firebase-app-compat.js' in script)
 chk('SDK 버전 고정', "FIREBASE_SDK_VERSION = '10.14.1'" in script and 'gstatic.com/firebasejs/' in script)

@@ -28,9 +28,26 @@ function invById(id){ return localStorage.getItem('inv_' + id) ? JSON.parse(loca
 function seedCloud(data){ __fb.docs['users/u1/app/state'] = data; }
 function cloudDoc(){ return __fb.docs['users/u1/app/state'] || null; }
 
+/* 테스트용 설정 — 배포본 FIREBASE_CONFIG(실제 프로젝트)와 섞이지 않도록
+   여섯 값을 모두 덮어쓴다. */
+var TEST_CONFIG = {
+  apiKey: 'AIza-test', authDomain: 'demo.firebaseapp.com', projectId: 'demo',
+  storageBucket: 'demo.appspot.com', messagingSenderId: '1234567890',
+  appId: '1:1234567890:web:test'
+};
+var SHIPPED_PROJECT = 'invoice-maker-web-8af43';
+var SHIPPED_CONFIG = {
+  apiKey: 'AIzaSyCfItbW3AeTfiH8y326gW0Wfgas92glU6g',
+  authDomain: 'invoice-maker-web-8af43.firebaseapp.com',
+  projectId: 'invoice-maker-web-8af43',
+  storageBucket: 'invoice-maker-web-8af43.firebasestorage.app',
+  messagingSenderId: '946615063877',
+  appId: '1:946615063877:web:90d62b7be4dbad6bfc1a2c'
+};
+
 /* 로그인 상태까지 한 번에: 설정 + SDK(mock) + Google 로그인 */
 function signInNow(){
-  API().setFirebaseConfig({ apiKey: 'AIza-test', authDomain: 'demo.firebaseapp.com', projectId: 'demo' });
+  API().setFirebaseConfig(TEST_CONFIG);
   return API().authInit().then(function(){
     return API().authSignInGoogle();
   });
@@ -110,7 +127,7 @@ var __A = {
   /* ---------- 2. 설정은 있는데 SDK를 못 받는 경우 (오프라인) ---------- */
   offlineInit: function(){
     var api = API();
-    api.setFirebaseConfig({ apiKey: 'AIza-test', authDomain: 'demo.firebaseapp.com', projectId: 'demo' });
+    api.setFirebaseConfig(TEST_CONFIG);
     eq('설정 반영', api.firebaseConfigured(), true);
     globalThis.__sdkUrls = [];
     api.setScriptLoader(function(url){
@@ -138,7 +155,7 @@ var __A = {
   /* ---------- 3. SDK 3종 순서대로 로딩 → 준비 완료 ---------- */
   sdkSequence: function(){
     var api = API();
-    api.setFirebaseConfig({ apiKey: 'AIza-test', authDomain: 'demo.firebaseapp.com', projectId: 'demo' });
+    api.setFirebaseConfig(TEST_CONFIG);
     globalThis.__sdkUrls = [];
     /* SDK 를 실제로 내려받는 상황을 보기 위해 미리 붙어 있는 대역을 잠시 뒤로
        (마지막 스크립트가 "로드"되면 그때 붙는다) */
@@ -160,7 +177,7 @@ var __A = {
       'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');
     eq('initializeApp 1회', calls('initializeApp').length, 1);
     eq('initializeApp 설정값', JSON.stringify(calls('initializeApp')[0].config),
-      JSON.stringify({ apiKey: 'AIza-test', authDomain: 'demo.firebaseapp.com', projectId: 'demo', storageBucket: '', messagingSenderId: '', appId: '' }));
+      JSON.stringify(TEST_CONFIG));
     eq('onAuthStateChanged 등록', calls('onAuthStateChanged').length, 1);
     eq('getRedirectResult 확인', calls('getRedirectResult').length, 1);
     api.authOpen();
@@ -172,11 +189,57 @@ var __A = {
     eq('모드 전환 문구', T('btnAuthMode'), '계정이 없나요? 회원가입');
   },
 
+  /* ---------- 3-1. 배포본 FIREBASE_CONFIG (실제 프로젝트) ---------- */
+  shippedConfig: function(){
+    var api = API(), c = api.firebaseConfig(), st = api.authState();
+    eq('배포본: 설정 있음', api.firebaseConfigured(), true);
+    eq('배포본: projectId', c.projectId, SHIPPED_PROJECT);
+    eq('배포본: authDomain', c.authDomain, SHIPPED_PROJECT + '.firebaseapp.com');
+    eq('배포본: storageBucket', c.storageBucket, SHIPPED_PROJECT + '.firebasestorage.app');
+    eq('배포본: messagingSenderId', c.messagingSenderId, '946615063877');
+    ok('배포본: apiKey 형식', /^AIza[0-9A-Za-z_-]{30,}$/.test(c.apiKey), c.apiKey);
+    ok('배포본: appId 형식', /^1:946615063877:web:[0-9a-f]+$/.test(c.appId), c.appId);
+    eq('배포본: SDK 부팅 직후엔 idle (첫 화면 안 막음)', st.sdk, 'idle');
+    eq('배포본: 부팅 시 Firebase 호출 0회', __fb.calls.length, 0);
+    ok('배포본: \'준비 중\' 배지 아님', T('authBadge') !== '☁️ 클라우드 동기화 준비 중', T('authBadge'));
+  },
+
+  shippedLoad: function(){
+    globalThis.__sdkUrls = [];
+    /* 계정 모달을 열면(또는 부팅 한 박자 뒤) SDK 를 실제 script 태그로 내려받는다 */
+    API().setFirebaseConfig(SHIPPED_CONFIG);   /* initPromise 초기화 */
+    API().setScriptLoader(function(url){
+      globalThis.__sdkUrls.push(url);
+      if (url.indexOf('firebase-firestore-compat.js') >= 0) __fbInstall();
+      return Promise.resolve(true);
+    });
+    API().authInit();
+  },
+
+  shippedReady: function(){
+    var api = API(), app = calls('initializeApp')[0];
+    eq('배포본: SDK 준비', api.authState().sdk, 'ready');
+    eq('배포본: SDK 3종 로딩', globalThis.__sdkUrls.length, 3);
+    eq('배포본: initializeApp 1회', calls('initializeApp').length, 1);
+    eq('배포본: initializeApp 에 넘긴 설정', app ? JSON.stringify(app.config) : null,
+      JSON.stringify(SHIPPED_CONFIG));
+    eq('배포본: initializeApp 이 FIREBASE_CONFIG 값 그대로',
+      app ? JSON.stringify(app.config) === JSON.stringify(api.firebaseConfig()) : null, true);
+    eq('배포본: onAuthStateChanged 등록', calls('onAuthStateChanged').length, 1);
+    api.authOpen();
+    eq('배포본: Google 버튼 활성', E('btnGoogle').disabled, false);
+    eq('배포본: 이메일 버튼 활성', E('btnEmailAuth').disabled, false);
+    eq('배포본: 이메일 입력 활성', E('authEmail').disabled, false);
+    eq('배포본: 비밀번호 입력 활성', E('authPassword').disabled, false);
+    eq('배포본: Google 문구', T('authGoogleLabel'), 'Google로 계속하기');
+    eq('배포본: 로그인 버튼', T('btnEmailAuth'), '로그인');
+    ok('배포본: 계정 모달 열림 상태', E('authModal').hidden === false);
+  },
+
   googleSignIn: function(){
     clearCalls();
     API().authSignInGoogle();
   },
-
   afterGoogle: function(){
     var api = API(), st = api.authState();
     eq('팝업 로그인 호출', calls('signInWithPopup').length, 1);

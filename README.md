@@ -15,9 +15,11 @@
 - 화면 문구뿐 아니라 **미리보기 계산서와 2x PNG**의 문서명·표 머리글·공급자/공급받는 자·부가세·합계 문장(`일금 …원정` / `Total … KRW` / `合計 …ウォン` / `合计 …韩元` …)까지 함께 번역됩니다.
 - 문구는 `index.html` 안 `I18N` 한 곳에 모여 있어 새 언어를 추가할 때 `LANGS` 와 `I18N` 만 늘리면 됩니다.
 
-## 클라우드 동기화 켜기 (선택 · 10분)
+## 클라우드 동기화 (선택)
 
-**아무것도 하지 않으면 지금처럼 게스트 모드**입니다. 설정이 비어 있으면 Firebase SDK도 내려받지 않아 부팅이 느려지지 않고, 계정 모달에는 `클라우드 동기화 준비 중` 안내만 보입니다.
+배포본(`index.html`)에는 이미 Firebase 웹 앱 설정(`FIREBASE_CONFIG`, 프로젝트 `invoice-maker-web-8af43`)이 들어 있습니다. 로그인하지 않으면 지금처럼 게스트 모드이고, 헤더의 👤 버튼에서 Google·이메일로 로그인하면 폰과 PC가 자동 동기화됩니다. `FIREBASE_CONFIG` 값을 비우면 Firebase SDK도 내려받지 않아 부팅이 그대로 빠르고, 계정 모달에는 `클라우드 동기화 준비 중` 안내만 보입니다.
+
+다른 Firebase 프로젝트로 옮기려면:
 
 1. <https://console.firebase.google.com/> 에서 **프로젝트 만들기**
 2. **프로젝트 설정 → 내 앱 → 웹 앱(`</>`)** 추가 → `firebaseConfig` 값 복사
@@ -128,7 +130,7 @@ python3 tests/check_static.py   # 메타데이터·마크업·후원/계정 설�
 python3 tests/run_core.py       # 기존 발행기 기능 회귀 + 게스트 모드 (288개)
 python3 tests/run_support.py    # GeoIP 분기·후원 모달·계좌 복사 (345개)
 python3 tests/run_i18n.py       # 7개 국어 사전·판별·화면·계산서·PNG (584개)
-python3 tests/run_auth.py       # 로그인·클라우드 동기화·merge·디바운스 (366개)
+python3 tests/run_auth.py       # 배포본 설정·로그인·클라우드 동기화·merge·디바운스 (389개)
 ```
 
 QuickJS(`pip install quickjs`)와 DOM 스텁(`tests/domstub.js`)으로 브라우저 없이 실행합니다.

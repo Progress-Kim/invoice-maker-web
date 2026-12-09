@@ -9,6 +9,8 @@ fetch / AbortController / navigator 를 대역으로 갈아 끼운 뒤 결과를
 import json, os, re, sys
 import quickjs
 
+from guestmode import force_guest
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 HTML_PATH = os.path.join(HERE, '..', 'index.html')
 STUB = open(os.path.join(HERE, 'domstub.js'), encoding='utf-8').read()
@@ -53,6 +55,7 @@ class Case:
         ctx.eval('__load(%s, %s);' % (json.dumps(body_attrs), json.dumps(body_html, ensure_ascii=False)))
         ctx.eval('globalThis.__invoiceTest = {};')
         ctx.eval(self.script)
+        force_guest(ctx)   # 이 스위트는 로그인 없는 게스트 모드를 검사한다
         ctx.eval('__S.capture();')  # 배포본 SUPPORT_CONFIG 스냅숏
 
     def ev(self, js):

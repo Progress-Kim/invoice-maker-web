@@ -6,6 +6,8 @@
 import json, os, re, sys
 import quickjs
 
+from guestmode import force_guest
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 HTML_PATH = os.path.join(HERE, '..', 'index.html')
 STUB = open(os.path.join(HERE, 'domstub.js'), encoding='utf-8').read()
@@ -66,6 +68,7 @@ def build(suite, rates=None, seed_all=False):
     ctx.eval('__load(%s, %s);' % (json.dumps(body_attrs), json.dumps(body_html, ensure_ascii=False)))
     ctx.eval('globalThis.__invoiceTest = {};')
     ctx.eval(script)
+    force_guest(ctx)   # 이 스위트는 로그인 없는 게스트 모드를 검사한다
     drain(ctx)
     out = ctx.eval(tests)
     res = json.loads(out)

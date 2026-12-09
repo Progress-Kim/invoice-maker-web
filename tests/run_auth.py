@@ -3,7 +3,10 @@
     python3 tests/run_auth.py
 
 확인하는 것
-  · FIREBASE_CONFIG 가 비어 있을 때: 게스트(localStorage) 모드로 100% 동작, SDK 미호출
+  · 배포본 FIREBASE_CONFIG(실제 프로젝트 invoice-maker-web-8af43)가 그대로 반영되어
+    SDK 3종을 지연 로딩하고 Google·이메일 로그인이 활성화되는지
+  · FIREBASE_CONFIG 를 비우면(테스트에서 덮어씀): 게스트(localStorage) 모드로
+    100% 동작, SDK 미호출
   · 설정은 있는데 SDK 를 못 받을 때(오프라인): 게스트 모드 유지 + "게스트 저장 모드" 안내
   · SDK 3종 지연 로딩 순서 · initializeApp · onAuthStateChanged
   · Google 로그인(팝업) · 팝업 차단 시 redirect 대체 · 사용자가 닫으면 조용히
@@ -16,6 +19,8 @@
 import json, os, re, sys
 import quickjs
 
+from guestmode import force_guest
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 HTML_PATH = os.path.join(HERE, '..', 'index.html')
 STUB = open(os.path.join(HERE, 'domstub.js'), encoding='utf-8').read()
@@ -24,7 +29,8 @@ MOCK = open(os.path.join(HERE, 'firebase_mock.js'), encoding='utf-8').read()
 AUTH = open(os.path.join(HERE, 'auth.js'), encoding='utf-8').read()
 
 CONFIG = {'apiKey': 'AIza-test', 'authDomain': 'demo.firebaseapp.com', 'projectId': 'demo',
-          'storageBucket': '', 'messagingSenderId': '', 'appId': ''}
+          'storageBucket': 'demo.appspot.com', 'messagingSenderId': '1234567890',
+          'appId': '1:1234567890:web:test'}
 
 LOCAL_INVOICE_A = {
     'id': 'iA', 'number': '2026-12-01-001', 'type': 'statement', 'vatMode': 'exclusive',
@@ -72,7 +78,10 @@ def drain(ctx):
 
 
 class Case:
-    def __init__(self, firebase=False, config=None, seed=None, cloud=None, lang='ko'):
+    """firebase: SDK 대역 설치 · config: 설정 덮어쓰기(None 이면 게스트 모드)
+       shipped: True 면 배포본 index.html 의 FIREBASE_CONFIG 를 그대로 쓴다."""
+
+    def __init__(self, firebase=False, config=None, seed=None, cloud=None, lang='ko', shipped=False):
         html = open(HTML_PATH, encoding='utf-8').read()
         m = re.search(r'<body([^>]*)>(.*)</body>', html, re.S)
         body_attrs, body_html = m.group(1).strip(), m.group(2)
@@ -94,8 +103,16 @@ class Case:
         ctx.eval('globalThis.__invoiceTest = {};')
         ctx.eval(self.script)
         ctx.eval(AUTH)
-        if config:
-            ctx.eval('__invoiceTest.api.setFirebaseConfig(%s);' % json.dumps(config))
+        if shipped:
+            # 배포본 설정을 그대로 두고 부딪본다 (설정 있음 경로)
+            pass
+        elif config is None:
+            # 설정이 비어 있는 게스트 모드 (배포본에는 실제 값이 들어 있음)
+            force_guest(ctx)
+        else:
+            ctx.eval('__invoiceTest.api.setFirebaseConfig(%s);' % json.dumps(config, ensure_ascii=False))
+            if not json.loads(ctx.eval('JSON.stringify(__invoiceTest.api.firebaseConfigured())')):
+                ctx.eval('__invoiceTest.api.authBoot();')
         drain(ctx)
 
     def step(self, js):
@@ -195,6 +212,11 @@ def main():
     fails += f; total += t; passed += p
     f, t, p = run('팝업 차단 → redirect', lambda: Case(firebase=True, config=CONFIG),
                   ['__A.popupRedirect();', '__A.afterPopupRedirect();'])
+    fails += f; total += t; passed += p
+
+    print('배포본 설정 (FIREBASE_CONFIG = invoice-maker-web-8af43)')
+    f, t, p = run('배포본 설정 → SDK 준비 → 모달', lambda: Case(shipped=True),
+                  ['__A.shippedConfig();', '__A.shippedLoad();', '__A.shippedReady();'])
     fails += f; total += t; passed += p
 
     print('7개 국어 계정 모달')

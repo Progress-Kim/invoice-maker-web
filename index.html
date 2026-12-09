@@ -4004,9 +4004,11 @@ var SUPPORT_CONFIG = {
 /* ============================================================
    클라우드 동기화 설정 · FIREBASE_CONFIG (선택)
    ------------------------------------------------------------------
-   비워 두면 앱은 지금처럼 게스트(브라우저 localStorage) 모드로
+   아래 값은 배포본에 들어 있는 실제 Firebase 웹 앱 설정이다
+   (프로젝트 invoice-maker-web-8af43).
+   값을 비워 두면 앱은 게스트(브라우저 localStorage) 모드로
    100% 똑같이 동작하고, Firebase SDK도 내려받지 않습니다.
-   로그인·동기화를 켜려면 Firebase 콘솔의 웹 앱 설정값을 그대로 넣으세요.
+   다른 프로젝트로 옮길 때는 Firebase 콘솔의 웹 앱 설정값을 그대로 넣으세요.
 
    1) https://console.firebase.google.com/ 에서 프로젝트 만들기
    2) 프로젝트 설정 → 내 앱 → 웹 앱(</>) 추가 → firebaseConfig 복사
@@ -4028,12 +4030,12 @@ var SUPPORT_CONFIG = {
      비동기로 불러옵니다. 그래서 오프라인·게스트 부팅은 그대로 빠릅니다.
    ============================================================ */
 var FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: ''
+  apiKey: 'AIzaSyCfItbW3AeTfiH8y326gW0Wfgas92glU6g',
+  authDomain: 'invoice-maker-web-8af43.firebaseapp.com',
+  projectId: 'invoice-maker-web-8af43',
+  storageBucket: 'invoice-maker-web-8af43.firebasestorage.app',
+  messagingSenderId: '946615063877',
+  appId: '1:946615063877:web:90d62b7be4dbad6bfc1a2c'
 };
 
 /* Firebase SDK (compat) · apiKey 가 있을 때만 동적으로 내려받는다 */

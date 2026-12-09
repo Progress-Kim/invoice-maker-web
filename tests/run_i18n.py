@@ -9,6 +9,8 @@ GeoIP 자동 전환, 화면 문구, 계산서 미리보기 HTML, 2x PNG 캔버�
 import json, os, re, sys
 import quickjs
 
+from guestmode import force_guest
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 HTML_PATH = os.path.join(HERE, '..', 'index.html')
 STUB = open(os.path.join(HERE, 'domstub.js'), encoding='utf-8').read()
@@ -156,6 +158,7 @@ class Case:
         ctx.eval('globalThis.__invoiceTest = {};')
         ctx.eval(self.script)
         ctx.eval(I18N)
+        force_guest(ctx)   # 이 스위트는 설정이 아직 비어 있는 상태의 문구를 검사한다
         drain(ctx)
 
     def ev(self, js):
