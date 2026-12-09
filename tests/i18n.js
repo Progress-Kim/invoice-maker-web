@@ -71,6 +71,9 @@ globalThis.__I = {
     var dict = api.i18n();
     var base = Object.keys(dict.ko);
     ok('키 200개 이상', base.length >= 200, base.length);
+    var authKeys = base.filter(function(k){ return k.indexOf('auth.') === 0; });
+    ok('계정·동기화 문구 키 40개 이상', authKeys.length >= 40, authKeys.length);
+    ok('계정 오류 문구 키', authKeys.indexOf('auth.err.wrong') >= 0 && authKeys.indexOf('auth.err.network') >= 0);
     var allowedBlank = ['unit.count', 'words.exclusive', 'words.inclusive', 'words.exempt'];
     for (var i = 0; i < langs.length; i++){
       var L = langs[i];
@@ -136,6 +139,13 @@ globalThis.__I = {
     eq('언어 선택 값', el('langSel').value, exp.lang);
     eq('언어 선택 옵션 수', el('langSel').querySelectorAll('option').length, 7);
     eq('후원 버튼 aria', el('btnSupport').getAttribute('aria-label'), exp.supportBtn);
+    eq('계정 버튼 aria', el('authBtn').getAttribute('aria-label'), api.trIn(exp.lang, 'auth.btn'));
+    eq('계정 버튼 라벨', txt(el('authBtnLabel')), api.trIn(exp.lang, 'auth.btn'));
+    eq('계정 모달 제목', txt(el('authTitle')), api.trIn(exp.lang, 'auth.title'));
+    eq('계정 모달 부제', txt(el('authSub')), api.trIn(exp.lang, 'auth.sub'));
+    eq('계정 준비 중 배지', txt(el('authBadge')), api.trIn(exp.lang, 'auth.badge.setup'));
+    eq('Google 로그인 문구', txt(el('authGoogleLabel')), api.trIn(exp.lang, 'auth.google'));
+    eq('이메일 로그인 버튼', txt(el('btnEmailAuth')), api.trIn(exp.lang, 'auth.signIn'));
     eq('품목 열 라벨', txt(document.querySelectorAll('.seg-btn')[1]), exp.docInvoice);
     eq('고객 placeholder', el('fClient').getAttribute('placeholder'), exp.clientPh);
     eq('환율 안내문', txt(el('fxNote')), exp.fxNote);

@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// 계산서 발행기 · 클라우드 동기화 보안 규칙
+//   users/{uid}/app/state 문서 하나만 쓰고, 로그인한 본인만 읽고 쓸 수 있다.
+//   나머지 경로는 모두 막는다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/app/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

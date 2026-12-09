@@ -77,6 +77,7 @@ SUITES = [
     ('저장/재접속', 'core_saved.js', dict(seed_all=True, rates={"usdKrw": 1500, "rmbKrw": 200})),
     ('환율·역산', 'core_fx.js', dict(seed_all=False, rates=None)),
     ('즐겨찾기', 'core_favs.js', dict(seed_all=True, rates={"usdKrw": 1345, "rmbKrw": 186})),
+    ('게스트 모드(로그인 없음)', 'core_guest.js', dict(seed_all=False, rates=None)),
 ]
 
 

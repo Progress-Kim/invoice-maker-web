@@ -4,6 +4,7 @@
 
 시나리오마다 새 QuickJS 컨텍스트를 만들어 index.html의 스크립트를 그대로 실행하고,
 fetch / AbortController / navigator 를 대역으로 갈아 끼운 뒤 결과를 확인한다.
+헤더에 계정 버튼(#authBtn)이 붙은 뒤에도 후원 모달과 서로 섞이지 않는지도 본다.
 """
 import json, os, re, sys
 import quickjs

@@ -1,10 +1,11 @@
 # 🧾 계산서 발행기 (웹 버전)
 
-무료 온라인 계산서·거래명세서 발행기 — 회원가입 없이 브라우저에서 바로 쓰고, 입력한 내용은 서버로 전송되지 않고 이 브라우저(localStorage)에만 저장됩니다.
+무료 온라인 계산서·거래명세서 발행기 — 회원가입 없이 브라우저에서 바로 쓰고, 입력한 내용은 기본으로 이 브라우저(localStorage)에만 저장됩니다. 원하면 **Google·이메일 로그인으로 폰과 PC를 자동 동기화**할 수 있습니다(선택).
 
 - 주소: <https://progress-kim.github.io/invoice-maker-web/>
-- 단일 파일: `index.html` (CSS·JS·아이콘 모두 인라인, 외부 라이브러리 0개)
+- 단일 파일: `index.html` (CSS·JS·아이콘 모두 인라인, 기본 외부 라이브러리 0개)
 - 주제: 거래명세서 / 청구서 / 간이영수증, 부가세 별도·포함·면세, 일반·서비스·할인 표기, 품목 즐겨찾기, 환율·환산과 목표 합계 역산, 빨간 도장 미리보기, 2x PNG 저장, 다크 모드, 7개 국어(한·영·일·중·스페인·프랑스·독일)
+- 선택 기능: 게스트(로그인 없음) 그대로 + Firebase 로그인·Firestore 클라우드 동기화
 
 ## 언어 (한국어 · English · 日本語 · 简体中文 · Español · Français · Deutsch)
 
@@ -13,6 +14,62 @@
   - `KR`→한국어, `JP`→일본어, `CN·TW·HK·MO`→중국어, 스페인어권 21개국→스페인어, `FR·BE·MC·LU`→프랑스어, `DE·AT·CH·LI`→독일어, 그 밖의 국가→영어
 - 화면 문구뿐 아니라 **미리보기 계산서와 2x PNG**의 문서명·표 머리글·공급자/공급받는 자·부가세·합계 문장(`일금 …원정` / `Total … KRW` / `合計 …ウォン` / `合计 …韩元` …)까지 함께 번역됩니다.
 - 문구는 `index.html` 안 `I18N` 한 곳에 모여 있어 새 언어를 추가할 때 `LANGS` 와 `I18N` 만 늘리면 됩니다.
+
+## 클라우드 동기화 켜기 (선택 · 10분)
+
+**아무것도 하지 않으면 지금처럼 게스트 모드**입니다. 설정이 비어 있으면 Firebase SDK도 내려받지 않아 부팅이 느려지지 않고, 계정 모달에는 `클라우드 동기화 준비 중` 안내만 보입니다.
+
+1. <https://console.firebase.google.com/> 에서 **프로젝트 만들기**
+2. **프로젝트 설정 → 내 앱 → 웹 앱(`</>`)** 추가 → `firebaseConfig` 값 복사
+3. `index.html` 안 `FIREBASE_CONFIG` 에 그대로 붙여넣기
+
+   ```js
+   var FIREBASE_CONFIG = {
+     apiKey: 'AIzaSy...',
+     authDomain: 'my-project.firebaseapp.com',
+     projectId: 'my-project',
+     storageBucket: 'my-project.appspot.com',
+     messagingSenderId: '1234567890',
+     appId: '1:1234567890:web:abcdef'
+   };
+   ```
+
+4. **Authentication → 시작하기** 에서 `Google` 과 `이메일/비밀번호` 사용 설정
+5. **Authentication → 설정 → 승인된 도메인** 에 `progress-kim.github.io` (테스트용 `localhost` 포함) 추가
+6. **Firestore Database** 만들기 → 규칙에 이 저장소의 `firestore.rules` 내용을 붙여넣고 **게시**
+
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId}/app/{docId} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
+       }
+       match /{document=**} { allow read, write: if false; }
+     }
+   }
+   ```
+
+   CLI로 올리려면 `firebase deploy --only firestore:rules`.
+
+### 어떻게 동작하나
+
+- 로그인하지 않아도 모든 기능은 그대로이고 데이터는 `localStorage`에 남습니다.
+- 로그인하면 `users/{uid}/app/state` **문서 하나**를 읽어 로컬 데이터와 합친(merge) 뒤 양쪽에 다시 씁니다. 로그인 1회당 읽기 1·쓰기 1이라 무료 티어에서도 가볍습니다.
+  - 계산서: `id` 기준 합집합, 같은 `id`면 `updatedAt`(없으면 `savedAt`/`createdAt`)이 최신인 쪽
+  - 즐겨찾기: `name + spec + 통화 + 종류` 기준 중복 제거 (최대 50개)
+  - 내 정보: 클라우드 값 우선, 빈 칸만 로컬로 보충 (클라우드가 비어 있으면 로컬 편집분 유지)
+  - 삭제: `deleted` 에 삭제 시각을 남겨 다른 기기의 옛 사본이 되살아나지 않게 함
+- 로그인 중 저장·수납 표시·삭제·즐겨찾기·내 정보 변경은 **600ms 디바운스** 후 한 번만 올립니다.
+- 로그아웃해도 로컬 데이터는 그대로 두고 클라우드 쓰기만 멈춥니다.
+- SDK(`firebase-app/auth/firestore-compat.js` 10.14.1)는 `apiKey`가 있을 때만, 첫 화면을 그린 뒤(계정 모달을 열 때 또는 부팅 직후) 비동기로 불러옵니다. 오프라인이면 게스트 모드로 계속 동작합니다.
+
+### 알아 둘 점
+
+- 한 문서(1MB)에 들어가는 만큼만 동기화됩니다. 계산서 수백 건까지는 문제없고, 그 이상은 사용자별 하위 컬렉션으로 나누는 편이 좋습니다.
+- 두 기기에서 **동시에** 같은 계산서를 고치면 나중에 저장된 쪽(`updatedAt`)이 남습니다.
+- `FIREBASE_CONFIG`의 `apiKey`는 웹 앱 식별자라 공개되어도 되지만, 꼭 `firestore.rules` 를 게시해 본인만 자기 문서에 접근하도록 두세요.
+- 18세 미만이거나 계정을 만들고 싶지 않다면 그냥 게스트 모드로 쓰면 됩니다. 로그인은 선택입니다.
 
 ## 후원 링크 넣기 (1분)
 
@@ -67,10 +124,11 @@ python3 -m http.server 8000
 ## 테스트
 
 ```bash
-python3 tests/check_static.py   # 메타데이터·마크업·후원 설정·i18n 키 정적 검사
-python3 tests/run_core.py       # 기존 발행기 기능 회귀 (260개)
-python3 tests/run_support.py    # GeoIP 분기·후원 모달·계좌 복사 (313개)
-python3 tests/run_i18n.py       # 7개 국어 사전·판별·화면·계산서·PNG (533개)
+python3 tests/check_static.py   # 메타데이터·마크업·후원/계정 설정·i18n 키 정적 검사
+python3 tests/run_core.py       # 기존 발행기 기능 회귀 + 게스트 모드 (288개)
+python3 tests/run_support.py    # GeoIP 분기·후원 모달·계좌 복사 (345개)
+python3 tests/run_i18n.py       # 7개 국어 사전·판별·화면·계산서·PNG (584개)
+python3 tests/run_auth.py       # 로그인·클라우드 동기화·merge·디바운스 (366개)
 ```
 
 QuickJS(`pip install quickjs`)와 DOM 스텁(`tests/domstub.js`)으로 브라우저 없이 실행합니다.
@@ -85,11 +143,14 @@ python3 tests/capture_i18n.py   # 320/360/1280px 넘침 검사 + 언어별 스�
 
 ```
 index.html            앱 전체 (배포 대상)
+firestore.rules       Firestore 보안 규칙 (클라우드 동기화용 · 선택)
 .nojekyll             GitHub Pages 용
-tests/                정적 검사 + QuickJS 회귀 테스트
+tests/                정적 검사 + QuickJS 회귀 테스트 (run_auth.py 는 Firebase 대역 포함)
 ```
 
 ## 개인정보
 
-- 계산서·상인 정보는 `localStorage`에만 저장되며 어디로도 전송되지 않습니다.
+- 로그인하지 않으면 계산서·상인 정보는 `localStorage`에만 저장되며 어디로도 전송되지 않습니다.
+- 로그인하면 동기화를 위해 같은 내용이 **본인 Firebase 프로젝트의 `users/{본인uid}/app/state`** 에만 저장되고, 다른 사람은 읽을 수 없습니다(위 규칙). 로그아웃하면 전송이 멈춥니다.
 - 후원 모달을 열 때(정확히는 페이지 로드 시) 접속 국가 확인을 위해 IP가 `api.country.is`(실패 시 `ipapi.co`)에 한 번 조회되고, 결과 국가 코드만 `sessionStorage`에 남습니다.
+- Firebase를 설정하지 않으면 외부로 나가는 요청은 위 국가 확인뿐입니다.

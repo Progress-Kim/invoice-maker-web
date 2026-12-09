@@ -17,12 +17,20 @@ LANGS = ['ko', 'en', 'ja', 'zh', 'es', 'fr', 'de']
 os.makedirs(OUT, exist_ok=True)
 
 CHECKS = """() => {
-  const sel = ['.brand', '.topbar-inner', '.tabs', '.seg', '.actionbar', '.fx-board', '.parties', '.site-foot'];
+  const sel = ['.brand', '.topbar-inner', '.tabs', '.seg', '.actionbar', '.fx-board', '.parties', '.site-foot', '.auth-card'];
   const bad = [];
   for (const s of sel) {
     document.querySelectorAll(s).forEach((el) => {
       if (el.scrollWidth > el.clientWidth + 1) bad.push(s + ' ' + el.scrollWidth + '>' + el.clientWidth);
     });
+  }
+  /* 헤더 오른쪽 컨트롤(언어 · 후원 · 계정)이 화면 밖으로 나가지 않는지 */
+  for (const s of ['#langSel', '#btnSupport', '#authBtn']) {
+    const n = document.querySelector(s);
+    if (!n) { bad.push('missing ' + s); continue; }
+    const b = n.getBoundingClientRect();
+    if (b.right > window.innerWidth + 0.5) bad.push(s + ' right ' + Math.round(b.right));
+    if (b.width < 18) bad.push(s + ' too narrow ' + Math.round(b.width));
   }
   const r = document.querySelector('.lang-sel').getBoundingClientRect();
   if (r.right > window.innerWidth + 0.5) bad.push('lang-sel right ' + Math.round(r.right));
@@ -103,6 +111,11 @@ def main():
                     problems.append((lang, w, bad))
             page.set_viewport_size({'width': 1280, 'height': 1000})
             page.wait_for_timeout(200)
+            bad_wide = page.evaluate(CHECKS)
+            print('  %-4s %-5s %-34s %s' % (lang, 1280, page.evaluate("() => document.querySelector('#appTitle').textContent"),
+                                             'OK' if not bad_wide else 'OVERFLOW ' + '; '.join(bad_wide)))
+            if bad_wide:
+                problems.append((lang, 1280, bad_wide))
             path = os.path.join(OUT, 'i18n-%s-wide.png' % lang)
             page.screenshot(path=path, full_page=False)
             shots.append(path)

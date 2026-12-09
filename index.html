@@ -227,6 +227,45 @@ html:not([lang="ko"]) .krw-word{display:none;}
 .support-btn:active{transform:translateY(1px);}
 .support-btn:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
 
+/* ============ account button (header) ============ */
+.auth-btn{
+  flex:0 0 auto;
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:5px 9px;
+  border:1px solid var(--line-2);
+  border-radius:999px;
+  background:var(--sheet);
+  color:var(--ink-2);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  line-height:1.25;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .15s ease, border-color .15s ease, color .15s ease;
+}
+.auth-btn:hover{border-color:var(--navy);background:var(--navy-tint);color:var(--navy);}
+.auth-btn:active{transform:translateY(1px);}
+.auth-btn:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
+.auth-btn.is-signed{border-color:var(--ok);background:var(--ok-tint);color:var(--ok);}
+.auth-btn .auth-btn-ico{font-size:12px;line-height:1;}
+.auth-btn .auth-btn-t{display:inline-block;max-width:72px;overflow:hidden;text-overflow:ellipsis;}
+.auth-btn.is-signed .auth-btn-t{max-width:1.2em;text-align:center;font-weight:800;}
+.auth-btn.is-signed::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  right:3px;
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:var(--ok);
+  box-shadow:0 0 0 2px var(--sheet);
+}
+
 /* ============ layout ============ */
 .main{
   position:relative;
@@ -1211,6 +1250,123 @@ a.sup-btn:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
 .sup-copy:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
 .sup-note{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:10.5px;line-height:1.65;color:var(--ink-3);text-align:center;letter-spacing:-.01em;word-break:keep-all;}
 
+/* ============ account modal (auth · cloud sync) ============ */
+.auth-card{max-width:420px;}
+.auth-notice{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  margin-top:12px;
+  padding:10px 12px;
+  border:1px dashed var(--line-2);
+  border-radius:12px;
+  background:var(--field);
+  font-size:11.5px;
+  line-height:1.6;
+  color:var(--ink-3);
+  letter-spacing:-.01em;
+  word-break:keep-all;
+}
+.auth-notice b{font-size:12px;font-weight:800;color:var(--ink-2);}
+.auth-google{
+  width:100%;
+  margin-top:14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.auth-google .auth-g{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:18px;
+  height:18px;
+  border-radius:999px;
+  background:var(--sheet);
+  color:#4285F4;
+  font-size:12px;
+  font-weight:900;
+  line-height:1;
+}
+.auth-or{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:14px 0 2px;
+  font-size:10.5px;
+  font-weight:700;
+  color:var(--ink-3);
+  letter-spacing:-.01em;
+}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line);}
+.auth-form{display:flex;flex-direction:column;gap:9px;margin-top:10px;min-width:0;}
+.auth-form .f{min-width:0;}
+.auth-err{
+  margin:0;
+  padding:8px 10px;
+  border-radius:9px;
+  background:var(--stamp-tint);
+  color:var(--stamp);
+  font-size:11.5px;
+  font-weight:700;
+  line-height:1.5;
+  letter-spacing:-.01em;
+  word-break:keep-all;
+}
+.auth-submit{width:100%;}
+.auth-mode{
+  align-self:center;
+  margin-top:2px;
+  padding:4px 6px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:var(--navy);
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  text-decoration:underline;
+  text-underline-offset:2px;
+  cursor:pointer;
+}
+.auth-mode:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
+.auth-user{display:flex;align-items:center;gap:10px;margin-top:14px;min-width:0;}
+.auth-avatar{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;
+  height:38px;
+  border-radius:999px;
+  background:var(--navy-tint);
+  color:var(--navy);
+  font-size:16px;
+  font-weight:800;
+  text-transform:uppercase;
+}
+.auth-who{min-width:0;}
+.auth-who b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere;}
+.auth-who small{display:block;margin-top:1px;font-size:11.5px;color:var(--ink-3);overflow-wrap:anywhere;}
+.auth-sync{
+  margin-top:12px;
+  padding:9px 11px;
+  border-radius:10px;
+  background:var(--ok-tint);
+  color:var(--ok);
+  font-size:11.5px;
+  font-weight:800;
+  line-height:1.5;
+  letter-spacing:-.01em;
+  text-align:center;
+  word-break:keep-all;
+}
+.auth-sync.is-syncing{background:var(--navy-tint);color:var(--navy);}
+.auth-sync.is-error{background:var(--stamp-tint);color:var(--stamp);}
+.auth-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.auth-warn{margin-top:10px;font-size:11px;line-height:1.6;color:var(--ink-3);text-align:center;letter-spacing:-.01em;word-break:keep-all;}
+
 /* ============ site footer ============ */
 .site-foot{
   margin-top:18px;
@@ -1301,8 +1457,11 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
 @media (max-width:430px){
   .brand .today{display:none;}
   .brand{padding:11px 0 9px;}
+  .brand{gap:6px;}
   .support-btn{padding:5px 6px;font-size:11.5px;}
   .support-btn .support-btn-t{display:none;}
+  .auth-btn{padding:5px 6px;font-size:11.5px;}
+  .auth-btn .auth-btn-t{display:none;}
   .brand h1{font-size:16px;}
 }
 @media (max-width:370px){
@@ -1312,6 +1471,8 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
   .hamount{font-size:15.5px;}
   .support-card{padding:18px 14px 14px;}
   .sup-btn{padding:9px 10px;gap:8px;}
+  .auth-card{padding:18px 14px 14px;}
+  .auth-google{padding:10px 12px;}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important;}
@@ -1342,6 +1503,9 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
       </select>
       <button type="button" class="support-btn" id="btnSupport" aria-haspopup="dialog" aria-controls="supportModal" aria-label="후원하기" data-i18n-aria="support.btn">
         <span aria-hidden="true">☕</span><span class="support-btn-t" data-i18n="support.btn">후원하기</span>
+      </button>
+      <button type="button" class="auth-btn" id="authBtn" aria-haspopup="dialog" aria-controls="authModal" aria-label="계정 · 클라우드 동기화" data-i18n-aria="auth.btnAria">
+        <span class="auth-btn-ico" id="authBtnIco" aria-hidden="true">👤</span><span class="auth-btn-t" id="authBtnLabel">로그인</span>
       </button>
     </div>
     <nav class="tabs" aria-label="화면 선택" data-i18n-aria="nav.label">
@@ -1583,6 +1747,61 @@ body[data-tab="create"] .toast{bottom:calc(102px + env(safe-area-inset-bottom));
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= 계정 모달 (선택 로그인 · 클라우드 동기화) ================= -->
+<div class="support-modal" id="authModal" hidden>
+  <div class="support-card auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authSub">
+    <button type="button" class="support-close" id="authClose" aria-label="닫기" data-i18n-aria="auth.close">✕</button>
+    <div class="sup-head">
+      <div class="sup-cup" aria-hidden="true">☁️</div>
+      <h2 class="sup-title" id="authTitle" data-i18n="auth.title">계정 · 클라우드 동기화</h2>
+      <p class="sup-sub" id="authSub" data-i18n="auth.sub">로그인 없이도 브라우저에 저장되어 바로 쓸 수 있어요. 로그인하면 폰과 PC에서 내역이 자동 동기화됩니다.</p>
+      <div class="sup-badge" id="authBadge" role="status" aria-live="polite">☁️ 클라우드 동기화 준비 중</div>
+    </div>
+
+    <!-- 로그인 전 (게스트) -->
+    <div class="auth-out" id="authSignedOut">
+      <div class="auth-notice" id="authNotice" hidden>
+        <b data-i18n="auth.setupTitle">클라우드 동기화 준비 중</b>
+        <span data-i18n="auth.setupBody">지금은 브라우저 저장 모드로 모든 기능을 그대로 쓸 수 있어요. Firebase 설정값을 채우면 로그인과 동기화가 켜집니다.</span>
+      </div>
+      <div class="auth-notice" id="authOffline" hidden>
+        <b data-i18n="auth.offlineTitle">지금은 게스트 저장 모드예요</b>
+        <span data-i18n="auth.offlineBody">클라우드에 연결하지 못했어요. 입력한 내용은 이 브라우저에 그대로 저장되고, 연결되면 다시 시도합니다.</span>
+      </div>
+      <button type="button" class="btn ghost auth-google" id="btnGoogle">
+        <span class="auth-g" aria-hidden="true">G</span><span id="authGoogleLabel">Google로 계속하기</span>
+      </button>
+      <div class="auth-or"><span data-i18n="auth.or">또는 이메일로</span></div>
+      <form class="auth-form" id="authForm" novalidate>
+        <label class="f"><span data-i18n="auth.email">이메일</span>
+          <input class="input" id="authEmail" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="you@example.com" data-i18n-ph="auth.emailPh">
+        </label>
+        <label class="f"><span data-i18n="auth.password">비밀번호</span>
+          <input class="input" id="authPassword" type="password" autocomplete="current-password" placeholder="6자 이상" data-i18n-ph="auth.passwordPh">
+        </label>
+        <p class="auth-err" id="authError" role="alert" hidden></p>
+        <button type="submit" class="btn primary auth-submit" id="btnEmailAuth">로그인</button>
+        <button type="button" class="auth-mode" id="btnAuthMode">계정이 없나요? 회원가입</button>
+      </form>
+      <p class="sup-note" data-i18n="auth.note">비밀번호는 로그인 서비스(Firebase)에만 보관되고 이 사이트는 따로 저장하지 않아요.</p>
+    </div>
+
+    <!-- 로그인 후 -->
+    <div class="auth-in" id="authSignedIn" hidden>
+      <div class="auth-user">
+        <span class="auth-avatar" id="authAvatar" aria-hidden="true">☁</span>
+        <div class="auth-who"><b id="authNameLabel">—</b><small id="authMailLabel"></small></div>
+      </div>
+      <p class="auth-sync" id="authSync">☁️ 클라우드 동기화 켜짐</p>
+      <div class="auth-actions">
+        <button type="button" class="btn primary auth-submit" id="btnSyncNow" data-i18n="auth.syncNow">지금 동기화</button>
+        <button type="button" class="btn ghost auth-submit" id="btnSignOut" data-i18n="auth.signOut">로그아웃</button>
+      </div>
+      <p class="auth-warn" data-i18n="auth.signOutNote">로그아웃해도 이 브라우저에 저장된 내역은 그대로 남아요.</p>
+    </div>
+  </div>
+</div>
 
 <!-- ================= 후원 모달 (IP 국가별 자동 분기) ================= -->
 <div class="support-modal" id="supportModal" hidden>
@@ -1863,7 +2082,54 @@ ko: {
   'sup.kofi': 'Support on Ko-fi',
   'sup.paypal': 'Donate with PayPal',
   'sup.soonLink': '링크 준비 중',
-  'sup.closeAria': '닫기'
+  'sup.closeAria': '닫기',
+  'auth.btn': '로그인',
+  'auth.btnAria': '계정 · 클라우드 동기화',
+  'auth.title': '계정 · 클라우드 동기화',
+  'auth.sub': '로그인 없이도 브라우저에 저장되어 바로 쓸 수 있어요. 로그인하면 폰과 PC에서 내역이 자동 동기화됩니다.',
+  'auth.close': '닫기',
+  'auth.badge.guest': '👤 게스트 · 이 브라우저에만 저장',
+  'auth.badge.setup': '☁️ 클라우드 동기화 준비 중',
+  'auth.badge.offline': '☁️ 지금은 게스트 저장 모드',
+  'auth.badge.signedIn': '☁️ 클라우드 동기화 켜짐',
+  'auth.setupTitle': '클라우드 동기화 준비 중',
+  'auth.setupBody': '지금은 브라우저 저장 모드로 모든 기능을 그대로 쓸 수 있어요. Firebase 설정값을 채우면 로그인과 동기화가 켜집니다.',
+  'auth.offlineTitle': '지금은 게스트 저장 모드예요',
+  'auth.offlineBody': '클라우드에 연결하지 못했어요. 입력한 내용은 이 브라우저에 그대로 저장되고, 연결되면 다시 시도합니다.',
+  'auth.google': 'Google로 계속하기',
+  'auth.or': '또는 이메일로',
+  'auth.email': '이메일',
+  'auth.emailPh': 'you@example.com',
+  'auth.password': '비밀번호',
+  'auth.passwordPh': '6자 이상',
+  'auth.signIn': '로그인',
+  'auth.signUp': '회원가입',
+  'auth.toSignUp': '계정이 없나요? 회원가입',
+  'auth.toSignIn': '이미 계정이 있나요? 로그인',
+  'auth.note': '비밀번호는 로그인 서비스(Firebase)에만 보관되고 이 사이트는 따로 저장하지 않아요.',
+  'auth.sync.on': '☁️ 클라우드 동기화 켜짐',
+  'auth.sync.syncing': '🔄 동기화 중…',
+  'auth.sync.error': '⚠️ 동기화하지 못했어요 · 잠시 후 다시',
+  'auth.syncNow': '지금 동기화',
+  'auth.signOut': '로그아웃',
+  'auth.signOutNote': '로그아웃해도 이 브라우저에 저장된 내역은 그대로 남아요.',
+  'auth.toast.synced': '클라우드와 동기화했어요',
+  'auth.toast.signedIn': '로그인했어요 · 이제 다른 기기와도 맞춰져요',
+  'auth.toast.signedOut': '로그아웃했어요 · 이 브라우저 저장은 그대로예요',
+  'auth.err.email': '이메일 주소를 확인해 주세요.',
+  'auth.err.password': '비밀번호는 6자 이상이어야 해요.',
+  'auth.err.notFound': '등록된 계정이 없어요. 회원가입으로 진행해 주세요.',
+  'auth.err.wrong': '이메일이나 비밀번호가 맞지 않아요.',
+  'auth.err.exists': '이미 가입된 이메일이에요. 로그인해 주세요.',
+  'auth.err.weak': '비밀번호가 너무 쉬워요. 6자 이상으로 정해 주세요.',
+  'auth.err.network': '네트워크 오류예요. 연결을 확인해 주세요.',
+  'auth.err.tooMany': '시도가 너무 많아요. 잠시 후 다시 해 주세요.',
+  'auth.err.disabled': '이 로그인 방식이 아직 켜져 있지 않아요.',
+  'auth.err.domain': '이 주소에서는 로그인할 수 없어요. Firebase 승인된 도메인을 확인해 주세요.',
+  'auth.err.disabledUser': '사용할 수 없는 계정이에요.',
+  'auth.err.setup': '로그인 설정에 문제가 있어요. 사이트의 FIREBASE_CONFIG 값을 확인해 주세요.',
+  'auth.err.unavailable': '로그인을 준비하지 못했어요. 새로고침 후 다시 해 보세요.',
+  'auth.err.generic': '로그인하지 못했어요. 잠시 후 다시 해 주세요.'
 },
 en: {
   'app.title': 'Invoice Maker',
@@ -2100,7 +2366,54 @@ en: {
   'sup.kofi': 'Support on Ko-fi',
   'sup.paypal': 'Donate with PayPal',
   'sup.soonLink': 'Coming soon',
-  'sup.closeAria': 'Close'
+  'sup.closeAria': 'Close',
+  'auth.btn': 'Sign in',
+  'auth.btnAria': 'Account · cloud sync',
+  'auth.title': 'Account · Cloud sync',
+  'auth.sub': 'You can use it right away without signing in — everything stays in this browser. Sign in to sync your records across phone and PC.',
+  'auth.close': 'Close',
+  'auth.badge.guest': '👤 Guest · saved in this browser only',
+  'auth.badge.setup': '☁️ Cloud sync is being prepared',
+  'auth.badge.offline': '☁️ Guest save mode for now',
+  'auth.badge.signedIn': '☁️ Cloud sync is on',
+  'auth.setupTitle': 'Cloud sync is being prepared',
+  'auth.setupBody': 'Everything works as usual and stays in this browser. Fill in the Firebase settings to turn on sign-in and sync.',
+  'auth.offlineTitle': 'Guest save mode for now',
+  'auth.offlineBody': 'Could not reach the cloud. What you enter is still saved in this browser, and it will try again when connected.',
+  'auth.google': 'Continue with Google',
+  'auth.or': 'or with email',
+  'auth.email': 'Email',
+  'auth.emailPh': 'you@example.com',
+  'auth.password': 'Password',
+  'auth.passwordPh': '6 characters or more',
+  'auth.signIn': 'Sign in',
+  'auth.signUp': 'Sign up',
+  'auth.toSignUp': 'No account yet? Sign up',
+  'auth.toSignIn': 'Already have an account? Sign in',
+  'auth.note': 'Your password is kept only by the sign-in service (Firebase); this site never stores it.',
+  'auth.sync.on': '☁️ Cloud sync is on',
+  'auth.sync.syncing': '🔄 Syncing…',
+  'auth.sync.error': '⚠️ Could not sync · will retry shortly',
+  'auth.syncNow': 'Sync now',
+  'auth.signOut': 'Sign out',
+  'auth.signOutNote': 'Signing out leaves the records saved in this browser as they are.',
+  'auth.toast.synced': 'Synced with the cloud',
+  'auth.toast.signedIn': 'Signed in · now shared with your other devices',
+  'auth.toast.signedOut': 'Signed out · this browser keeps its data',
+  'auth.err.email': 'Please check the email address.',
+  'auth.err.password': 'Password must be at least 6 characters.',
+  'auth.err.notFound': 'No account with that email. Try signing up.',
+  'auth.err.wrong': 'That email and password do not match.',
+  'auth.err.exists': 'That email is already registered. Please sign in.',
+  'auth.err.weak': 'That password is too easy. Use 6 characters or more.',
+  'auth.err.network': 'Network error. Please check your connection.',
+  'auth.err.tooMany': 'Too many attempts. Please try again later.',
+  'auth.err.disabled': 'This sign-in method is not enabled yet.',
+  'auth.err.domain': 'Sign-in is not allowed on this address. Check the authorized domains in Firebase.',
+  'auth.err.disabledUser': 'This account cannot be used.',
+  'auth.err.setup': 'Something is wrong with the sign-in setup. Check the site FIREBASE_CONFIG values.',
+  'auth.err.unavailable': 'Sign-in could not be prepared. Refresh the page and try again.',
+  'auth.err.generic': 'Could not sign in. Please try again shortly.'
 },
 ja: {
   'app.title': '請求書作成ツール',
@@ -2337,7 +2650,54 @@ ja: {
   'sup.kofi': 'Support on Ko-fi',
   'sup.paypal': 'Donate with PayPal',
   'sup.soonLink': '準備中',
-  'sup.closeAria': '閉じる'
+  'sup.closeAria': '閉じる',
+  'auth.btn': 'ログイン',
+  'auth.btnAria': 'アカウント · クラウド同期',
+  'auth.title': 'アカウント · クラウド同期',
+  'auth.sub': 'ログインしなくてもブラウザに保存され、すぐ使えます。ログインするとスマホとPCで自動的に同期されます。',
+  'auth.close': '閉じる',
+  'auth.badge.guest': '👤 ゲスト · このブラウザにのみ保存',
+  'auth.badge.setup': '☁️ クラウド同期を準備中',
+  'auth.badge.offline': '☁️ 今はゲスト保存モード',
+  'auth.badge.signedIn': '☁️ クラウド同期オン',
+  'auth.setupTitle': 'クラウド同期を準備中',
+  'auth.setupBody': '今はブラウザ保存モードですべての機能をそのまま使えます。Firebase の設定を入れるとログインと同期が有効になります。',
+  'auth.offlineTitle': '今はゲスト保存モードです',
+  'auth.offlineBody': 'クラウドに接続できませんでした。入力した内容はこのブラウザに保存され、接続できたら再試行します。',
+  'auth.google': 'Google で続ける',
+  'auth.or': 'またはメールで',
+  'auth.email': 'メールアドレス',
+  'auth.emailPh': 'you@example.com',
+  'auth.password': 'パスワード',
+  'auth.passwordPh': '6文字以上',
+  'auth.signIn': 'ログイン',
+  'auth.signUp': '新規登録',
+  'auth.toSignUp': 'アカウントがない方は新規登録',
+  'auth.toSignIn': 'アカウントをお持ちの方はログイン',
+  'auth.note': 'パスワードはログインサービス（Firebase）だけが保持し、このサイトは保存しません。',
+  'auth.sync.on': '☁️ クラウド同期オン',
+  'auth.sync.syncing': '🔄 同期中…',
+  'auth.sync.error': '⚠️ 同期できませんでした · まもなく再試行',
+  'auth.syncNow': '今すぐ同期',
+  'auth.signOut': 'ログアウト',
+  'auth.signOutNote': 'ログアウトしてもこのブラウザに保存された内容はそのまま残ります。',
+  'auth.toast.synced': 'クラウドと同期しました',
+  'auth.toast.signedIn': 'ログインしました · ほかの端末とも共有されます',
+  'auth.toast.signedOut': 'ログアウトしました · このブラウザの保存はそのままです',
+  'auth.err.email': 'メールアドレスを確認してください。',
+  'auth.err.password': 'パスワードは6文字以上にしてください。',
+  'auth.err.notFound': 'このメールのアカウントがありません。新規登録してください。',
+  'auth.err.wrong': 'メールアドレスかパスワードが違います。',
+  'auth.err.exists': 'すでに登録済みのメールです。ログインしてください。',
+  'auth.err.weak': 'パスワードが簡単すぎます。6文字以上で設定してください。',
+  'auth.err.network': 'ネットワークエラーです。接続を確認してください。',
+  'auth.err.tooMany': '試行回数が多すぎます。しばらくしてからお試しください。',
+  'auth.err.disabled': 'このログイン方法はまだ有効になっていません。',
+  'auth.err.domain': 'このアドレスからはログインできません。Firebase の承認済みドメインを確認してください。',
+  'auth.err.disabledUser': 'このアカウントは使用できません。',
+  'auth.err.setup': 'ログイン設定に問題があります。サイトの FIREBASE_CONFIG を確認してください。',
+  'auth.err.unavailable': 'ログインを準備できませんでした。ページを再読み込みしてください。',
+  'auth.err.generic': 'ログインできませんでした。しばらくしてからお試しください。'
 },
 zh: {
   'app.title': '发票生成器',
@@ -2574,7 +2934,54 @@ zh: {
   'sup.kofi': 'Support on Ko-fi',
   'sup.paypal': 'Donate with PayPal',
   'sup.soonLink': '准备中',
-  'sup.closeAria': '关闭'
+  'sup.closeAria': '关闭',
+  'auth.btn': '登录',
+  'auth.btnAria': '账户 · 云端同步',
+  'auth.title': '账户 · 云端同步',
+  'auth.sub': '不登录也能直接使用，内容保存在本浏览器。登录后手机和电脑会自动同步。',
+  'auth.close': '关闭',
+  'auth.badge.guest': '👤 访客 · 仅保存在本浏览器',
+  'auth.badge.setup': '☁️ 云端同步准备中',
+  'auth.badge.offline': '☁️ 目前是访客保存模式',
+  'auth.badge.signedIn': '☁️ 云端同步已开启',
+  'auth.setupTitle': '云端同步准备中',
+  'auth.setupBody': '现在以浏览器保存模式使用全部功能。填入 Firebase 设置后即可开启登录与同步。',
+  'auth.offlineTitle': '目前是访客保存模式',
+  'auth.offlineBody': '未能连接云端。输入的内容仍保存在本浏览器，连接后会再次尝试。',
+  'auth.google': '使用 Google 继续',
+  'auth.or': '或使用邮箱',
+  'auth.email': '邮箱',
+  'auth.emailPh': 'you@example.com',
+  'auth.password': '密码',
+  'auth.passwordPh': '至少 6 位',
+  'auth.signIn': '登录',
+  'auth.signUp': '注册',
+  'auth.toSignUp': '还没有账户？注册',
+  'auth.toSignIn': '已有账户？登录',
+  'auth.note': '密码只由登录服务（Firebase）保存，本网站不会留存。',
+  'auth.sync.on': '☁️ 云端同步已开启',
+  'auth.sync.syncing': '🔄 同步中…',
+  'auth.sync.error': '⚠️ 无法同步 · 稍后重试',
+  'auth.syncNow': '立即同步',
+  'auth.signOut': '退出登录',
+  'auth.signOutNote': '退出登录后，本浏览器保存的记录仍会保留。',
+  'auth.toast.synced': '已与云端同步',
+  'auth.toast.signedIn': '已登录 · 现在与其他设备共享',
+  'auth.toast.signedOut': '已退出登录 · 本浏览器数据保留',
+  'auth.err.email': '请检查邮箱地址。',
+  'auth.err.password': '密码至少需要 6 位。',
+  'auth.err.notFound': '没有该邮箱的账户，请先注册。',
+  'auth.err.wrong': '邮箱或密码不正确。',
+  'auth.err.exists': '该邮箱已注册，请直接登录。',
+  'auth.err.weak': '密码过于简单，请设置 6 位以上。',
+  'auth.err.network': '网络错误，请检查连接。',
+  'auth.err.tooMany': '尝试次数过多，请稍后再试。',
+  'auth.err.disabled': '该登录方式尚未开启。',
+  'auth.err.domain': '此地址无法登录，请检查 Firebase 的已授权域名。',
+  'auth.err.disabledUser': '该账户无法使用。',
+  'auth.err.setup': '登录设置有问题，请检查站点的 FIREBASE_CONFIG。',
+  'auth.err.unavailable': '无法准备登录，请刷新页面后重试。',
+  'auth.err.generic': '登录失败，请稍后再试。'
 },
 es: {
   'app.title': 'Generador de facturas',
@@ -2811,7 +3218,54 @@ es: {
   'sup.kofi': 'Support on Ko-fi',
   'sup.paypal': 'Donate with PayPal',
   'sup.soonLink': 'Próximamente',
-  'sup.closeAria': 'Cerrar'
+  'sup.closeAria': 'Cerrar',
+  'auth.btn': 'Entrar',
+  'auth.btnAria': 'Cuenta · sincronización en la nube',
+  'auth.title': 'Cuenta · Sincronización en la nube',
+  'auth.sub': 'Puedes usarlo sin registrarte: todo se guarda en este navegador. Si entras, tus registros se sincronizan entre el móvil y el PC.',
+  'auth.close': 'Cerrar',
+  'auth.badge.guest': '👤 Invitado · solo en este navegador',
+  'auth.badge.setup': '☁️ Sincronización en preparación',
+  'auth.badge.offline': '☁️ Modo invitado por ahora',
+  'auth.badge.signedIn': '☁️ Sincronización activa',
+  'auth.setupTitle': 'Sincronización en preparación',
+  'auth.setupBody': 'Ahora todo funciona en modo guardado local. Rellena los datos de Firebase para activar el acceso y la sincronización.',
+  'auth.offlineTitle': 'Modo invitado por ahora',
+  'auth.offlineBody': 'No se pudo conectar con la nube. Lo que escribes se guarda en este navegador y se reintentará al conectar.',
+  'auth.google': 'Continuar con Google',
+  'auth.or': 'o con correo',
+  'auth.email': 'Correo',
+  'auth.emailPh': 'you@example.com',
+  'auth.password': 'Contraseña',
+  'auth.passwordPh': '6 caracteres o más',
+  'auth.signIn': 'Entrar',
+  'auth.signUp': 'Crear cuenta',
+  'auth.toSignUp': '¿Aún no tienes cuenta? Crear cuenta',
+  'auth.toSignIn': '¿Ya tienes cuenta? Entrar',
+  'auth.note': 'La contraseña solo la guarda el servicio de acceso (Firebase); este sitio no la almacena.',
+  'auth.sync.on': '☁️ Sincronización activa',
+  'auth.sync.syncing': '🔄 Sincronizando…',
+  'auth.sync.error': '⚠️ No se pudo sincronizar · se reintentará',
+  'auth.syncNow': 'Sincronizar ahora',
+  'auth.signOut': 'Salir',
+  'auth.signOutNote': 'Al salir, los registros guardados en este navegador se quedan como están.',
+  'auth.toast.synced': 'Sincronizado con la nube',
+  'auth.toast.signedIn': 'Sesión iniciada · ya se comparte con tus otros dispositivos',
+  'auth.toast.signedOut': 'Sesión cerrada · este navegador conserva sus datos',
+  'auth.err.email': 'Revisa la dirección de correo.',
+  'auth.err.password': 'La contraseña debe tener al menos 6 caracteres.',
+  'auth.err.notFound': 'No hay ninguna cuenta con ese correo. Prueba a crear una.',
+  'auth.err.wrong': 'El correo o la contraseña no coinciden.',
+  'auth.err.exists': 'Ese correo ya está registrado. Inicia sesión.',
+  'auth.err.weak': 'Esa contraseña es demasiado fácil. Usa 6 caracteres o más.',
+  'auth.err.network': 'Error de red. Revisa tu conexión.',
+  'auth.err.tooMany': 'Demasiados intentos. Inténtalo más tarde.',
+  'auth.err.disabled': 'Ese método de acceso aún no está activado.',
+  'auth.err.domain': 'No se puede entrar desde esta dirección. Revisa los dominios autorizados en Firebase.',
+  'auth.err.disabledUser': 'Esta cuenta no se puede usar.',
+  'auth.err.setup': 'Hay un problema con la configuración de acceso. Revisa los valores FIREBASE_CONFIG del sitio.',
+  'auth.err.unavailable': 'No se pudo preparar el acceso. Recarga la página e inténtalo otra vez.',
+  'auth.err.generic': 'No se pudo iniciar sesión. Inténtalo más tarde.'
 },
 fr: {
   'app.title': 'Générateur de factures',
@@ -3048,7 +3502,54 @@ fr: {
   'sup.kofi': 'Support on Ko-fi',
   'sup.paypal': 'Donate with PayPal',
   'sup.soonLink': 'Bientôt',
-  'sup.closeAria': 'Fermer'
+  'sup.closeAria': 'Fermer',
+  'auth.btn': 'Connexion',
+  'auth.btnAria': 'Compte · synchronisation cloud',
+  'auth.title': 'Compte · Synchronisation cloud',
+  'auth.sub': 'Utilisable sans compte : tout reste dans ce navigateur. Connectez-vous pour synchroniser vos données entre téléphone et PC.',
+  'auth.close': 'Fermer',
+  'auth.badge.guest': '👤 Invité · dans ce navigateur uniquement',
+  'auth.badge.setup': '☁️ Synchronisation en préparation',
+  'auth.badge.offline': '☁️ Mode invité pour l’instant',
+  'auth.badge.signedIn': '☁️ Synchronisation active',
+  'auth.setupTitle': 'Synchronisation en préparation',
+  'auth.setupBody': 'Tout fonctionne en mode local. Renseignez les paramètres Firebase pour activer la connexion et la synchronisation.',
+  'auth.offlineTitle': 'Mode invité pour l’instant',
+  'auth.offlineBody': 'Impossible de joindre le cloud. Ce que vous saisissez reste dans ce navigateur et sera renvoyé une fois connecté.',
+  'auth.google': 'Continuer avec Google',
+  'auth.or': 'ou par e-mail',
+  'auth.email': 'E-mail',
+  'auth.emailPh': 'you@example.com',
+  'auth.password': 'Mot de passe',
+  'auth.passwordPh': '6 caractères ou plus',
+  'auth.signIn': 'Se connecter',
+  'auth.signUp': 'Créer un compte',
+  'auth.toSignUp': 'Pas encore de compte ? Créer un compte',
+  'auth.toSignIn': 'Déjà un compte ? Se connecter',
+  'auth.note': 'Le mot de passe est conservé uniquement par le service de connexion (Firebase) ; ce site ne le stocke pas.',
+  'auth.sync.on': '☁️ Synchronisation active',
+  'auth.sync.syncing': '🔄 Synchronisation…',
+  'auth.sync.error': '⚠️ Synchronisation impossible · nouvelle tentative bientôt',
+  'auth.syncNow': 'Synchroniser maintenant',
+  'auth.signOut': 'Se déconnecter',
+  'auth.signOutNote': 'La déconnexion laisse les données de ce navigateur intactes.',
+  'auth.toast.synced': 'Synchronisé avec le cloud',
+  'auth.toast.signedIn': 'Connecté · partagé avec vos autres appareils',
+  'auth.toast.signedOut': 'Déconnecté · ce navigateur garde ses données',
+  'auth.err.email': 'Vérifiez l’adresse e-mail.',
+  'auth.err.password': 'Le mot de passe doit faire au moins 6 caractères.',
+  'auth.err.notFound': 'Aucun compte avec cet e-mail. Essayez de créer un compte.',
+  'auth.err.wrong': 'L’e-mail ou le mot de passe ne correspond pas.',
+  'auth.err.exists': 'Cet e-mail est déjà inscrit. Connectez-vous.',
+  'auth.err.weak': 'Ce mot de passe est trop simple. Utilisez 6 caractères ou plus.',
+  'auth.err.network': 'Erreur réseau. Vérifiez votre connexion.',
+  'auth.err.tooMany': 'Trop de tentatives. Réessayez plus tard.',
+  'auth.err.disabled': 'Cette méthode de connexion n’est pas encore activée.',
+  'auth.err.domain': 'Connexion impossible depuis cette adresse. Vérifiez les domaines autorisés dans Firebase.',
+  'auth.err.disabledUser': 'Ce compte ne peut pas être utilisé.',
+  'auth.err.setup': 'Un problème affecte la configuration de connexion. Vérifiez les valeurs FIREBASE_CONFIG du site.',
+  'auth.err.unavailable': 'Impossible de préparer la connexion. Rechargez la page et réessayez.',
+  'auth.err.generic': 'Connexion impossible. Réessayez plus tard.'
 },
 de: {
   'app.title': 'Rechnungs-Generator',
@@ -3285,7 +3786,54 @@ de: {
   'sup.kofi': 'Support on Ko-fi',
   'sup.paypal': 'Donate with PayPal',
   'sup.soonLink': 'Demnächst',
-  'sup.closeAria': 'Schließen'
+  'sup.closeAria': 'Schließen',
+  'auth.btn': 'Anmelden',
+  'auth.btnAria': 'Konto · Cloud-Synchronisierung',
+  'auth.title': 'Konto · Cloud-Synchronisierung',
+  'auth.sub': 'Ohne Anmeldung sofort nutzbar — alles bleibt in diesem Browser. Mit Anmeldung werden deine Daten zwischen Handy und PC abgeglichen.',
+  'auth.close': 'Schließen',
+  'auth.badge.guest': '👤 Gast · nur in diesem Browser',
+  'auth.badge.setup': '☁️ Cloud-Synchronisierung wird vorbereitet',
+  'auth.badge.offline': '☁️ Vorerst Gastmodus',
+  'auth.badge.signedIn': '☁️ Cloud-Synchronisierung aktiv',
+  'auth.setupTitle': 'Cloud-Synchronisierung wird vorbereitet',
+  'auth.setupBody': 'Alles läuft im Browser-Speichermodus. Trage die Firebase-Einstellungen ein, um Anmeldung und Abgleich zu aktivieren.',
+  'auth.offlineTitle': 'Vorerst Gastmodus',
+  'auth.offlineBody': 'Die Cloud war nicht erreichbar. Deine Eingaben bleiben in diesem Browser und werden später erneut gesendet.',
+  'auth.google': 'Mit Google fortfahren',
+  'auth.or': 'oder per E-Mail',
+  'auth.email': 'E-Mail',
+  'auth.emailPh': 'you@example.com',
+  'auth.password': 'Passwort',
+  'auth.passwordPh': 'mindestens 6 Zeichen',
+  'auth.signIn': 'Anmelden',
+  'auth.signUp': 'Registrieren',
+  'auth.toSignUp': 'Noch kein Konto? Registrieren',
+  'auth.toSignIn': 'Schon ein Konto? Anmelden',
+  'auth.note': 'Das Passwort speichert nur der Anmeldedienst (Firebase); diese Seite legt es nicht ab.',
+  'auth.sync.on': '☁️ Cloud-Synchronisierung aktiv',
+  'auth.sync.syncing': '🔄 Wird abgeglichen…',
+  'auth.sync.error': '⚠️ Abgleich fehlgeschlagen · neuer Versuch folgt',
+  'auth.syncNow': 'Jetzt abgleichen',
+  'auth.signOut': 'Abmelden',
+  'auth.signOutNote': 'Beim Abmelden bleiben die Daten in diesem Browser erhalten.',
+  'auth.toast.synced': 'Mit der Cloud abgeglichen',
+  'auth.toast.signedIn': 'Angemeldet · jetzt mit deinen anderen Geräten geteilt',
+  'auth.toast.signedOut': 'Abgemeldet · dieser Browser behält seine Daten',
+  'auth.err.email': 'Bitte die E-Mail-Adresse prüfen.',
+  'auth.err.password': 'Das Passwort braucht mindestens 6 Zeichen.',
+  'auth.err.notFound': 'Kein Konto mit dieser E-Mail. Bitte registrieren.',
+  'auth.err.wrong': 'E-Mail oder Passwort stimmt nicht.',
+  'auth.err.exists': 'Diese E-Mail ist schon registriert. Bitte anmelden.',
+  'auth.err.weak': 'Das Passwort ist zu einfach. Bitte mindestens 6 Zeichen.',
+  'auth.err.network': 'Netzwerkfehler. Bitte die Verbindung prüfen.',
+  'auth.err.tooMany': 'Zu viele Versuche. Bitte später erneut versuchen.',
+  'auth.err.disabled': 'Diese Anmeldemethode ist noch nicht aktiviert.',
+  'auth.err.domain': 'Anmeldung ist unter dieser Adresse nicht erlaubt. Bitte die autorisierten Domains in Firebase prüfen.',
+  'auth.err.disabledUser': 'Dieses Konto kann nicht genutzt werden.',
+  'auth.err.setup': 'Mit der Anmeldekonfiguration stimmt etwas nicht. Bitte die FIREBASE_CONFIG-Werte der Seite prüfen.',
+  'auth.err.unavailable': 'Anmeldung konnte nicht vorbereitet werden. Seite neu laden und erneut versuchen.',
+  'auth.err.generic': 'Anmeldung fehlgeschlagen. Bitte später erneut versuchen.'
 }
 };
 
@@ -3396,6 +3944,7 @@ function setLang(code, manual, silent){
     refreshCreate();
     supportRenderBadge();
     if (supportState.open) supportRender();
+    renderAuthUI();
   }
 }
 function initLang(){
@@ -3451,6 +4000,56 @@ var SUPPORT_CONFIG = {
     paypalUrl: ''
   }
 };
+
+/* ============================================================
+   클라우드 동기화 설정 · FIREBASE_CONFIG (선택)
+   ------------------------------------------------------------------
+   비워 두면 앱은 지금처럼 게스트(브라우저 localStorage) 모드로
+   100% 똑같이 동작하고, Firebase SDK도 내려받지 않습니다.
+   로그인·동기화를 켜려면 Firebase 콘솔의 웹 앱 설정값을 그대로 넣으세요.
+
+   1) https://console.firebase.google.com/ 에서 프로젝트 만들기
+   2) 프로젝트 설정 → 내 앱 → 웹 앱(</>) 추가 → firebaseConfig 복사
+   3) Authentication 에서 Google / 이메일·비밀번호 사용 설정
+      → 승인된 도메인에 progress-kim.github.io 추가
+   4) Firestore Database 만들기 → 아래 firestore.rules 규칙 배포
+
+   예)
+     apiKey:            'AIzaSy...'
+     authDomain:        'my-project.firebaseapp.com'
+     projectId:         'my-project'
+     storageBucket:     'my-project.appspot.com'
+     messagingSenderId: '1234567890'
+     appId:             '1:1234567890:web:abcdef'
+
+   * apiKey 가 비어 있으면 계정 모달에 "클라우드 동기화 준비 중"
+     안내만 보이고 게스트 모드로 동작합니다(오류 없음).
+   * SDK는 apiKey 가 있을 때만, 계정 모달을 열거나 첫 화면 뒤에
+     비동기로 불러옵니다. 그래서 오프라인·게스트 부팅은 그대로 빠릅니다.
+   ============================================================ */
+var FIREBASE_CONFIG = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: ''
+};
+
+/* Firebase SDK (compat) · apiKey 가 있을 때만 동적으로 내려받는다 */
+var FIREBASE_SDK_VERSION = '10.14.1';
+var FIREBASE_SDK_BASE = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VERSION + '/';
+var FIREBASE_SDK_FILES = [
+  'firebase-app-compat.js',
+  'firebase-auth-compat.js',
+  'firebase-firestore-compat.js'
+];
+/* Firestore 문서 경로: users/{uid}/app/state (문서 1개 = 로그인 1회 읽기, 변경 1회 쓰기) */
+var CLOUD_COLLECTION = 'users';
+var CLOUD_SUB = 'app';
+var CLOUD_DOC = 'state';
+/* 입력이 잠깐 멈추면 그때 한 번만 올린다 (연속 저장·삭제를 한 번에 묶음) */
+var CLOUD_DEBOUNCE_MS = 600;
 
 var KINDS = { normal: '일반', service: '서비스', discount: '할인' };
 
@@ -3729,6 +4328,7 @@ function setFavList(list){
   renderFavButton();
   markFavStars();
   if (isFavOpen()) renderFavs();
+  queueCloudSync();
 }
 function favKey(f){
   return [f && f.name || '', f && f.spec || '', (f && f.cur) || 'KRW', normKind(f && f.kind)].join('\u0001');
@@ -3887,7 +4487,10 @@ function saveProfile(silent){
   });
   profile = next;
   /* 저장된 적이 없고 아직 입력도 하지 않았다면 빈 값을 쓰지 않는다 */
-  if (profileDirty || lsRaw(PROFILE_KEY) != null) lsSet(PROFILE_KEY, profile);
+  if (profileDirty || lsRaw(PROFILE_KEY) != null){
+    lsSet(PROFILE_KEY, profile);
+    queueCloudSync();
+  }
   updateStampPreview();
   updateSide();
   updateBankButton();
@@ -4930,6 +5533,7 @@ function saveInvoice(){
   var id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   inv.id = id;
   inv.createdAt = new Date().toISOString();
+  inv.updatedAt = inv.createdAt;
   var ok = lsSet('inv_' + id, inv);
   if (!ok){
     toast(tr('toast.saveFail'), 'warn');
@@ -4950,6 +5554,7 @@ function saveInvoice(){
   resetDraft();
   renderHistory();
   toast(tr('toast.issued'));
+  queueCloudSync();
 }
 
 /* ---------------- history ---------------- */
@@ -5036,19 +5641,23 @@ function findInvoice(id){
 function togglePaid(inv){
   var copy = JSON.parse(JSON.stringify(inv));
   copy.status = copy.status === 'paid' ? 'unpaid' : 'paid';
+  copy.updatedAt = new Date().toISOString();
   lsSet('inv_' + copy.id, copy);
   state.invoices = loadInvoices();
   renderHistory();
   toast(copy.status === 'paid' ? tr('toast.paidOn') : tr('toast.paidOff'));
+  queueCloudSync();
 }
 var deleteTimer = null;
 function armDelete(btn, inv){
   if (btn.getAttribute('data-armed') === '1'){
     clearTimeout(deleteTimer);
     lsDel('inv_' + inv.id);
+    markDeleted(inv.id);
     state.invoices = loadInvoices();
     renderHistory();
     toast(tr('toast.deleted'));
+    queueCloudSync();
     return;
   }
   var armed = document.querySelectorAll('.mini.armed');
@@ -5381,8 +5990,8 @@ function supportClose(){
   if (!modal || modal.hidden) return;
   modal.hidden = true;
   supportState.open = false;
-  var other = $('modal');
-  if (!other || other.hidden) document.body.classList.remove('is-modal');
+  var other = $('modal'), acc = $('authModal');
+  if ((!other || other.hidden) && (!acc || acc.hidden)) document.body.classList.remove('is-modal');
   var btn = $('btnSupport');
   if (btn && btn.focus) { try { btn.focus(); } catch (e) {} }
 }
@@ -5444,6 +6053,703 @@ function supportBoot(){
   supportRender();
   supportRenderBadge();
   geoDetect();
+}
+
+/* ============================================================
+   계정 · 선택 로그인 · 클라우드 동기화 (게스트 우선)
+   ------------------------------------------------------------------
+   · 로그인하지 않아도 모든 기능은 지금처럼 localStorage 에 저장된다.
+   · FIREBASE_CONFIG.apiKey 가 비어 있으면 SDK 를 부르지 않고
+     계정 모달에 "클라우드 동기화 준비 중" 안내만 보여 준다.
+   · 로그인하면 users/{uid}/app/state 문서 하나를 읽어
+     로컬 데이터와 합친(merge) 뒤 양쪽에 다시 쓴다.
+       invoices  : id 기준 합집합 · 같은 id 는 updatedAt 이 최신인 쪽
+       fav_items : name+spec+cur+kind 기준 중복 제거 (최대 50)
+       profile   : 클라우드 값이 있으면 클라우드 우선(빈 칸은 로컬로 보충)
+       deleted   : 삭제 표시(시각) — 다른 기기의 옛 사본을 되살리지 않는다
+   · 로그인 중 저장·삭제·수납 표시·즐겨찾기·내 정보 변경은
+     600ms 디바운스 후 한 번만 올린다.
+   · 로그아웃해도 로컬 데이터는 그대로 두고 클라우드 쓰기만 멈춘다.
+   ============================================================ */
+var DEL_KEY = 'deleted_invoices';
+var PROFILE_KEYS = ['name', 'bizNo', 'ceo', 'address', 'phone', 'bank'];
+
+var authState = {
+  open: false,
+  configured: false,      /* FIREBASE_CONFIG.apiKey 가 채워졌는지 */
+  sdk: 'idle',            /* idle | loading | ready | failed | unconfigured */
+  status: 'guest',        /* guest | signed-in */
+  user: null,             /* { uid, email, displayName, initial } */
+  sync: 'off',            /* off | syncing | synced | error */
+  mode: 'signin',         /* signin | signup */
+  error: '',
+  busy: false,
+  initPromise: null,
+  app: null,
+  auth: null,
+  db: null
+};
+var cloudTimer = null;
+
+/* ---- SDK 내려받기 (테스트에서 갈아 끼울 수 있게 밖으로 꺼내 둔다) ---- */
+function domScriptLoader(url){
+  return new Promise(function(resolve, reject){
+    try {
+      if (typeof document === 'undefined' || !document || !document.createElement){ reject(new Error('no dom')); return; }
+      var s = document.createElement('script');
+      s.src = url;
+      s.async = true;
+      s.onload = function(){ resolve(true); };
+      s.onerror = function(){ reject(new Error('load failed')); };
+      var parent = document.head || document.body || document.documentElement;
+      if (!parent || !parent.appendChild){ reject(new Error('no parent')); return; }
+      parent.appendChild(s);
+    } catch (e) { reject(e); }
+  });
+}
+var authScriptLoader = domScriptLoader;
+
+function firebaseObj(){
+  try { return (typeof firebase !== 'undefined' && firebase) ? firebase : null; }
+  catch (e) { return null; }
+}
+function firebaseConfigured(){
+  var c = FIREBASE_CONFIG || {};
+  return !!String(c.apiKey == null ? '' : c.apiKey).trim();
+}
+function isSignedIn(){
+  return !!(authState.status === 'signed-in' && authState.user && authState.user.uid);
+}
+function authUserInitial(u){
+  var n = String((u && (u.displayName || u.name)) || '').trim();
+  if (n) return n.charAt(0).toUpperCase();
+  var e = String((u && u.email) || '').trim();
+  if (e) return e.charAt(0).toUpperCase();
+  return '☁';
+}
+function errCode(err){
+  var c = err && (err.code || err.errorCode);
+  return String(c == null ? '' : c);
+}
+var AUTH_POPUP_BLOCKED = ['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'];
+function popupBlocked(err){ return AUTH_POPUP_BLOCKED.indexOf(errCode(err)) >= 0; }
+function cancelledByUser(err){
+  var c = errCode(err);
+  return c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' || c === 'auth/user-cancelled';
+}
+var AUTH_ERR_KEY = {
+  'auth/invalid-email': 'auth.err.email',
+  'auth/missing-email': 'auth.err.email',
+  'auth/user-not-found': 'auth.err.notFound',
+  'auth/wrong-password': 'auth.err.wrong',
+  'auth/invalid-credential': 'auth.err.wrong',
+  'auth/invalid-login-credentials': 'auth.err.wrong',
+  'auth/email-already-in-use': 'auth.err.exists',
+  'auth/weak-password': 'auth.err.weak',
+  'auth/network-request-failed': 'auth.err.network',
+  'auth/too-many-requests': 'auth.err.tooMany',
+  'auth/operation-not-allowed': 'auth.err.disabled',
+  'auth/admin-restricted-operation': 'auth.err.disabled',
+  'auth/unauthorized-domain': 'auth.err.domain',
+  'auth/user-disabled': 'auth.err.disabledUser',
+  'auth/invalid-api-key': 'auth.err.setup',
+  'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'auth.err.setup',
+  'auth/configuration-not-found': 'auth.err.disabled'
+};
+function authErrorText(err){
+  var key = AUTH_ERR_KEY[errCode(err)];
+  return tr(key || 'auth.err.generic');
+}
+function emailValid(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v == null ? '' : v).trim()); }
+function passwordValid(v){ return String(v == null ? '' : v).length >= 6; }
+
+/* ---------------- Firestore 읽기/쓰기 ---------------- */
+function cloudDocRef(uid){
+  if (!authState.db || !uid) return null;
+  try {
+    return authState.db.collection(CLOUD_COLLECTION).doc(String(uid)).collection(CLOUD_SUB).doc(CLOUD_DOC);
+  } catch (e) { return null; }
+}
+function cloudReadDoc(uid){
+  var ref = cloudDocRef(uid);
+  if (!ref) return Promise.resolve(null);
+  return new Promise(function(resolve){
+    var p;
+    try { p = ref.get(); } catch (e) { resolve(null); return; }
+    Promise.resolve(p).then(function(snap){
+      var exists = false, data = null;
+      try { exists = !!(snap && (typeof snap.exists === 'function' ? snap.exists() : snap.exists)); } catch (e) { exists = false; }
+      try { data = exists && snap && snap.data ? snap.data() : null; } catch (e) { data = null; }
+      resolve(data && typeof data === 'object' ? data : null);
+    }, function(){ resolve(null); });
+  });
+}
+function cloudWriteDoc(uid, stateObj){
+  var ref = cloudDocRef(uid);
+  if (!ref) return Promise.resolve(false);
+  var payload = {
+    supplier_profile: stateObj.supplier_profile || {},
+    fav_items: stateObj.fav_items || [],
+    invoices: stateObj.invoices || {},
+    deleted: stateObj.deleted || {},
+    updatedAt: stateObj.updatedAt || new Date().toISOString()
+  };
+  return new Promise(function(resolve){
+    var p;
+    try { p = ref.set(payload, { merge: true }); } catch (e) { resolve(false); return; }
+    Promise.resolve(p).then(function(){ resolve(true); }, function(){ resolve(false); });
+  });
+}
+
+/* ---------------- 로컬 상태 모으기 ---------------- */
+function normalizeProfile(p){
+  var out = {};
+  for (var i = 0; i < PROFILE_KEYS.length; i++){
+    var k = PROFILE_KEYS[i];
+    out[k] = p && p[k] != null ? String(p[k]) : '';
+  }
+  return out;
+}
+function profileScore(p){
+  var n = 0;
+  for (var i = 0; i < PROFILE_KEYS.length; i++){
+    var k = PROFILE_KEYS[i];
+    if (p && String(p[k] == null ? '' : p[k]).trim()) n++;
+  }
+  return n;
+}
+function localInvoicesMap(){
+  var list = loadInvoices();
+  var map = {};
+  for (var i = 0; i < list.length; i++){
+    var inv = list[i];
+    if (inv && inv.id) map[String(inv.id)] = inv;
+  }
+  return map;
+}
+function loadDeleted(){
+  var d = lsGet(DEL_KEY);
+  var out = {};
+  if (d && typeof d === 'object' && Object.prototype.toString.call(d) !== '[object Array]'){
+    Object.keys(d).forEach(function(id){ var t = String(d[id] == null ? '' : d[id]); if (t) out[id] = t; });
+  }
+  return out;
+}
+function saveDeleted(map){ return lsSet(DEL_KEY, map || {}); }
+function markDeleted(id){
+  if (!id) return;
+  var map = loadDeleted();
+  map[String(id)] = new Date().toISOString();
+  saveDeleted(map);
+}
+function collectLocalState(){
+  var p = lsGet(PROFILE_KEY);
+  if (!p || typeof p !== 'object') p = profile;
+  return {
+    supplier_profile: normalizeProfile(p),
+    fav_items: loadFavs(),
+    invoices: localInvoicesMap(),
+    deleted: loadDeleted(),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+/* ---------------- 합치기(merge) 규칙 ---------------- */
+function invStamp(inv){
+  if (!inv) return 0;
+  var t = inv.updatedAt || inv.savedAt || inv.createdAt || '';
+  var ms = typeof t === 'number' ? t : Date.parse(String(t));
+  return isFinite(ms) ? ms : 0;
+}
+function delStamp(iso){
+  var ms = Date.parse(String(iso == null ? '' : iso));
+  return isFinite(ms) ? ms : 0;
+}
+function mergeProfile(localP, cloudP){
+  var l = normalizeProfile(localP), c = normalizeProfile(cloudP);
+  if (!profileScore(c)) return l;              /* 클라우드가 비었으면 로컬(편집분) 유지 */
+  if (!profileScore(l)) return c;
+  var out = {};
+  for (var i = 0; i < PROFILE_KEYS.length; i++){
+    var k = PROFILE_KEYS[i];
+    out[k] = String(c[k] || '').trim() ? c[k] : l[k];  /* 클라우드 우선 · 빈 칸만 로컬 */
+  }
+  return out;
+}
+function normalizeFav(f){
+  return {
+    name: String(f && f.name != null ? f.name : ''),
+    spec: String(f && f.spec != null ? f.spec : ''),
+    qty: Number(f && f.qty) || 1,
+    price: Math.round(Math.abs(Number(f && f.price) || 0)),
+    cur: (f && (f.cur === 'USD' || f.cur === 'RMB')) ? f.cur : 'KRW',
+    fx: fxRound2(Number(f && f.fx) || 0),
+    kind: normKind(f && f.kind)
+  };
+}
+function mergeFavs(localFavs, cloudFavs){
+  var out = [], seen = {};
+  function push(f){
+    if (!f || typeof f !== 'object') return;
+    var item = normalizeFav(f);
+    if (!item.name && !item.price && !(item.fx > 0)) return;
+    var key = favKey(item);
+    if (seen[key]) return;
+    seen[key] = 1;
+    out.push(item);
+  }
+  (localFavs || []).forEach(push);
+  (cloudFavs || []).forEach(push);
+  return out.slice(0, FAV_MAX);
+}
+function mergeState(local, cloud){
+  var L = local || {}, C = cloud || {};
+  var out = {};
+  out.supplier_profile = mergeProfile(L.supplier_profile, C.supplier_profile);
+  out.fav_items = (mergeFavs(L.fav_items, C.fav_items) || []).map(normalizeFav);
+
+  var invoices = {};
+  var lid = (L.invoices && typeof L.invoices === 'object') ? L.invoices : {};
+  var cid = (C.invoices && typeof C.invoices === 'object') ? C.invoices : {};
+  Object.keys(lid).forEach(function(id){ if (lid[id]) invoices[id] = lid[id]; });
+  Object.keys(cid).forEach(function(id){
+    var c = cid[id];
+    if (!c || typeof c !== 'object') return;
+    var l = invoices[id];
+    /* 같은 id 면 updatedAt(없으면 savedAt/createdAt) 이 최신인 쪽을 남긴다 */
+    if (!l || invStamp(c) > invStamp(l)) invoices[id] = c;
+  });
+
+  var deleted = {};
+  var ldel = (L.deleted && typeof L.deleted === 'object') ? L.deleted : {};
+  var cdel = (C.deleted && typeof C.deleted === 'object') ? C.deleted : {};
+  Object.keys(ldel).forEach(function(id){ if (ldel[id]) deleted[id] = ldel[id]; });
+  Object.keys(cdel).forEach(function(id){
+    if (!cdel[id]) return;
+    if (!deleted[id] || delStamp(cdel[id]) > delStamp(deleted[id])) deleted[id] = cdel[id];
+  });
+  /* 삭제 표시가 사본보다 나중이면 그 계산서는 되살리지 않는다 */
+  Object.keys(deleted).forEach(function(id){
+    var inv = invoices[id];
+    if (inv && delStamp(deleted[id]) > invStamp(inv)) delete invoices[id];
+  });
+
+  out.invoices = invoices;
+  out.deleted = deleted;
+  out.updatedAt = new Date().toISOString();
+  return out;
+}
+
+/* ---------------- 합친 결과를 로컬에 반영 ---------------- */
+function bumpSeq(inv){
+  if (!inv) return;
+  var key = seqKey(inv.issueDate || todayISO());
+  var issued = parseInt(String(inv.number == null ? '' : inv.number).split('-').pop() || '0', 10) || 0;
+  var cur = parseInt(lsRaw(key) || '0', 10) || 0;
+  if (issued > cur) lsRawSet(key, issued);
+}
+function applyStateToLocal(s){
+  if (!s || typeof s !== 'object') return;
+  if (s.supplier_profile){
+    profile = normalizeProfile(s.supplier_profile);
+    lsSet(PROFILE_KEY, profile);
+  }
+  if (Object.prototype.toString.call(s.fav_items) === '[object Array]'){
+    favCache = s.fav_items.slice(0, FAV_MAX);
+    saveFavs(favCache);
+  }
+  if (s.deleted && typeof s.deleted === 'object') saveDeleted(s.deleted);
+  var map = (s.invoices && typeof s.invoices === 'object') ? s.invoices : {};
+  Object.keys(map).forEach(function(id){
+    var inv = map[id];
+    if (!inv || typeof inv !== 'object') return;
+    if (!inv.id) inv.id = id;
+    lsSet('inv_' + id, inv);
+    bumpSeq(inv);
+  });
+  /* 클라우드에서 지워진(삭제 표시가 있는) 사본은 이 브라우저에서도 치운다 */
+  var del = (s.deleted && typeof s.deleted === 'object') ? s.deleted : {};
+  try {
+    var drop = [];
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k || k.indexOf('inv_') !== 0 || k.indexOf('inv_seq_') === 0) continue;
+      var id = k.slice(4);
+      if (map[id]) continue;
+      if (del[id] && delStamp(del[id]) > 0) drop.push(k);
+    }
+    for (var j = 0; j < drop.length; j++) lsDel(drop[j]);
+  } catch (e) {}
+}
+function rerenderAfterSync(){
+  state.invoices = loadInvoices();
+  renderHistory();
+  renderFavButton();
+  if (isFavOpen()) renderFavs();
+  fillProfileForm();
+  updateStampPreview();
+  updateSide();
+  updateBankButton();
+  renderAuthUI();
+}
+
+/* ---------------- 동기화 흐름 ---------------- */
+function setSyncState(s){
+  authState.sync = s;
+  renderAuthUI();
+}
+function syncOnLogin(){
+  if (!isSignedIn()) return Promise.resolve(false);
+  var uid = authState.user.uid;
+  setSyncState('syncing');
+  return cloudReadDoc(uid).then(function(cloud){
+    var merged = mergeState(collectLocalState(), cloud);
+    applyStateToLocal(merged);
+    rerenderAfterSync();
+    return cloudWriteDoc(uid, merged).then(function(ok){
+      if (ok){
+        setSyncState('synced');
+        toast(tr('auth.toast.synced'));
+      } else {
+        setSyncState('error');
+      }
+      return ok;
+    });
+  }, function(){
+    setSyncState('error');
+    return false;
+  });
+}
+function flushCloudSync(){
+  if (!isSignedIn() || !authState.db) return Promise.resolve(false);
+  var uid = authState.user.uid;
+  return cloudWriteDoc(uid, collectLocalState()).then(function(ok){
+    setSyncState(ok ? 'synced' : 'error');
+    return ok;
+  }, function(){
+    setSyncState('error');
+    return false;
+  });
+}
+function queueCloudSync(){
+  if (!isSignedIn() || !authState.db) return false;
+  if (cloudTimer) clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(function(){
+    cloudTimer = null;
+    flushCloudSync();
+  }, CLOUD_DEBOUNCE_MS);
+  if (authState.sync !== 'syncing') setSyncState('syncing');
+  return true;
+}
+
+/* ---------------- 로그인 / 로그아웃 ---------------- */
+function authSetError(msg){
+  authState.error = msg || '';
+  var el = $('authError');
+  if (el){
+    el.textContent = authState.error;
+    el.hidden = !authState.error;
+  }
+}
+function authSetBusy(b){
+  authState.busy = !!b;
+  renderAuthUI();
+}
+function authSetMode(mode){
+  authState.mode = mode === 'signup' ? 'signup' : 'signin';
+  authSetError('');
+  renderAuthUI();
+}
+function authProvider(){
+  var fb = firebaseObj();
+  if (!fb || !fb.auth || !fb.auth.GoogleAuthProvider) return null;
+  try { return new fb.auth.GoogleAuthProvider(); } catch (e) { return null; }
+}
+function authSignInGoogle(){
+  if (!authState.configured) return Promise.resolve(false);
+  var a = authState.auth;
+  var prov = authProvider();
+  if (!a || !a.signInWithPopup || !prov){
+    authSetError(tr('auth.err.unavailable'));
+    return Promise.resolve(false);
+  }
+  authSetError('');
+  authSetBusy(true);
+  return new Promise(function(resolve){
+    var p;
+    try { p = a.signInWithPopup(prov); }
+    catch (e) { authSetBusy(false); authSetError(authErrorText(e)); resolve(false); return; }
+    Promise.resolve(p).then(function(){ authSetBusy(false); resolve(true); }, function(err){
+      authSetBusy(false);
+      if (popupBlocked(err)){
+        /* 팝업이 막히면 같은 창에서 로그인하고 돌아온다 */
+        try {
+          if (a.signInWithRedirect){ a.signInWithRedirect(prov); resolve(true); return; }
+        } catch (e2) {}
+      }
+      if (cancelledByUser(err)){ resolve(false); return; }
+      authSetError(authErrorText(err));
+      resolve(false);
+    });
+  });
+}
+function authSubmitEmail(){
+  if (!authState.configured) return Promise.resolve(false);
+  var emailEl = $('authEmail'), passEl = $('authPassword');
+  var email = emailEl ? String(emailEl.value == null ? '' : emailEl.value).trim() : '';
+  var pass = passEl ? String(passEl.value == null ? '' : passEl.value) : '';
+  if (!emailValid(email)){ authSetError(tr('auth.err.email')); return Promise.resolve(false); }
+  if (!passwordValid(pass)){ authSetError(tr('auth.err.password')); return Promise.resolve(false); }
+  var a = authState.auth;
+  if (!a){
+    authSetError(tr('auth.err.unavailable'));
+    return Promise.resolve(false);
+  }
+  var signup = authState.mode === 'signup';
+  var p = null;
+  authSetError('');
+  authSetBusy(true);
+  try {
+    if (signup && a.createUserWithEmailAndPassword) p = a.createUserWithEmailAndPassword(email, pass);
+    else if (!signup && a.signInWithEmailAndPassword) p = a.signInWithEmailAndPassword(email, pass);
+  } catch (e) {
+    authSetBusy(false);
+    authSetError(authErrorText(e));
+    return Promise.resolve(false);
+  }
+  if (!p){
+    authSetBusy(false);
+    authSetError(tr('auth.err.unavailable'));
+    return Promise.resolve(false);
+  }
+  return Promise.resolve(p).then(function(){
+    authSetBusy(false);
+    return true;
+  }, function(err){
+    authSetBusy(false);
+    authSetError(authErrorText(err));
+    return false;
+  });
+}
+function handleAuthUser(user){
+  var was = isSignedIn();
+  if (user && (user.uid || user.email)){
+    authState.user = {
+      uid: String(user.uid || ''),
+      email: String(user.email || ''),
+      displayName: String(user.displayName || user.name || ''),
+      initial: authUserInitial(user)
+    };
+    authState.status = 'signed-in';
+    authState.error = '';
+    authSetError('');
+    renderAuthUI();
+    if (was) return Promise.resolve(true);
+    toast(tr('auth.toast.signedIn'));
+    return syncOnLogin();
+  }
+  authState.user = null;
+  authState.status = 'guest';
+  authState.sync = 'off';
+  if (cloudTimer){ clearTimeout(cloudTimer); cloudTimer = null; }
+  renderAuthUI();
+  if (was) toast(tr('auth.toast.signedOut'));
+  return Promise.resolve(false);
+}
+function authSignOut(){
+  var a = authState.auth;
+  if (a && a.signOut){
+    return new Promise(function(resolve){
+      var p;
+      try { p = a.signOut(); }
+      catch (e) { handleAuthUser(null); resolve(true); return; }
+      Promise.resolve(p).then(function(){ handleAuthUser(null); resolve(true); }, function(){ handleAuthUser(null); resolve(false); });
+    });
+  }
+  return handleAuthUser(null);
+}
+
+/* ---------------- SDK 초기화 ---------------- */
+function initFirebaseApp(){
+  var fb = firebaseObj();
+  if (!fb || !fb.initializeApp){ authState.sdk = 'failed'; return false; }
+  try {
+    if (!authState.app){
+      authState.app = (fb.apps && fb.apps.length && fb.app) ? fb.app() : fb.initializeApp(FIREBASE_CONFIG);
+    }
+    if (!authState.auth && fb.auth) authState.auth = fb.auth();
+    if (!authState.db && fb.firestore) authState.db = fb.firestore();
+  } catch (e) {
+    authState.sdk = 'failed';
+    return false;
+  }
+  authState.sdk = 'ready';
+  return !!authState.auth;
+}
+function loadFirebaseSDK(){
+  var fb = firebaseObj();
+  if (fb && fb.initializeApp) return Promise.resolve(initFirebaseApp());
+  return new Promise(function(resolve){
+    var files = FIREBASE_SDK_FILES.slice();
+    var i = 0;
+    function step(){
+      if (i >= files.length){ resolve(initFirebaseApp()); return; }
+      var url = FIREBASE_SDK_BASE + files[i];
+      i++;
+      var p;
+      try { p = authScriptLoader(url); }
+      catch (e) { resolve(false); return; }
+      Promise.resolve(p).then(step, function(){ resolve(false); });
+    }
+    step();
+  });
+}
+function authInit(){
+  if (authState.initPromise) return authState.initPromise;
+  authState.configured = firebaseConfigured();
+  if (!authState.configured){
+    authState.sdk = 'unconfigured';
+    renderAuthUI();
+    authState.initPromise = Promise.resolve(false);
+    return authState.initPromise;
+  }
+  authState.sdk = 'loading';
+  renderAuthUI();
+  authState.initPromise = loadFirebaseSDK().then(function(ok){
+    if (!ok){
+      if (authState.sdk !== 'failed') authState.sdk = 'failed';
+      renderAuthUI();
+      return false;
+    }
+    authState.sdk = 'ready';
+    var a = authState.auth;
+    if (a && a.onAuthStateChanged){
+      try { a.onAuthStateChanged(function(u){ handleAuthUser(u); }); } catch (e) {}
+    }
+    if (a && a.getRedirectResult){
+      try {
+        Promise.resolve(a.getRedirectResult()).then(null, function(err){
+          if (!cancelledByUser(err) && !popupBlocked(err)) authSetError(authErrorText(err));
+        });
+      } catch (e) {}
+    }
+    renderAuthUI();
+    return true;
+  }, function(){
+    authState.sdk = 'failed';
+    renderAuthUI();
+    return false;
+  });
+  return authState.initPromise;
+}
+
+/* ---------------- 화면 그리기 ---------------- */
+function authSyncText(){
+  if (authState.sync === 'syncing') return tr('auth.sync.syncing');
+  if (authState.sync === 'error') return tr('auth.sync.error');
+  return tr('auth.sync.on');
+}
+function renderAuthUI(){
+  var signed = isSignedIn();
+  var ready = authState.configured && authState.sdk === 'ready';
+
+  var btn = $('authBtn');
+  if (btn){
+    if (signed) btn.classList.add('is-signed'); else btn.classList.remove('is-signed');
+    btn.setAttribute('aria-label', signed ? tr('auth.btnAria') : tr('auth.btn'));
+  }
+  var ico = $('authBtnIco');
+  if (ico) ico.textContent = signed ? '☁️' : '👤';
+  var lab = $('authBtnLabel');
+  if (lab) lab.textContent = signed ? ((authState.user && authState.user.initial) || '☁') : tr('auth.btn');
+
+  var out = $('authSignedOut'), inn = $('authSignedIn');
+  if (out) out.hidden = signed;
+  if (inn) inn.hidden = !signed;
+
+  var badge = $('authBadge');
+  if (badge){
+    var txt;
+    if (signed) txt = tr('auth.badge.signedIn');
+    else if (!authState.configured) txt = tr('auth.badge.setup');
+    else if (authState.sdk === 'failed') txt = tr('auth.badge.offline');
+    else txt = tr('auth.badge.guest');
+    badge.textContent = txt;
+    if (badge.classList){
+      badge.classList[signed ? 'add' : 'remove']('is-global');
+    }
+  }
+
+  var notice = $('authNotice'), offline = $('authOffline');
+  if (notice) notice.hidden = authState.configured;
+  if (offline) offline.hidden = !authState.configured || authState.sdk !== 'failed';
+
+  var g = $('btnGoogle');
+  if (g) g.disabled = !ready || authState.busy;
+  var gl = $('authGoogleLabel');
+  if (gl) gl.textContent = tr('auth.google');
+  var em = $('authEmail');
+  if (em) em.disabled = !ready || authState.busy;
+  var pw = $('authPassword');
+  if (pw) pw.disabled = !ready || authState.busy;
+  var sub = $('btnEmailAuth');
+  if (sub){
+    sub.disabled = !ready || authState.busy;
+    sub.textContent = tr(authState.mode === 'signup' ? 'auth.signUp' : 'auth.signIn');
+  }
+  var md = $('btnAuthMode');
+  if (md){
+    md.disabled = !ready || authState.busy;
+    md.textContent = tr(authState.mode === 'signup' ? 'auth.toSignIn' : 'auth.toSignUp');
+  }
+  if (pw) pw.setAttribute('autocomplete', authState.mode === 'signup' ? 'new-password' : 'current-password');
+
+  var syncEl = $('authSync');
+  if (syncEl){
+    syncEl.textContent = authSyncText();
+    if (syncEl.classList){
+      syncEl.classList[authState.sync === 'syncing' ? 'add' : 'remove']('is-syncing');
+      syncEl.classList[authState.sync === 'error' ? 'add' : 'remove']('is-error');
+    }
+  }
+  var av = $('authAvatar');
+  if (av) av.textContent = (authState.user && authState.user.initial) || '☁';
+  var nm = $('authNameLabel');
+  if (nm) nm.textContent = (authState.user && (authState.user.displayName || authState.user.email)) || '—';
+  var ml = $('authMailLabel');
+  if (ml){
+    var dn = authState.user && authState.user.displayName ? String(authState.user.email || '') : '';
+    ml.textContent = dn;
+    ml.hidden = !dn;
+  }
+}
+function authOpen(){
+  var m = $('authModal');
+  if (!m) return;
+  m.hidden = false;
+  authState.open = true;
+  renderAuthUI();
+  document.body.classList.add('is-modal');
+  var f = $('authClose');
+  if (f && f.focus){ try { f.focus(); } catch (e) {} }
+  authInit();
+}
+function authClose(){
+  var m = $('authModal');
+  if (!m || m.hidden) return;
+  m.hidden = true;
+  authState.open = false;
+  var other = $('modal'), sup = $('supportModal');
+  if ((!other || other.hidden) && (!sup || sup.hidden)) document.body.classList.remove('is-modal');
+  var b = $('authBtn');
+  if (b && b.focus){ try { b.focus(); } catch (e) {} }
+}
+function authBoot(){
+  authState.configured = firebaseConfigured();
+  if (!authState.configured){ authState.sdk = 'unconfigured'; renderAuthUI(); return; }
+  renderAuthUI();
+  /* 첫 화면을 막지 않도록 한 박자 뒤에 SDK를 붙인다 */
+  setTimeout(function(){ authInit(); }, 0);
 }
 
 
@@ -5967,8 +7273,32 @@ function bind(){
     supportCopyAccount(btn);
   });
 
+  /* ---- 계정 모달 (선택 로그인 · 클라우드 동기화) ---- */
+  $('authBtn').addEventListener('click', authOpen);
+  $('authClose').addEventListener('click', authClose);
+  $('authModal').addEventListener('click', function(e){
+    if (e.target === this) authClose();
+  });
+  $('btnGoogle').addEventListener('click', function(){ authSignInGoogle(); });
+  $('authForm').addEventListener('submit', function(e){
+    if (e && e.preventDefault) e.preventDefault();
+    authSubmitEmail();
+  });
+  $('btnAuthMode').addEventListener('click', function(){
+    authSetMode(authState.mode === 'signup' ? 'signin' : 'signup');
+  });
+  $('authEmail').addEventListener('input', function(){ if (authState.error) authSetError(''); });
+  $('authPassword').addEventListener('input', function(){ if (authState.error) authSetError(''); });
+  $('btnSyncNow').addEventListener('click', function(){
+    if (!isSignedIn()) return;
+    setSyncState('syncing');
+    flushCloudSync();
+  });
+  $('btnSignOut').addEventListener('click', function(){ authSignOut(); });
+
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
+    if (!$('authModal').hidden){ authClose(); return; }
     if (!$('supportModal').hidden){ supportClose(); return; }
     if (!$('modal').hidden) closeModal();
   });
@@ -6055,6 +7385,7 @@ function boot(){
   switchTab(savedTab, true);
 
   supportBoot();
+  authBoot();
 }
 
 /* test hook: no effect in the app */
@@ -6134,7 +7465,52 @@ if (typeof globalThis !== 'undefined' && globalThis.__invoiceTest){
     amountWords: amountWords,
     dateLong: dateLong,
     exportPNG: exportPNG,
-    supportApplyLang: supportApplyLang
+    supportApplyLang: supportApplyLang,
+    /* 선택 로그인 · 클라우드 동기화 */
+    firebaseConfig: function(){ return FIREBASE_CONFIG; },
+    setFirebaseConfig: function(c){
+      if (!c || typeof c !== 'object') return FIREBASE_CONFIG;
+      Object.keys(FIREBASE_CONFIG).forEach(function(k){ if (c[k] !== undefined) FIREBASE_CONFIG[k] = String(c[k] == null ? '' : c[k]); });
+      authState.configured = firebaseConfigured();
+      authState.initPromise = null;
+      return FIREBASE_CONFIG;
+    },
+    firebaseConfigured: firebaseConfigured,
+    authState: function(){ return authState; },
+    authInit: authInit,
+    authOpen: authOpen,
+    authClose: authClose,
+    authBoot: authBoot,
+    authSignInGoogle: authSignInGoogle,
+    authSubmitEmail: authSubmitEmail,
+    authSetMode: authSetMode,
+    authSetError: authSetError,
+    authSignOut: authSignOut,
+    handleAuthUser: handleAuthUser,
+    isSignedIn: isSignedIn,
+    authErrorText: authErrorText,
+    authUserInitial: authUserInitial,
+    emailValid: emailValid,
+    passwordValid: passwordValid,
+    renderAuthUI: renderAuthUI,
+    authSyncText: authSyncText,
+    setScriptLoader: function(fn){ authScriptLoader = typeof fn === 'function' ? fn : domScriptLoader; },
+    sdkFiles: function(){ return FIREBASE_SDK_FILES.slice(); },
+    sdkBase: function(){ return FIREBASE_SDK_BASE; },
+    debounceMs: function(){ return CLOUD_DEBOUNCE_MS; },
+    /* 게스트 → 클라우드 합치기 */
+    collectLocalState: collectLocalState,
+    applyStateToLocal: applyStateToLocal,
+    mergeState: mergeState,
+    mergeFavs: mergeFavs,
+    mergeProfile: mergeProfile,
+    invStamp: invStamp,
+    loadDeleted: loadDeleted,
+    markDeleted: markDeleted,
+    queueCloudSync: queueCloudSync,
+    flushCloudSync: flushCloudSync,
+    syncOnLogin: syncOnLogin,
+    cloudDocRef: cloudDocRef
   };
 }
 

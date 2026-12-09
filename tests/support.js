@@ -83,6 +83,14 @@ globalThis.__S = {
       return b.length === 1 && String(b[0].textContent).indexOf('개발자 후원하기') >= 0;
     })());
     eq('미리보기 모달과 별도로 숨김', el('modal').hidden, true);
+
+    /* 헤더에 계정 버튼이 추가되어도 후원 모달 동작은 그대로 */
+    ok('헤더 계정 버튼 존재', !!el('authBtn'));
+    click(el('authBtn'));
+    ok('계정 모달은 후원 모달과 별개', el('authModal').hidden === false && el('supportModal').hidden === true);
+    click(el('authClose'));
+    ok('계정 모달 닫으면 body 잠금 해제', el('authModal').hidden === true && !document.body.classList.contains('is-modal'));
+    ok('후원 버튼은 그대로 (모달 닫힘)', !!el('btnSupport') && el('supportModal').hidden === true);
   },
 
   /* ---------- 2. 감지 완료 후 ---------- */
