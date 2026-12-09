@@ -3,8 +3,11 @@
     python3 tests/verify_browser.py
 
 - 콘솔 오류 0, 페이지 예외 0
-- 통화 11종 선택지, 통화 추가/빼기, 주·보조 통화, 미리보기 HTML
-- 390px 에서 가로 스크롤이 생기지 않는지
+- 04 환율 보드: 칸마다 통화 선택(11종)·× 빼기, 기본 통화(KRW·USD·CNY) 빼기,
+  칸의 통화 바꾸기(위안→파운드), 이미 보이는 통화 고르면 두 칸 맞바꾸기,
+  원화 칸이 없어도 금액이 환산되는지, 새로고침해도 보드가 그대로인지
+- 통화 11종을 모두 올려도 390px 에서 가로 스크롤이 생기지 않는지
+- 주·보조 통화, 미리보기 HTML
 """
 import http.server
 import json
@@ -26,6 +29,15 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 PORT = 8823
+ALL_CURS = ['KRW', 'USD', 'CNY', 'EUR', 'JPY', 'GBP', 'CAD', 'AUD', 'HKD', 'TWD', 'SGD']
+
+BOARD_JS = """() => ({
+  board: Array.from(document.querySelectorAll('#fxBoard .fx-cell')).map(c => c.getAttribute('data-cur')),
+  picks: Array.from(document.querySelectorAll('#fxBoard .fx-cur-sel')).map(s => s.options.length),
+  drops: document.querySelectorAll('#fxBoard .fx-drop').length,
+  aside: document.getElementById('fxBoardAside').textContent,
+  rates: Array.from(document.querySelectorAll('#fxRates .fx-rate span')).map(s => s.textContent)
+})"""
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -44,27 +56,24 @@ def serve():
     return httpd
 
 
-JS_FX = """
-() => {
-  const sel = document.querySelector('.item-row [data-f="fxcur"]');
-  return {
-    curs: Array.from(sel.options).map(o => o.value),
-    addOpts: Array.from(document.getElementById('fxAddSel').options).map(o => o.value),
-    main: Array.from(document.getElementById('fCur').options).map(o => o.value),
-    grand: document.getElementById('tGrand').textContent,
-    rows: document.querySelectorAll('.item-row').length
-  };
-}
-"""
-
-
 def collect(page, errors):
     page.on('pageerror', lambda e: errors.append('pageerror: %s' % e))
     page.on('console', lambda m: errors.append('console.%s: %s' % (m.type, m.text))
             if m.type == 'error' else None)
 
 
-def run(width, height, label, shots):
+def overflow_of(page):
+    return page.evaluate("""() => ({
+      docW: document.documentElement.scrollWidth,
+      winW: window.innerWidth,
+      wide: Array.from(document.querySelectorAll('body *')).filter(e => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.right > window.innerWidth + 1;
+      }).slice(0, 5).map(e => (e.id || e.className || e.tagName) + '@' + Math.round(e.getBoundingClientRect().right))
+    })""")
+
+
+def run(width, height, label):
     errors = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -72,7 +81,17 @@ def run(width, height, label, shots):
         collect(page, errors)
         page.goto('http://127.0.0.1:%d/index.html' % PORT, wait_until='load')
         page.wait_for_timeout(1200)
-        base = page.evaluate(JS_FX)
+        base = page.evaluate("""() => {
+          const sel = document.querySelector('.item-row [data-f="fxcur"]');
+          return {
+            curs: Array.from(sel.options).map(o => o.value),
+            addOpts: Array.from(document.getElementById('fxAddSel').options).map(o => o.value),
+            main: Array.from(document.getElementById('fCur').options).map(o => o.value),
+            grand: document.getElementById('tGrand').textContent,
+            rows: document.querySelectorAll('.item-row').length
+          };
+        }""")
+        boot_board = page.evaluate(BOARD_JS)
 
         # 품목 줄에 외화 단가 입력
         page.fill('.item-row [data-f="name"]', '커스텀 본체')
@@ -83,11 +102,7 @@ def run(width, height, label, shots):
         # 환율 보드에 유로 추가
         page.select_option('#fxAddSel', 'EUR')
         page.wait_for_timeout(200)
-        board = page.evaluate("""() => ({
-          cells: document.querySelectorAll('#fxBoard .fx-cell').length,
-          extra: !!document.getElementById('fxIn_EUR'),
-          rate: document.getElementById('fxRate_EUR') ? document.getElementById('fxRate_EUR').value : ''
-        })""")
+        added = page.evaluate(BOARD_JS)
         page.fill('#fxIn_EUR', '250')
         page.wait_for_timeout(200)
         conv = page.evaluate("""() => ({
@@ -122,17 +137,84 @@ def run(width, height, label, shots):
         page.fill('#fClient', 'Berlin Handel')
         page.screenshot(path=os.path.join(HERE, '..', 'browser', 'invoice_%s_main.png' % label), full_page=True)
 
-        overflow = page.evaluate("""() => ({
-          docW: document.documentElement.scrollWidth,
-          winW: window.innerWidth,
-          wide: Array.from(document.querySelectorAll('body *')).filter(e => {
-            const r = e.getBoundingClientRect();
-            return r.width > 0 && r.right > window.innerWidth + 1;
-          }).slice(0, 5).map(e => (e.id || e.className || e.tagName) + '@' + Math.round(e.getBoundingClientRect().right))
+        # ---- 04 환율 보드: 기본 통화 빼기 ----
+        page.click('#fxBoard .fx-cell[data-cur="KRW"] .fx-drop')
+        page.wait_for_timeout(250)
+        removed = page.evaluate("""() => ({
+          board: Array.from(document.querySelectorAll('#fxBoard .fx-cell')).map(c => c.getAttribute('data-cur')),
+          krwGone: !document.getElementById('fxKrwIn'),
+          usd: document.getElementById('fxUsdIn').value,
+          eur: document.getElementById('fxIn_EUR').value
         })""")
+        # 원화 칸이 없어도 달러→유로/위안 환산 (앞서 넣은 금액은 비우고 하나만 넣는다)
+        page.fill('#fxIn_EUR', '')
+        page.wait_for_timeout(120)
+        page.fill('#fxUsdIn', '100')
+        page.wait_for_timeout(250)
+        no_krw = page.evaluate("""() => ({
+          eur: document.getElementById('fxIn_EUR').value,
+          cny: document.getElementById('fxRmbIn').value,
+          note: document.getElementById('fxNote').textContent
+        })""")
+
+        # ---- 칸의 통화 바꾸기: 위안 → 파운드 ----
+        page.select_option('#fxBoard .fx-cell[data-cur="CNY"] .fx-cur-sel', 'GBP')
+        page.wait_for_timeout(250)
+        changed = page.evaluate("""() => ({
+          board: Array.from(document.querySelectorAll('#fxBoard .fx-cell')).map(c => c.getAttribute('data-cur')),
+          gbp: (document.getElementById('fxIn_GBP') || {}).value,
+          rate: (document.getElementById('fxRate_GBP') || {}).value,
+          cnyGone: !document.getElementById('fxRmbKrw') === false ? false : true
+        })""")
+
+        # ---- 이미 보이는 통화를 고르면 두 칸 맞바꾸기: USD 칸 → EUR ----
+        page.select_option('#fxBoard .fx-cell[data-cur="USD"] .fx-cur-sel', 'EUR')
+        page.wait_for_timeout(250)
+        swapped = page.evaluate("""() => ({
+          board: Array.from(document.querySelectorAll('#fxBoard .fx-cell')).map(c => c.getAttribute('data-cur')),
+          eur: (document.getElementById('fxIn_EUR') || {}).value,
+          usd: (document.getElementById('fxUsdIn') || {}).value
+        })""")
+
+        # ---- 새로고침해도 보드가 그대로인지 ----
+        before_reload = page.evaluate(BOARD_JS)
+        page.reload(wait_until='load')
+        page.wait_for_timeout(700)
+        after_reload = page.evaluate(BOARD_JS)
+
+        # ---- 11통화를 모두 올려도 넘치지 않는지 ----
+        for code in ALL_CURS:
+            opt = page.evaluate("""(code) => {
+              const sel = document.getElementById('fxAddSel');
+              return Array.from(sel.options).some(o => o.value === code);
+            }""", code)
+            if opt:
+                page.select_option('#fxAddSel', code)
+                page.wait_for_timeout(90)
+        full = page.evaluate(BOARD_JS)
+        page.screenshot(path=os.path.join(HERE, '..', 'browser', 'invoice_%s_board.png' % label), full_page=True)
+        overflow = overflow_of(page)
+
+        # 마지막 한 칸은 못 뺀다: 한 칸만 남을 때까지 × 를 누른다
+        guard = 0
+        while guard < 12:
+            left = page.evaluate("() => document.querySelectorAll('#fxBoard .fx-drop').length")
+            hidden = page.evaluate("() => Array.from(document.querySelectorAll('#fxBoard .fx-drop')).every(b => b.hidden)")
+            if hidden:
+                break
+            page.evaluate("""() => {
+              const b = Array.from(document.querySelectorAll('#fxBoard .fx-drop')).find(x => !x.hidden);
+              if (b) b.click();
+            }""")
+            page.wait_for_timeout(90)
+            guard += 1
+        last = page.evaluate(BOARD_JS)
         browser.close()
-    return {'base': base, 'board': board, 'conv': conv, 'totals': totals,
-            'sheet': sheet, 'overflow': overflow, 'errors': errors}
+    return {'base': base, 'bootBoard': boot_board, 'added': added, 'conv': conv, 'totals': totals,
+            'sheet': sheet, 'removed': removed, 'noKrw': no_krw, 'changed': changed,
+            'swapped': swapped, 'reloadSame': before_reload['board'] == after_reload['board'],
+            'reloaded': after_reload, 'full': full, 'last': last,
+            'overflow': overflow, 'errors': errors}
 
 
 def main():
@@ -140,11 +222,14 @@ def main():
     ok = True
     try:
         for width, height, label in ((1280, 900, 'desktop'), (390, 844, 'mobile')):
-            r = run(width, height, label, None)
+            r = run(width, height, label)
             print('== %s (%dx%d)' % (label, width, height))
             print('   통화 선택지 %d개: %s' % (len(r['base']['curs']), ','.join(r['base']['curs'])))
             print('   주 통화 선택지 %d개 / 추가 가능 %s' % (len(r['base']['main']), ','.join(r['base']['addOpts'])))
-            print('   유로칸: %s  유로 환율: %s' % (r['board']['extra'], r['board']['rate']))
+            print('   기본 보드: %s · 칸마다 선택 %s · × %d개 · 환율줄 %s' % (
+                ','.join(r['bootBoard']['board']), r['bootBoard']['picks'], r['bootBoard']['drops'],
+                r['bootBoard']['rates']))
+            print('   유로 추가 후: %s (선택지 %s)' % (','.join(r['added']['board']), r['added']['picks']))
             print('   €250 → %s원 · $%s · ¥%s' % (r['conv']['krw'], r['conv']['usd'], r['conv']['cny']))
             print('   품목 합계 문구: %s' % r['conv']['sum'])
             print('   합계(유로): %s / 공급가: %s' % (r['totals']['grand'], r['totals']['supply']))
@@ -152,17 +237,43 @@ def main():
             print('   말표기 자리: %s' % r['totals']['kor'])
             print('   미리보기 열림: %s  유로 표기: %s  보조: %s' % (
                 r['sheet']['open'], '€' in r['sheet']['html'], '≈ $' in r['sheet']['html']))
+            print('   원화 칸 빼기 → 보드 %s (원화칸 없음 %s, 남은 값 USD %s)' % (
+                ','.join(r['removed']['board']), r['removed']['krwGone'], r['removed']['usd']))
+            print('   원화 없이 $100 → €%s · ¥%s' % (r['noKrw']['eur'], r['noKrw']['cny']))
+            print('   위안칸→파운드: 보드 %s · £%s · 환율 %s' % (
+                ','.join(r['changed']['board']), r['changed']['gbp'], r['changed']['rate']))
+            print('   달러칸→유로(맞바꾸기): 보드 %s · €%s · $%s' % (
+                ','.join(r['swapped']['board']), r['swapped']['eur'], r['swapped']['usd']))
+            print('   새로고침 뒤 보드 같음: %s (%s)' % (r['reloadSame'], ','.join(r['reloaded']['board'])))
+            print('   11통화 전부: %d칸 · 환율줄 %d · 추가목록 %s' % (
+                len(r['full']['board']), len(r['full']['rates']), r['full']['aside']))
+            print('   마지막 한 칸: %s (× 남김)' % ','.join(r['last']['board']))
             print('   가로 넘침: doc=%s win=%s %s' % (
                 r['overflow']['docW'], r['overflow']['winW'], r['overflow']['wide']))
             print('   콘솔 오류: %d %s' % (len(r['errors']), r['errors'][:4]))
             checks = [
                 len(r['base']['curs']) == 11,
-                r['board']['extra'] is True and r['board']['rate'] != '',
+                r['bootBoard']['board'] == ['KRW', 'USD', 'CNY'],
+                r['bootBoard']['picks'] and set(r['bootBoard']['picks']) == {11},
+                r['bootBoard']['drops'] == 3,
+                r['added']['board'] == ['KRW', 'USD', 'CNY', 'EUR'],
                 r['conv']['krw'] == '362,500',
                 r['conv']['usd'] == '269.52',
                 r['totals']['grand'] == '€7.59',
                 r['totals']['ref'].find('≈ $8.18') >= 0,
                 r['sheet']['open'] is True and '€7.59' in r['sheet']['html'],
+                r['removed']['board'] == ['USD', 'CNY', 'EUR'],
+                r['removed']['krwGone'] is True,
+                r['noKrw']['eur'] == '92.76',
+                r['noKrw']['cny'] == '723.12',
+                r['changed']['board'] == ['USD', 'GBP', 'EUR'],
+                r['changed']['rate'] == '1,700',
+                r['swapped']['board'] == ['EUR', 'GBP', 'USD'],
+                r['swapped']['eur'] == '92.76',
+                r['swapped']['usd'] == '100.00',
+                r['reloadSame'] is True,
+                len(r['full']['board']) == 11,
+                len(r['last']['board']) == 1,
                 r['overflow']['docW'] <= r['overflow']['winW'],
                 len(r['errors']) == 0,
             ]

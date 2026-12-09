@@ -96,9 +96,10 @@ eq('C17 fxPairRates 유로+달러', A.fxRound2(A.fxPairRates('EUR', 1000, 'USD',
 eq('C18 fxPairRates 달러 유지', A.fxRound2(A.fxPairRates('EUR', 1000, 'USD', 1345, { usdKrw: 1345, rmbKrw: 186 }).usdKrw), 1345);
 
 /* ---------- D. 환율 보드: 통화 추가 ---------- */
-eq('D1 추가 전 추가칸 없음', el('fxBoard').querySelectorAll('.fx-cell.is-extra').length, 0);
+eq('D1 기본 보드 칸 수', el('fxBoard').querySelectorAll('.fx-cell').length, 3);
+eq('D1b 기본 보드 통화', A.fxBoardCurs().join(','), 'KRW,USD,CNY');
 ok('D2 유로 추가', A.fxAddCur('EUR') === true);
-eq('D3 추가칸 생김', el('fxBoard').querySelectorAll('.fx-cell.is-extra').length, 1);
+eq('D3 추가칸 생김', el('fxBoard').querySelectorAll('.fx-cell').length, 4);
 ok('D4 유로 금액칸', !!el('fxIn_EUR'));
 ok('D5 유로 환율칸', !!el('fxRate_EUR'));
 eq('D6 유로 환율 기본값', el('fxRate_EUR').value, '1,450');
@@ -333,10 +334,13 @@ var savedRates = JSON.parse(localStorage.getItem('fx_rates') || '{}');
 eq('J6 저장된 유로 환율', savedRates.per && savedRates.per.EUR, 1500);
 eq('J7 예전 키도 함께 저장', savedRates.usdKrw, 1345);
 ok('J8 통화 빼기', A.fxRemoveCur('EUR') === true);
-eq('J9 뺀 뒤 칸 없음', el('fxBoard').querySelectorAll('.fx-cell.is-extra').length, 0);
+eq('J9 뺀 뒤 칸 수', el('fxBoard').querySelectorAll('.fx-cell').length, 3);
 ok('J10 뺀 뒤 금액칸 없음', !el('fxIn_EUR'));
-eq('J11 있는 통화는 못 뺀다', A.fxRemoveCur('USD'), false);
+ok('J11 기본 통화도 뺄 수 있다', A.fxRemoveCur('USD') === true);
+eq('J11b 뺀 뒤 칸 수', el('fxBoard').querySelectorAll('.fx-cell').length, 2);
+ok('J11c USD 금액칸 사라짐', !el('fxUsdIn'));
 eq('J12 환율은 남는다', A.fxPer().EUR, 1500);
+ok('J12b 보드에서 뺐어도 USD 환율 유지', A.fxPer().USD, 1345);
 
 /* 발행 시점 환율로 저장하면 나중에 환율이 바뀌어도 금액이 그대로다 */
 var invFixed = {
@@ -349,7 +353,7 @@ ok('J13 발행 시점 환율 사용', sheetFixed.indexOf('€7.34') >= 0, (sheet
 
 /* ---------- K. 다국어 키 ---------- */
 var dict = A.i18n();
-var need = ['cur.main', 'cur.second', 'cur.none', 'cur.add', 'cur.addAria', 'cur.removeAria',
+var need = ['cur.main', 'cur.second', 'cur.none', 'cur.add', 'cur.addAria', 'cur.removeAria', 'cur.pickAria',
   'cur.rateAria', 'cur.amtAria', 'cur.baseLabel', 'cur.refKrw', 'fx.sumPick'];
 var langs = A.langs();
 var missing = [];
@@ -367,6 +371,133 @@ for (var lj = 1; lj < langs.length; lj++){
 }
 ok('K2 다른 언어에 한글 없음', hangul.length === 0, hangul.slice(0, 5).join(','));
 eq('K3 품목 합계 문구 키', dict.ko['fx.sumPick'], '품목 합계 {{parts}}');
+
+/* ---------- L. 보드 통화 자유 선택 · 변경 · 삐기 ---------- */
+var A = api();
+function boardOrder(){
+  var cells = el('fxBoard').querySelectorAll('.fx-cell'), out = [];
+  for (var i = 0; i < cells.length; i++) out.push(cells[i].getAttribute('data-cur'));
+  return out.join(',');
+}
+function toBoard(list){
+  /* 목표 목록으로 맞춘다(마지막 한 칸 제약·순서까지) */
+  var guard = 0, i;
+  while (guard++ < 40){
+    var bc = A.fxBoardCurs(), drop = null;
+    for (i = 0; i < bc.length; i++) if (list.indexOf(bc[i]) < 0){ drop = bc[i]; break; }
+    if (!drop || !A.fxRemoveCur(drop)) break;
+  }
+  for (i = 0; i < list.length; i++){
+    if (A.fxBoardCurs().indexOf(list[i]) < 0) A.fxAddCur(list[i]);
+  }
+  if (A.fxBoardCurs().join(',') !== list.join(',')){
+    var first = list[0];
+    guard = 0;
+    while (guard++ < 40){
+      var b2 = A.fxBoardCurs(), other = null;
+      for (var k = 0; k < b2.length; k++) if (b2[k] !== first){ other = b2[k]; break; }
+      if (!other) break;
+      A.fxRemoveCur(other);
+    }
+    for (var m = 1; m < list.length; m++) A.fxAddCur(list[m]);
+  }
+  clearBoard();
+}
+function cellOf(c){ return el('fxBoard').querySelector('.fx-cell[data-cur="' + c + '"]'); }
+function pickOf(c){ return cellOf(c).querySelector('[data-role="pick"]'); }
+
+/* 기본 보드의 칸 구성 (앞 절에서 바꿔 둔 유로 환율은 기본값으로 되돌린다) */
+toBoard(['KRW', 'USD', 'EUR']);
+type(el('fxRate_EUR'), '1450');
+fireChange(el('fxRate_EUR'));
+toBoard(['KRW', 'USD', 'CNY']);
+eq('L1 기본 보드', boardOrder(), 'KRW,USD,CNY');
+eq('L2 칸마다 통화 선택지 11종', pickOf('KRW').querySelectorAll('option').length, 11);
+eq('L3 선택된 통화 표시', pickOf('KRW').querySelector('option[selected]').value, 'KRW');
+eq('L4 칸마다 × 버튼', el('fxBoard').querySelectorAll('[data-act="fxdrop"]').length, 3);
+ok('L5 기본 보드에서는 × 보임', el('fxBoard').querySelector('.fx-drop').hidden === false);
+
+/* × 로 기본 통화(위안) 빼기 */
+click(cellOf('CNY').querySelector('[data-act="fxdrop"]'));
+eq('L6 × 로 위안 빼기', boardOrder(), 'KRW,USD');
+ok('L7 빼면 금액칸도 사라짐', !el('fxRmbIn'));
+ok('L8 빼도 환율은 남음', A.fxPer().CNY > 0);
+
+/* ＋ 목록으로 다시 더하기 */
+el('fxAddSel').value = 'CNY';
+fireChange(el('fxAddSel'));
+eq('L9 추가 목록으로 위안 되돌림', boardOrder(), 'KRW,USD,CNY');
+ok('L10 추가되면 환율칸 생김', el('fxRmbKrw').value === '186');
+
+/* 칸의 통화 바꾸기: 위안 칸 → 유로 칸 */
+clearBoard();
+type(el('fxKrwIn'), '145000');
+eq('L11 바꾸기 전 위안 금액', el('fxRmbIn').value, '779.57');
+pickOf('CNY').value = 'EUR';
+fireChange(pickOf('CNY'));
+eq('L12 위안 칸이 유로로', boardOrder(), 'KRW,USD,EUR');
+ok('L13 유로 금액칸 생김', !!el('fxIn_EUR'));
+ok('L14 위안 금액칸 사라짐', !el('fxRmbIn'));
+eq('L15 바꿔도 금액이 이어진다', el('fxIn_EUR').value, '100.00');
+eq('L16 기준 금액 그대로', el('fxKrwIn').value, '145,000');
+eq('L17 달러도 그대로', el('fxUsdIn').value, '107.81');
+ok('L18 유로 환율줄 생김', el('fxRate_EUR').value === '1,450');
+ok('L19 위안 환율줄 사라짐', !el('fxRmbKrw'));
+
+/* 이미 보이는 통화를 고르면 두 칸을 맞바뀔다 */
+pickOf('USD').value = 'EUR';
+fireChange(pickOf('USD'));
+eq('L20 두 칸 맞바꾸기', boardOrder(), 'KRW,EUR,USD');
+eq('L21 맞바뀌어도 유로 금액 유지', el('fxIn_EUR').value, '100.00');
+eq('L22 맞바뀌어도 달러 금액 유지', el('fxUsdIn').value, '107.81');
+eq('L23 맞바꾼 뒤 달러 환율칸', el('fxUsdKrw').value, '1,345');
+
+/* 원화 없이 보드 쓰기: USD · JPY */
+toBoard(['USD', 'JPY']);
+eq('L24 원화 없는 보드', boardOrder(), 'USD,JPY');
+ok('L25 원화 금액칸 없음', !el('fxKrwIn'));
+ok('L26 달러 환율칸은 남음', el('fxUsdKrw').value === '1,345');
+ok('L27 엔 환율칸', el('fxRate_JPY').value === '8.9');
+type(el('fxIn_JPY'), '10000');
+eq('L28 엔 → 달러(원화 칸 없이)', el('fxUsdIn').value, '66.17');
+ok('L29 엔 칸이 기준', cellOf('JPY').querySelector('[data-role="anchor"]').hidden === false);
+eq('L30 환율줄은 보이는 외화만', el('fxRates').querySelectorAll('.fx-rate').length, 2);
+
+/* 보드에서 빠져도 환율·환산·표시는 그대로 */
+eq('L31 원화 기준축 유지', A.fxPer().KRW, 1);
+eq('L32 유로 환율 유지', A.fxPer().EUR, 1450);
+eq('L33 싱가포르 환율 유지', A.fxPer().SGD, 1000);
+eq('L34 원화 환산 유지', A.fxConvert(100, 'USD', 'KRW'), 134500);
+eq('L35 보드에 없어도 위안 표시', A.curDispTotals({ supply: 11000, vat: 1100, grand: 12100 }, 'CNY').grand, 65.05);
+ok('L36 보드에 없어도 달러 계산서', A.sheetHTML({
+  number: 'x', type: 'statement', vatMode: 'exclusive', issueDate: '2026-12-10', clientName: 'A',
+  items: [{ name: 'a', spec: '', qty: 1, price: 10000, amount: 10000, kind: 'normal' }],
+  memo: '', status: 'unpaid', cur: 'USD'
+}).indexOf('$8.17') >= 0);
+
+/* 마지막 한 칸은 남긴다 */
+toBoard(['JPY']);
+eq('L37 한 칸만 남길 수 있다', boardOrder(), 'JPY');
+eq('L38 마지막 한 칸은 못 뺀다', A.fxRemoveCur('JPY'), false);
+ok('L39 마지막 칸엔 × 숨김', el('fxBoard').querySelector('.fx-drop').hidden === true);
+ok('L40 한 칸만 있어도 추가 가능', el('fxAddSel').options === undefined || el('fxAddSel').innerHTML.indexOf('value="USD"') >= 0);
+
+/* 저장·복원 */
+var savedFx = JSON.parse(localStorage.getItem('fx_rates') || '{}');
+eq('L41 보드 목록 저장', (savedFx.board || []).join(','), 'JPY');
+ok('L42 저장된 환율은 11통화', !!(savedFx.per && savedFx.per.USD > 0 && savedFx.per.EUR > 0));
+eq('L43 저장값 다듬기(별칭·중복·오류)', A.fxNormBoard(['usd', 'RMB', 'ZZZ', 'USD']).join(','), 'USD,CNY');
+eq('L44 빈 저장값은 기본 세 칸', A.fxNormBoard([]).join(','), 'KRW,USD,CNY');
+eq('L45 예전 저장값(보드 없음)', A.fxNormBoard(null).join(','), 'KRW,USD,CNY');
+eq('L46 클라우드로 보낼 보드 상태', A.fxBoardState().board.join(','), 'JPY');
+
+/* 11통화 전부 올리기 */
+toBoard(['KRW', 'USD', 'CNY', 'EUR', 'JPY', 'GBP', 'CAD', 'AUD', 'HKD', 'TWD', 'SGD']);
+eq('L47 11칸 모두', el('fxBoard').querySelectorAll('.fx-cell').length, 11);
+eq('L48 환율줄 10 + 교차 1', el('fxRates').querySelectorAll('.fx-rate').length, 11);
+ok('L49 추가 목록 숨김', el('fxAddSel').parentNode.hidden === true);
+toBoard(['KRW', 'USD', 'CNY']);
+clearBoard();
 
 /* ---------- 결과 ---------- */
 var pass = 0;

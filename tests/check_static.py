@@ -202,7 +202,13 @@ chk('README Firebase 안내', 'FIREBASE_CONFIG' in open(os.path.join(HERE, '..',
 # ---------- 기존 기능 보존 ----------
 chk('기존 탭 3개', all(('data-tab="%s"' % t) in html for t in ('create', 'history', 'supplier')))
 chk('블록 01~06', re.findall(r'<span class="block-no">(\d+)</span>', html)[:6] == ['01', '02', '03', '04', '05', '06'])
-chk('환율 입력 3종', all(('id="%s"' % i) in html for i in ('fxUsdKrw', 'fxRmbKrw', 'fxUsdRmb')))
+chk('환율 입력칸 동적 생성(USD·CNY 기존 id 유지)',
+    all(k in script for k in ("'fxUsdKrw'", "'fxRmbKrw'", "'fxUsdRmb'")) and 'function fxRateRowHTML' in script)
+chk('보드 칸마다 통화 선택·빼기', 'function fxCellHTML' in script and 'function fxChangeSlotCur' in script
+    and 'data-act="fxdrop"' in script and "'cur.pickAria'" in script)
+chk('보드 통화 목록 저장(자유 선택)', 'function fxNormBoard' in script and 'board: fx.board.slice()' in script
+    and 'function fxRenderBoard' in script)
+chk('마지막 한 칸은 남김', "if (fx.board.length <= 1) return false" in script)
 chk('역산 버튼', 'id="btnReverse"' in html and 'id="btnApplyFx"' in html)
 chk('품목 즐겨찾기', 'id="btnFavs"' in html and 'id="favPanel"' in html)
 chk('도장 SVG 필터', 'feTurbulence' in html)
