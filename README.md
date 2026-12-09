@@ -58,7 +58,7 @@ python3 -m http.server 8000
 ```bash
 python3 tests/check_static.py   # 메타데이터·마크업·후원 설정 정적 검사
 python3 tests/run_core.py       # 기존 발행기 기능 회귀 (260개)
-python3 tests/run_support.py    # GeoIP 분기·후원 모달 (278개)
+python3 tests/run_support.py    # GeoIP 분기·후원 모달 (283개)
 ```
 
 QuickJS(`pip install quickjs`)와 DOM 스텁(`tests/domstub.js`)으로 브라우저 없이 실행합니다.

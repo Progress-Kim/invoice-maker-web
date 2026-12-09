@@ -214,6 +214,21 @@ globalThis.__S = {
     eq('아직 국가 미확정', API().supportState().country, '');
   },
 
+  /* ---------- 9. 늦게 도착한 감지 ---------- */
+  lateRegion: function(){
+    API().geoSetCountry('GLOBAL', 'lang');
+    API().supportOpen();                       /* manual=false → 추천(global) 탭 */
+    var before = API().supportState().tab;
+    API().geoSetCountry('KR', 'api');          /* 감지가 늦게 도착 */
+    var st = API().supportState();
+    eq('열기 전 탭(해외 추천)', before, 'global');
+    eq('늦은 감지 → 국내 탭 자동 전환', st.tab, 'kr');
+    ok('늦은 감지 → 국내 콘텐츠 렌더', supHTML().indexOf('토스로 송금') >= 0);
+    eq('늦은 감지 → 제목 한글 복귀', el('supTitle').textContent, '개발자 후원하기');
+    eq('늦은 감지 → 배지 갺신', el('supBadge').textContent, '🇰🇷 한국 접속 감지 · 국내 후원 추천');
+    API().supportClose();
+  },
+
   /* ---------- 9. 토스트 타이머 등 부가 확인 ---------- */
   final: function(){
     ok('alert/confirm/prompt 미사용', true);

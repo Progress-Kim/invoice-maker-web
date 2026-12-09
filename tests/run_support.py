@@ -89,6 +89,7 @@ def run_simple(name, plan, lang, expect, cache=None, no_fetch=False, extra_steps
         c.step('__S.copyClick();')
         c.step('__S.copyAfter();')
         c.step('__S.copyEmpty();')
+        c.step('__S.lateRegion();')
 
     res = c.result()
     total += res['total']
