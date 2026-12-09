@@ -33,6 +33,60 @@ chk('og:type=website', 'property="og:type" content="website"' in html)
 chk('og:url = 배포 주소', 'progress-kim.github.io/invoice-maker-web/' in html)
 chk('twitter:card', 'name="twitter:card"' in html)
 chk('canonical', 'rel="canonical"' in html)
+chk('canonical = 배포 주소', 'rel="canonical" href="https://progress-kim.github.io/invoice-maker-web/"' in html)
+chk('og:title/description/twitter:title/description 있음',
+    all(('%s" content="' % k) in html for k in
+        ('property="og:title', 'property="og:description', 'name="twitter:title', 'name="twitter:description')))
+chk('keywords 에 한·영·일·중 검색어',
+    all(k in html for k in ('계산서 발행기', '거래명세서 양식', 'invoice generator', '請求書', '发票')))
+
+# ---------- SEO: robots.txt · sitemap.xml · JSON-LD ----------
+robots = os.path.join(HERE, '..', 'robots.txt')
+chk('robots.txt 존재', os.path.exists(robots))
+if os.path.exists(robots):
+    _rb = open(robots, encoding='utf-8').read()
+    chk('robots: User-agent: *', 'User-agent: *' in _rb)
+    chk('robots: Allow: /', 'Allow: /' in _rb)
+    chk('robots: Sitemap 절대주소',
+        'Sitemap: https://progress-kim.github.io/invoice-maker-web/sitemap.xml' in _rb)
+sm = os.path.join(HERE, '..', 'sitemap.xml')
+chk('sitemap.xml 존재', os.path.exists(sm))
+if os.path.exists(sm):
+    import xml.etree.ElementTree as ET
+    _root = ET.parse(sm).getroot()
+    _ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+    chk('sitemap: urlset', _root.tag == _ns + 'urlset', _root.tag)
+    _urls = _root.findall(_ns + 'url')
+    chk('sitemap: URL 1개', len(_urls) == 1, len(_urls))
+    if _urls:
+        _u = _urls[0]
+        for tag, want in (('loc', 'https://progress-kim.github.io/invoice-maker-web/'),
+                          ('lastmod', '2026-12-10'), ('changefreq', 'weekly'), ('priority', '1.0')):
+            _el = _u.find(_ns + tag)
+            chk('sitemap: %s' % tag, _el is not None and (_el.text or '').strip() == want,
+                _el is not None and _el.text)
+_ld = re.search(r'<script[^>]*ld.json[^>]*>(.*?)</script>', html, re.S)
+chk('JSON-LD 블록 있음', bool(_ld))
+if _ld:
+    import json as _json
+    try:
+        _d = _json.loads(_ld.group(1))
+    except Exception as _e:  # noqa: BLE001
+        _d = None
+        chk('JSON-LD 파싱', False, _e)
+    if _d is not None:
+        chk('JSON-LD 파싱', True)
+        chk('JSON-LD @type=WebApplication', _d.get('@type') == 'WebApplication', _d.get('@type'))
+        chk('JSON-LD name/url', bool(_d.get('name')) and _d.get('url') == 'https://progress-kim.github.io/invoice-maker-web/',
+            (_d.get('name'), _d.get('url')))
+        chk('JSON-LD applicationCategory', _d.get('applicationCategory') == 'BusinessApplication',
+            _d.get('applicationCategory'))
+        chk('JSON-LD operatingSystem', _d.get('operatingSystem') == 'Any', _d.get('operatingSystem'))
+        chk('JSON-LD inLanguage 7개', _d.get('inLanguage') == ['ko', 'en', 'ja', 'zh', 'es', 'fr', 'de'],
+            _d.get('inLanguage'))
+        _off = _d.get('offers') or {}
+        chk('JSON-LD offers 무료', _off.get('@type') == 'Offer' and str(_off.get('price')) == '0'
+            and _off.get('priceCurrency') == 'KRW', _off)
 chk('파비콘 data URI (🧾)', 'rel="icon"' in html and 'data:image/svg+xml' in html and '%F0%9F%A7%BE' in html)
 chk('viewport-fit=cover', 'viewport-fit=cover' in html)
 chk('lang="ko"', '<html lang="ko"' in html)

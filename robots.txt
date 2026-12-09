@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://progress-kim.github.io/invoice-maker-web/sitemap.xml
