@@ -134,7 +134,7 @@ setDiscMode(r0, 'amount');
 eq('B12 금액으로 바꾸면 자리표시자 0', discIn(r0).placeholder, '0');
 typeDisc(r0, '5000');
 eq('B13 금액 5,000 할인', amtOf(r0), '55,530');
-eq('B14 금액 미리보기', discPrev(r0).textContent, '−5,000 → 55,530');
+eq('B14 금액 미리보기', discPrev(r0).textContent, '5,000원 · −5,000 → 55,530');
 blur(discIn(r0));
 eq('B15 금액은 쉼표로 정리', discIn(r0).value, '5,000');
 typeDisc(r0, '999999');
@@ -378,6 +378,199 @@ eq('H2 외화 품목 개별 할인 금액', amtOf(rH), '54,472');
 eq('H3 환산 합계에도 개별 할인 반영', api().fxItemTotals().krw, 54472);
 typeDisc(rH, '');
 eq('H4 할인 지우면 환산 합계 원복', api().fxItemTotals().krw, 60525);
+
+/* ---------- I. 연속(중복) 할인 계산 ---------- */
+function steps(){ return arguments; }
+function seqItem(price, list){
+  var out = { name: '본체', qty: 1, price: price, kind: 'normal', itemDiscounts: [] };
+  for (var i = 0; i < list.length; i++) out.itemDiscounts.push({ value: list[i][0], mode: list[i][1] });
+  return out;
+}
+var S1 = seqItem(100000, [[8, 'percent'], [10, 'percent']]);
+eq('I1 8%→10% 순액 (82,800)', api().lineNet(S1), 82800);
+eq('I2 8%→10% 할인액 (17,200)', api().lineDiscount(S1), 17200);
+eq('I3 계산 함수와 같은 값', api().calcItemNetFromGross(100000, S1), 82800);
+var S2 = seqItem(100000, [[10, 'percent'], [5000, 'amount']]);
+eq('I4 % 다음 금액 순액 (85,000)', api().lineNet(S2), 85000);
+eq('I5 % 다음 금액 할인액 (15,000)', api().lineDiscount(S2), 15000);
+var S3 = seqItem(100000, [[5000, 'amount'], [10, 'percent']]);
+eq('I6 금액 다음 % 순액 (85,500)', api().lineNet(S3), 85500);
+eq('I7 금액 다음 % 할인액 (14,500)', api().lineDiscount(S3), 14500);
+var S4 = seqItem(100000, [[10, 'percent'], [5000, 'amount'], [10, 'percent']]);
+eq('I8 세 단계 순액 (76,500)', api().lineNet(S4), 76500);
+eq('I9 세 단계 할인액 (23,500)', api().lineDiscount(S4), 23500);
+eq('I10 단계를 바꾸면 값이 달라진다', api().lineNet(seqItem(100000, [[5000, 'amount'], [10, 'percent'], [10, 'percent']])), 76950);
+eq('I11 100% 단계 뒤에는 0원', api().lineNet(seqItem(100000, [[100, 'percent'], [10, 'percent']])), 0);
+eq('I12 100% 단계는 역산 대상이 아니다', api().stepsTakeNet([{ value: 100, mode: 'percent' }]), false);
+eq('I13 150%는 100%로 (0원)', api().lineNet(seqItem(1000, [[150, 'percent']])), 0);
+eq('I14 큰 금액 단계는 줄 금액까지', api().lineNet(seqItem(1000, [[999999, 'amount']])), 0);
+eq('I15 금액이 남으면 0원 아래로 안 내려간다', api().lineNet(seqItem(1000, [[800, 'amount'], [800, 'amount']])), 0);
+eq('I16 0 단계는 건너뛴다', api().lineNet(seqItem(1000, [[0, 'percent'], [10, 'percent']])), 900);
+eq('I17 수량에 두 단계', api().lineNet({ qty: 9, price: 3363, kind: 'normal', itemDiscounts: [{ value: 10, mode: 'percent' }, { value: 10, mode: 'percent' }] }), 24516);
+eq('I18 단계 값은 2자리까지 보존', api().normItemDiscStep({ value: 7.5, mode: 'percent' }).value, 7.5);
+eq('I19 예전 필드는 한 단계로 읽힌다', api().normItemDiscounts(P10).length, 1);
+eq('I20 예전 필드 값 그대로', api().normItemDiscounts(A5000)[0].value, 5000);
+eq('I21 단계 배열이 있으면 그것을 쓴다', api().lineNet({ qty: 1, price: 60530, kind: 'normal', itemDiscount: 5000, itemDiscounts: [{ value: 10, mode: 'percent' }] }), 54477);
+eq('I22 단계 표시', api().itemDiscStepsText(S1), '8% → 10%');
+eq('I23 단계 표시(% + 금액)', api().itemDiscStepsText(S2), '10% → 5,000원');
+eq('I24 문서 배지: 두 단계', api().itemDiscNote(S1), '할인 8% → 10% (-17,200)');
+eq('I25 문서 배지: 한 단계 그대로', api().itemDiscNote(P10), '할인 10% -6,053');
+eq('I26 문서 배지: 한 단계 금액 그대로', api().itemDiscNote(A5000), '할인 -5,000');
+eq('I27 단가 계산에 단계 배열', api().netAtPrice(100000, 1, [{ value: 8, mode: 'percent' }, { value: 10, mode: 'percent' }]), 82800);
+eq('I28 순액에서 할인 전 금액 찾기', api().solveGrossForSteps(82800, [{ value: 8, mode: 'percent' }, { value: 10, mode: 'percent' }]), 100000);
+var allocSeq = api().allocateNetPrices(82800, [{ qty: 1, weight: 100000, steps: [{ value: 8, mode: 'percent' }, { value: 10, mode: 'percent' }] }]);
+eq('I29 역산 배분: 연속 할인 단가', allocSeq.prices[0], 100000);
+eq('I30 역산 배분: 합계 일치', allocSeq.sum, 82800);
+
+/* ---------- J. 화면: 할인 단계 추가 · 빼기 ---------- */
+function stepRows(row){ return row.querySelectorAll('.disc-step'); }
+function stepIn(row, i){ var s = stepRows(row)[i]; return s ? s.querySelector('[data-f="itemdisc"]') : null; }
+function stepMode(row, i){ var s = stepRows(row)[i]; return s ? s.querySelector('[data-f="itemdiscmode"]') : null; }
+function addStep(row){ click(row.querySelector('[data-act="discadd"]')); }
+function delStep(row, i){ var s = stepRows(row)[i]; if (s){ var b = s.querySelector('[data-act="discdel"]'); if (b) click(b); } }
+function setStep(row, i, val, mode){
+  var m = stepMode(row, i);
+  if (m && mode && m.value !== mode){ m.value = mode; __fire(m, 'change'); }
+  var inp = stepIn(row, i);
+  if (inp) type(inp, val);
+}
+var curSelJ = rowAt(0).querySelector('[data-f="fxcur"]');
+curSelJ.value = 'KRW';
+__fire(curSelJ, 'change');
+clearRow(rowAt(0));
+api().setDiscSteps(rowAt(0), []);
+type(rowAt(0).querySelector('[data-f="name"]'), '본체');
+type(rowAt(0).querySelector('[data-f="qty"]'), '1');
+type(rowAt(0).querySelector('[data-f="price"]'), '100000');
+eq('J1 기본 단계 한 줄', stepRows(rowAt(0)).length, 1);
+ok('J2 할인 추가 단추 있음', !!rowAt(0).querySelector('[data-act="discadd"]'));
+addStep(rowAt(0));
+addStep(rowAt(0));
+eq('J3 단계 두 개 더하면 세 줄', stepRows(rowAt(0)).length, 3);
+setStep(rowAt(0), 0, '8', 'percent');
+setStep(rowAt(0), 1, '10', 'percent');
+eq('J4 두 단계 적용 줄 금액', amtOf(rowAt(0)), '82,800');
+eq('J5 두 단계 미리보기', discPrev(rowAt(0)).textContent, '8% → 10% · −17,200 → 82,800');
+eq('J6 두 단계 합계', el('tGrand').textContent, '91,080원');
+ok('J7 할인 걸린 줄 표시', rowAt(0).classList.contains('has-itemdisc'), rowAt(0).className);
+delStep(rowAt(0), 2);
+eq('J8 빈 단계를 빼면 두 줄', stepRows(rowAt(0)).length, 2);
+eq('J9 빼도 금액 그대로', amtOf(rowAt(0)), '82,800');
+setStep(rowAt(0), 0, '150', 'percent');
+blur(stepIn(rowAt(0), 0));
+eq('J10 단계 퍼센트 100 초과는 100', stepIn(rowAt(0), 0).value, '100');
+eq('J11 100% 단계면 0원', amtOf(rowAt(0)), '0');
+delStep(rowAt(0), 1);
+eq('J12 단계 하나 남음', stepRows(rowAt(0)).length, 1);
+setStep(rowAt(0), 0, '8', 'percent');
+addStep(rowAt(0));
+setStep(rowAt(0), 1, '5000', 'amount');
+eq('J13 % 다음 금액 줄 금액', amtOf(rowAt(0)), '87,000');
+eq('J14 % 다음 금액 미리보기', discPrev(rowAt(0)).textContent, '8% → 5,000원 · −13,000 → 87,000');
+delStep(rowAt(0), 1);
+delStep(rowAt(0), 0);
+eq('J15 다 빼면 빈 단계 한 줄', stepRows(rowAt(0)).length, 1);
+eq('J16 다 빼면 할인 없음', amtOf(rowAt(0)), '100,000');
+eq('J17 다 빼면 미리보기 없음', discPrev(rowAt(0)).textContent, '');
+setStep(rowAt(0), 0, '8', 'percent');
+addStep(rowAt(0));
+setStep(rowAt(0), 1, '10', 'percent');
+var readJ = api().readItems()[0];
+eq('J18 readItems 단계 수', readJ.itemDiscounts.length, 2);
+eq('J19 readItems 첫 단계', readJ.itemDiscounts[0].value + '|' + readJ.itemDiscounts[0].mode, '8|percent');
+eq('J20 readItems 둘째 단계', readJ.itemDiscounts[1].value + '|' + readJ.itemDiscounts[1].mode, '10|percent');
+eq('J21 예전 필드는 첫 단계', readJ.itemDiscount + '|' + readJ.itemDiscountMode, '8|percent');
+eq('J22 readItems 줄 금액', readJ.amount, 82800);
+
+/* ---------- K. 역산: 연속 할인 ---------- */
+type(el('fxTarget'), '91080');
+click(el('btnReverse'));
+eq('K1 역산 단가 되돌림 (100,000)', priceOf(rowAt(0)), '100,000');
+eq('K2 역산 줄 금액 82,800', amtOf(rowAt(0)), '82,800');
+eq('K3 역산 합계 91,080', el('tGrand').textContent, '91,080원');
+eq('K4 역산 뒤에도 단계 유지', stepRows(rowAt(0)).length, 2);
+type(el('fxTarget'), '60000');
+click(el('btnReverse'));
+eq('K5 연속 할인 역산 합계', el('tGrand').textContent, '60,000원');
+eq('K6 연속 할인 역산 공급가', api().readItems()[0].amount, api().supplyForTotal(60000, 'exclusive'));
+ok('K7 역산 안내에 품목 할인', el('toast').textContent.indexOf('품목 할인') >= 0, el('toast').textContent);
+var keptK = priceOf(rowAt(0));
+addStep(rowAt(0));
+setStep(rowAt(0), 2, '100', 'percent');
+type(el('fxTarget'), '50000');
+click(el('btnReverse'));
+ok('K8 100% 단계가 있으면 역산 불가 안내', el('toast').textContent.indexOf('100%') >= 0, el('toast').textContent);
+eq('K9 100%일 때 단가 그대로', priceOf(rowAt(0)), keptK);
+delStep(rowAt(0), 2);
+var r2k = newRow(1);
+type(r2k.querySelector('[data-f="name"]'), '팬 커버');
+type(r2k.querySelector('[data-f="qty"]'), '1');
+type(r2k.querySelector('[data-f="price"]'), '20000');
+type(el('fxTarget'), '100000');
+click(el('btnReverse'));
+eq('K10 두 줄(한 줄 연속 할인) 역산 합계', el('tGrand').textContent, '100,000원');
+eq('K11 두 줄 합이 공급가', api().itemsSum(api().readItems()), api().supplyForTotal(100000, 'exclusive'));
+click(rowAt(1).querySelector('[data-act="remove"]'));
+
+/* ---------- L. 즐겨찾기: 연속 할인 저장·복원 ---------- */
+click(rowAt(0).querySelector('[data-act="fav"]'));
+var storeL = JSON.parse(localStorage.getItem('fav_items') || 'null');
+ok('L1 즐겨찾기 저장(앞에 추가)', storeL && storeL.length >= 1 && storeL[0].itemDiscounts, JSON.stringify(storeL));
+eq('L2 즐겨찾기 단계 수', storeL[0].itemDiscounts.length, 2);
+eq('L3 즐겨찾기 둘째 단계', storeL[0].itemDiscounts[1].value, 10);
+api().toggleFavPanel(true);
+ok('L4 즐겨찾기 목록에 단계 표시', el('favList').textContent.indexOf('할인 8% → 10%') >= 0, el('favList').textContent);
+api().toggleFavPanel(false);
+click(el('btnAddItem'));
+var emptyL = rowAt(rows().length - 1);
+api().insertFav(0);
+eq('L5 복원된 단계 수', stepRows(emptyL).length, 2);
+eq('L6 복원된 첫 단계', stepIn(emptyL, 0).value + '|' + stepMode(emptyL, 0).value, '8|percent');
+eq('L7 복원된 둘째 단계', stepIn(emptyL, 1).value + '|' + stepMode(emptyL, 1).value, '10|percent');
+eq('L8 복원된 줄 금액', amtOf(emptyL), api().comma(api().calcItemNetFromGross(Number(storeL[0].price), storeL[0])));
+ok('L9 단계가 다르면 다른 즐겨찾기 키', api().favKey(storeL[0]) !== api().favKey({ name: storeL[0].name, spec: storeL[0].spec, cur: storeL[0].cur, kind: 'normal', itemDiscounts: [{ value: 8, mode: 'percent' }] }));
+var mergedL = api().mergeFavs([], [{ name: '케이스', spec: '', qty: 1, price: 10000, cur: 'KRW', fx: 0, kind: 'normal', itemDiscount: 15, itemDiscountMode: 'percent', itemDiscounts: [{ value: 5, mode: 'percent' }, { value: 2000, mode: 'amount' }] }]);
+eq('L10 클라우드 즐겨찾기 단계 보존', mergedL[0].itemDiscounts.length, 2);
+eq('L11 클라우드 즐겨찾기 둘째 단계', mergedL[0].itemDiscounts[1].value, 2000);
+click(rowAt(1).querySelector('[data-act="remove"]'));
+
+/* ---------- M. 미리보기·PNG·예전 저장본 ---------- */
+var invM = {
+  number: '2026-12-10-012', type: 'statement', vatMode: 'exclusive',
+  issueDate: '2026-12-10', dueDate: '', clientName: '한결상사', clientBizNo: '', clientContact: '',
+  items: [S1, P10], memo: ''
+};
+var sheetM = api().sheetHTML(invM);
+ok('M1 미리보기에 연속 할인 배지', sheetM.indexOf('할인 8% → 10% (-17,200)') >= 0, sheetM.slice(0, 300));
+ok('M2 미리보기에 할인 후 줄 금액', sheetM.indexOf('82,800') >= 0);
+ok('M3 미리보기에 예전 한 단계 배지', sheetM.indexOf('할인 10% -6,053') >= 0);
+ok('M4 미리보기에 깨짐 없음', sheetM.indexOf('undefined') < 0 && sheetM.indexOf('NaN') < 0);
+var __origCreateM = document.createElement;
+globalThis.__canvas3 = null;
+document.createElement = function(tag){
+  if (String(tag).toLowerCase() === 'canvas'){
+    globalThis.__canvas3 = canvasStub();
+    return globalThis.__canvas3;
+  }
+  return __origCreateM(tag);
+};
+api().exportPNG(invM);
+document.createElement = __origCreateM;
+var drawnM = globalThis.__canvas3 ? globalThis.__canvas3._ctx._texts.join('\n') : '';
+ok('M5 PNG에 연속 할인 표시', drawnM.indexOf('할인 8% → 10% (-17,200)') >= 0, drawnM.slice(0, 400));
+ok('M6 PNG에 할인 후 금액', drawnM.indexOf('82,800') >= 0);
+var legacyRowM = api().addItemRow({ name: '옛 품목', qty: 2, price: 1500, kind: 'normal', itemDiscount: 300 });
+eq('M7 예전 품목은 단계 한 줄', stepRows(legacyRowM).length, 1);
+eq('M8 예전 품목 단계 값', stepIn(legacyRowM, 0).value, '300');
+eq('M9 예전 품목 단계 방식', stepMode(legacyRowM, 0).value, 'amount');
+eq('M10 예전 품목 줄 금액', amtOf(legacyRowM), '2,700');
+var newRowM = api().addItemRow(S1);
+eq('M11 단계가 있는 품목을 줄로 열면 두 줄', stepRows(newRowM).length, 2);
+eq('M12 열린 줄 금액', amtOf(newRowM), '82,800');
+var readM = api().readItems();
+eq('M13 다시 읽어도 단계 유지', readM[readM.length - 1].itemDiscounts.length, 2);
+click(newRowM.querySelector('[data-act="remove"]'));
+click(legacyRowM.querySelector('[data-act="remove"]'));
 
 JSON.stringify({ total: __result.length, pass: __result.filter(function(r){ return r.pass; }).length,
   fails: __result.filter(function(r){ return !r.pass; }) });

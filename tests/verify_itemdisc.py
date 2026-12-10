@@ -1,12 +1,12 @@
-"""실제 Chromium(헤드리스)에서 품목별 개별 할인(금액 · %)을 확인한다.
+"""실제 Chromium(헤드리스)에서 품목별 개별 할인(여러 단계 연속)을 확인한다.
 
     python3 tests/verify_itemdisc.py
 
-- 이미 올린 일반 품목 줄에 할인 칸(금액/%)이 보이고, 10%를 넣으면
-  줄 금액·미리보기·합계가 바로 바뀌는지 (390px · 1280px)
-- 금액 할인, 서비스·할인 줄에서는 칸이 숨는지
-- 미리보기 계산서에 '할인 10% -6,053' 배지와 할인 후 금액이 나오는지
-- 가로 넘침 없음, 콘솔 오류 0
+- 일반 품목 줄에 할인 단계 칸이 보이고, 10% + 10%를 차례로 걸면
+  줄 금액·미리보기·합계가 겹쳐 계산대로 바뀌는지 (390px · 1280px)
+- 단계 추가(+ 할인 추가)·빼기(×)가 되는지
+- 미리보기 계산서에 '할인 10% → 10% (-11,501)' 배지와 할인 후 금액이 나오는지
+- 서비스·할인 줄에서는 칸이 숨는지, 가로 넘침 없음, 콘솔 오류 0
 """
 import http.server
 import os
@@ -51,8 +51,11 @@ def collect(page, errors):
 
 SNAP = """() => {
   const row = document.querySelector('.item-row');
-  const pick = (r, f) => {const el = r.querySelector('[data-f="' + f + '"]'); return el ? el.value : null;};
-  const txt = (r, role) => {const el = r.querySelector('[data-role="' + role + '"]'); return el ? el.textContent : null;};
+  const pick = (r, f) => {const el = r.querySelector('[data-f="' + f + '"]'); return el ? el.value : null;}
+  const txt = (r, role) => {const el = r.querySelector('[data-role="' + role + '"]'); return el ? el.textContent : null;}
+  const steps = row.querySelectorAll('.disc-step');
+  const stepPick = (i, f) => {const s = steps[i]; if (!s) return null;
+    const el = s.querySelector('[data-f="' + f + '"]'); return el ? el.value : null;}
   return {
     discHidden: row.querySelector('.item-disc').hidden,
     mode: pick(row, 'itemdiscmode'),
@@ -62,7 +65,11 @@ SNAP = """() => {
     grand: document.getElementById('tGrand').textContent,
     supply: document.getElementById('tSupply').textContent,
     has: row.classList.contains('has-itemdisc'),
-    kindHidden: row.querySelector('[data-f="kind"]') ? pick(row, 'kind') : null
+    steps: steps.length,
+    s0: stepPick(0, 'itemdisc'), s0m: stepPick(0, 'itemdiscmode'),
+    s1: stepPick(1, 'itemdisc'), s1m: stepPick(1, 'itemdiscmode'),
+    addBtn: !!row.querySelector('[data-act="discadd"]'),
+    kind: pick(row, 'kind')
   };
 }"""
 
@@ -83,34 +90,38 @@ def run(width, height, label):
         page.wait_for_timeout(120)
         before = page.evaluate(SNAP)
 
-        # 퍼센트 10%
-        page.select_option('.item-row [data-f="itemdiscmode"]', 'percent')
-        page.fill('.item-row [data-f="itemdisc"]', '10')
+        # 퍼센트 10% 한 단계
+        page.select_option('.item-row .disc-step [data-f="itemdiscmode"]', 'percent')
+        page.fill('.item-row .disc-step [data-f="itemdisc"]', '10')
         page.wait_for_timeout(150)
         pct = page.evaluate(SNAP)
 
-        # 금액 5,000
-        page.select_option('.item-row [data-f="itemdiscmode"]', 'amount')
-        page.fill('.item-row [data-f="itemdisc"]', '5000')
+        # + 할인 추가 → 둘째 단계 10%
+        page.click('.item-row [data-act="discadd"]')
         page.wait_for_timeout(150)
-        amt = page.evaluate(SNAP)
+        page.select_option('.item-row .disc-step:nth-of-type(2) [data-f="itemdiscmode"]', 'percent')
+        page.fill('.item-row .disc-step:nth-of-type(2) [data-f="itemdisc"]', '10')
+        page.wait_for_timeout(200)
+        seq = page.evaluate(SNAP)
         page.evaluate("() => { const el = document.getElementById('itemList'); if (el) el.scrollIntoView({block: 'start'}); }")
         page.wait_for_timeout(200)
-        page.screenshot(path=os.path.join(HERE, '..', 'browser', 'itemdisc_%s_row.png' % label))
+        page.screenshot(path=os.path.join(HERE, '..', 'browser', 'itemseq_%s_row.png' % label))
 
-        # 미리보기 계산서에 할인 표시
-        page.select_option('.item-row [data-f="itemdiscmode"]', 'percent')
-        page.fill('.item-row [data-f="itemdisc"]', '10')
-        page.wait_for_timeout(150)
+        # 미리보기 계산서에 연속 할인 표시
         page.fill('#fClient', '한결상사')
         page.evaluate("() => { const b = Array.from(document.querySelectorAll('#btnPreview, #btnPreviewSide')).find(x => x.offsetParent !== null); if (b) b.click(); }")
         page.wait_for_timeout(400)
         sheet = page.evaluate("() => document.getElementById('sheetWrap').innerHTML")
         page.evaluate("() => { const el = document.getElementById('sheetWrap'); if (el) el.scrollIntoView({block: 'center'}); }")
         page.wait_for_timeout(150)
-        page.screenshot(path=os.path.join(HERE, '..', 'browser', 'itemdisc_%s_sheet.png' % label))
+        page.screenshot(path=os.path.join(HERE, '..', 'browser', 'itemseq_%s_sheet.png' % label))
         page.click('#btnClose')
         page.wait_for_timeout(150)
+
+        # 둘째 단계 빼기
+        page.click('.item-row .disc-step:nth-of-type(2) [data-act="discdel"]')
+        page.wait_for_timeout(200)
+        one = page.evaluate(SNAP)
 
         # 서비스·할인 줄에서는 할인 칸이 숨는다
         page.select_option('.item-row [data-f="kind"]', 'service')
@@ -128,9 +139,11 @@ def run(width, height, label):
             const r = e.getBoundingClientRect();
             return r.width > 0 && r.right > window.innerWidth + 1;
           }).slice(0, 4).map(e => (e.id || e.className || e.tagName) + '@' + Math.round(e.getBoundingClientRect().right))})""")
-        page.screenshot(path=os.path.join(HERE, '..', 'browser', 'itemdisc_%s_main.png' % label), full_page=True)
+        page.evaluate("() => { const el = document.getElementById('itemList'); if (el) el.scrollIntoView({block: 'start'}); }")
+        page.wait_for_timeout(150)
+        page.screenshot(path=os.path.join(HERE, '..', 'browser', 'itemseq_%s_main.png' % label), full_page=True)
         browser.close()
-    return {'before': before, 'pct': pct, 'amt': amt, 'sheet': sheet, 'svc': svc,
+    return {'before': before, 'pct': pct, 'seq': seq, 'one': one, 'sheet': sheet, 'svc': svc,
             'disc': disc, 'back': back, 'overflow': overflow, 'errors': errors}
 
 
@@ -141,14 +154,17 @@ def main():
         for width, height, label in ((1280, 900, 'desktop'), (390, 844, 'mobile')):
             r = run(width, height, label)
             print('== %s (%dx%d)' % (label, width, height))
-            print('   할인 전: 칸숨김=%s 방식=%s 줄금액=%s 합계=%s' % (
-                r['before']['discHidden'], r['before']['mode'], r['before']['amount'], r['before']['grand']))
-            print('   10%%: 줄금액=%s 미리보기=%s 합계=%s 강조=%s' % (
-                r['pct']['amount'], r['pct']['prev'], r['pct']['grand'], r['pct']['has']))
-            print('   금액 5000: 줄금액=%s 미리보기=%s 합계=%s' % (
-                r['amt']['amount'], r['amt']['prev'], r['amt']['grand']))
-            print('   계산서 배지=%s / 할인 후 54,477=%s' % (
-                '할인 10% -6,053' in r['sheet'], '54,477' in r['sheet']))
+            print('   할인 전: 칸숨김=%s 방식=%s 단계=%d 줄금액=%s 합계=%s' % (
+                r['before']['discHidden'], r['before']['mode'], r['before']['steps'],
+                r['before']['amount'], r['before']['grand']))
+            print('   10%%: 단계=%d 줄금액=%s 미리보기=%s 합계=%s 강조=%s' % (
+                r['pct']['steps'], r['pct']['amount'], r['pct']['prev'],
+                r['pct']['grand'], r['pct']['has']))
+            print('   10%%+10%%: 단계=%d 줄금액=%s 미리보기=%s 합계=%s' % (
+                r['seq']['steps'], r['seq']['amount'], r['seq']['prev'], r['seq']['grand']))
+            print('   계산서 배지=%s / 할인 후 49,029=%s' % (
+                '할인 10% → 10% (-11,501)' in r['sheet'], '49,029' in r['sheet']))
+            print('   둘째 단계 뺀 뒤: 단계=%d 줄금액=%s' % (r['one']['steps'], r['one']['amount']))
             print('   서비스 줄 숨김=%s / 할인 줄 숨김=%s / 일반 복귀=%s' % (
                 r['svc']['discHidden'], r['disc']['discHidden'], r['back']['discHidden']))
             print('   가로 넘침: doc=%s win=%s %s' % (
@@ -157,15 +173,22 @@ def main():
             checks = [
                 r['before']['discHidden'] is False,
                 r['before']['mode'] == 'amount',
+                r['before']['steps'] == 1,
+                r['before']['addBtn'] is True,
                 r['before']['amount'] == '60,530',
+                r['pct']['steps'] == 1,
                 r['pct']['amount'] == '54,477',
                 r['pct']['prev'] == '10% · −6,053 → 54,477',
                 r['pct']['grand'] == '59,925원',
                 r['pct']['has'] is True,
-                r['amt']['amount'] == '55,530',
-                r['amt']['grand'] == '61,083원',
-                '할인 10% -6,053' in r['sheet'],
-                '54,477' in r['sheet'],
+                r['seq']['steps'] == 2,
+                r['seq']['amount'] == '49,029',
+                r['seq']['prev'] == '10% → 10% · −11,501 → 49,029',
+                r['seq']['grand'] == '53,932원',
+                '할인 10% → 10% (-11,501)' in r['sheet'],
+                '49,029' in r['sheet'],
+                r['one']['steps'] == 1,
+                r['one']['amount'] == '54,477',
                 r['svc']['discHidden'] is True,
                 r['disc']['discHidden'] is True,
                 r['back']['discHidden'] is False,
