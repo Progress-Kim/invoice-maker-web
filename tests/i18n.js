@@ -151,7 +151,7 @@ globalThis.__I = {
     eq('환율 안내문', txt(el('fxNote')), exp.fxNote);
     eq('합계 단위', txt(el('tGrand')), '0' + exp.unit);
     eq('금액 말표기(0)', txt(el('tKor')), exp.zeroWords);
-    eq('품목 종류 옵션', txt(el('itemList').querySelectorAll('option')[0]), exp.kindNormal);
+    eq('품목 종류 옵션', txt(el('itemList').querySelector('[data-f="kind"]').querySelector('option')), exp.kindNormal);
     eq('품목 줄 placeholder', el('itemList').querySelector('[data-f="name"]').getAttribute('placeholder'), exp.itemNamePh);
     eq('즐겨찾기 버튼', txt(el('btnFavs')), exp.favBtn);
     eq('푸터 문구', txt(document.querySelector('[data-i18n="footer.free"]')), exp.footer);

@@ -82,6 +82,7 @@ SUITES = [
     ('즐겨찾기', 'core_favs.js', dict(seed_all=True, rates={"usdKrw": 1345, "rmbKrw": 186})),
     ('통화 다종(11종)·환산·표시', 'core_curs.js', dict(seed_all=False, rates=None)),
     ('할인 방식(금액·퍼센트)·여러 할인 줄', 'core_disc.js', dict(seed_all=False, rates=None)),
+    ('품목별 개별 할인(금액·퍼센트)', 'core_itemdisc.js', dict(seed_all=False, rates=None)),
     ('게스트 모드(로그인 없음)', 'core_guest.js', dict(seed_all=False, rates=None)),
 ]
 
