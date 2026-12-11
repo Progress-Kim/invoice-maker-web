@@ -164,13 +164,20 @@ python3 -m http.server 8000
 - **목표 합계 역산**은 품목별 할인(여러 단계 포함)과 전체 할인을 모두 반영합니다. 줄마다 `순액 = 줄 금액에 단계 할인을 차례로 적용한 금액`(`calcItemNetFromGross`)으로 두고 전체 할인을 되돌려 일반 합계 목표를 구한 뒤, 비중대로 나눠 단가 ±1원으로 반올림 차이까지 흡수해 목표 합계를 정확히 맞춥니다. 순액은 단가가 늘면 줄지 않는 함수라 단계가 섞여 있어도 이분 탐색으로 풀립니다. 품목이 전부 100% 할인이거나 전체 할인율 합이 100% 이상이면 안내 문구를 보여 줍니다.
 - 즐겨찾기(★)도 할인 방식을 함께 저장·복원하고, 예전에 저장한 계산서·즐겨찾기(`discountMode` 없음)는 금액 할인으로 읽습니다.
 
+### 합계 칸의 `정가 합계` · `총 할인`
+
+- 할인이 하나라도 걸려 있으면 편집 화면 **05 금액** 칸과 미리보기 HTML·2x PNG의 요약 칸에서 `공급가액` 바로 위에 두 줄이 붙습니다: `정가 합계`(품목별·전체 할인 전 단가×수량 합)와 `총 할인`(품목별 할인 + 전체 할인, 빨간 `-금액`).
+- `discountBreakdown(items)`가 `{ gross, item, invoice, total }`을 한 번에 구합니다. `정가 합계 - 총 할인`은 할인 후 품목 합계(부가세 별도면 공급가액, 포함이면 합계금액)와 같습니다.
+- 표시 통화가 외화면 발행 시점 환율로 환산해 보여 주고(`dispMoney`), 할인이 0인 계산서는 두 줄을 숨겨 요약 칸이 예전과 똑같습니다.
+- 7개 국어 라벨: 정가 합계 = `Original` / `定価小計` / `原价小计` / `Subtotal orig.` / `Sous-total brut` / `Urspr. Zwischensumme`, 총 할인 = `Total discount` / `割引合計` / `总折扣` / `Descuento total` / `Remise totale` / `Gesamtrabatt`.
+
 ## 테스트
 
 ```bash
 python3 tests/check_static.py   # 메타데이터·마크업·후원/계정 설정·i18n 키 정적 검사
-python3 tests/run_core.py       # 기존 발행기 기능 회귀 + 통화 11종·보드 자유 선택 + 할인(품목별·연속 단계·전체)·역산 + 게스트 모드 (784개)
+python3 tests/run_core.py       # 기존 발행기 기능 회귀 + 통화 11종·보드 자유 선택 + 할인(품목별·연속 단계·전체)·정가 합계·총 할인·역산 + 게스트 모드 (833개)
 python3 tests/run_support.py    # GeoIP 분기·후원 모달·계좌 복사 (345개)
-python3 tests/run_i18n.py       # 7개 국어 사전·판별·화면·계산서·PNG (584개)
+python3 tests/run_i18n.py       # 7개 국어 사전·판별·화면·계산서·PNG·정가 합계/총 할인 라벨 (640개)
 python3 tests/run_auth.py       # 배포본 설정·로그인·클라우드 동기화·merge·디바운스 (393개)
 ```
 
@@ -180,7 +187,7 @@ QuickJS(`pip install quickjs`)와 DOM 스텁(`tests/domstub.js`)으로 브라우
 
 ```bash
 python3 tests/capture_i18n.py   # 320/360/1280px 넘침 검사 + 언어별 스크린샷·PNG
-python3 tests/verify_browser.py # 데스크톱·390px 헤드리스 크롬에서 보드 자유 선택·빼기·맞바꾸기 확인 (콘솔 오류 0)
+python3 tests/verify_browser.py # 데스크톱·390px 헤드리스 크롬에서 보드 자유 선택·빼기·맞바꾸기 + 합계 칸 정가 합계/총 할인 확인 (콘솔 오류 0)
 python3 tests/verify_itemdisc.py # 데스크톱·390px에서 품목별 할인 단계 추가·빼기·미리보기·계산서 배지 확인 (콘솔 오류 0)
 ```
 
