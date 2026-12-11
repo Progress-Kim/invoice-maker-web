@@ -186,7 +186,13 @@ globalThis.__I = {
     ok('sheet: 공급받는 자 구역', html.indexOf('>' + exp.partyClient + '<') >= 0);
     ok('sheet: 합계 말표기', html.indexOf(exp.words) >= 0, exp.words);
     ok('sheet: 무상 단가', html.indexOf('>' + exp.free + '<') >= 0);
-    ok('sheet: 서비스/할인 태그', html.indexOf('>' + exp.tagService + '<') >= 0 && html.indexOf('>' + exp.tagDiscount + '<') >= 0);
+    ok('sheet: 할인 줄 태그', html.indexOf('>' + exp.tagDiscount + '<') >= 0);
+    /* 할인 문서: 정가 합계·총 할인 줄이 공급가액 위에 보인다 */
+    ok('sheet: 정가 합계 라벨', html.indexOf('>' + exp.grossLabel + '<') >= 0, exp.grossLabel);
+    ok('sheet: 총 할인 라벨', html.indexOf('>' + exp.discLabel + '<') >= 0, exp.discLabel);
+    ok('sheet: 총 할인은 -금액', html.indexOf('>-1,000<') >= 0, html.slice(-600));
+    ok('sheet: 정가 줄이 공급가액 위', html.indexOf(exp.grossLabel) < html.indexOf('>' + api.trIn(exp.lang, 'sheet.supply') + '<'), 'order');
+    ok('sheet: 할인 줄은 할인 색', html.indexOf('class="sl disc"') >= 0);
     ok('sheet: 발행일 라벨', html.indexOf('>' + exp.issueDate + '<') >= 0);
     ok('sheet: 비고 라벨', html.indexOf('>' + exp.memo + '<') >= 0);
     ok('sheet: 특수문자 없는 깨짐 없음', html.indexOf('undefined') < 0 && html.indexOf('{{') < 0);
@@ -214,6 +220,9 @@ globalThis.__I = {
     ok('PNG: 비고 라벨', all.indexOf(exp.memo) >= 0);
     ok('PNG: 단위 표기', all.indexOf(exp.unit.trim()) >= 0, all.slice(-120));
     ok('PNG: 태그', all.indexOf(exp.tagService) >= 0 && all.indexOf(exp.tagDiscount) >= 0);
+    ok('PNG: 정가 합계 라벨', all.indexOf(exp.grossLabel) >= 0, exp.grossLabel);
+    ok('PNG: 총 할인 라벨', all.indexOf(exp.discLabel) >= 0, exp.discLabel);
+    ok('PNG: 총 할인 금액', all.indexOf('-1,000') >= 0, all.slice(-260));
     if (exp.lang !== 'ko') ok('PNG: 한글 잔여 없음', !hangul(all), (all.match(/[\uAC00-\uD7A3]+/g) || []).slice(0, 5).join(','));
     eq('PNG: 저장 토스트', txt(el('toast')), exp.pngSaved);
     /* 잘림 없음: 모든 글자가 캔버스 안에 들어온다 */

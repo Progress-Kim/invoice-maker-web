@@ -217,6 +217,100 @@ def run(width, height, label):
             'overflow': overflow, 'errors': errors}
 
 
+def run_discount(width, height, label):
+    """합계 칸의 정가 합계·총 할인 줄: 할인이 있을 때만, 공급가액 위에."""
+    errors = []
+    out = {}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={'width': width, 'height': height})
+        collect(page, errors)
+        page.add_init_script("localStorage.setItem('ui_lang','ko')")
+        page.goto('http://127.0.0.1:%d/index.html' % PORT, wait_until='load')
+        page.wait_for_timeout(1000)
+
+        page.fill('.item-row [data-f="name"]', '커스텀 본체')
+        page.fill('.item-row [data-f="qty"]', '1')
+        page.fill('.item-row [data-f="price"]', '100000')
+        page.wait_for_timeout(200)
+        out['plain'] = page.evaluate("""() => ({
+          grossHidden: document.getElementById('tGrossRow').hidden,
+          discHidden: document.getElementById('tDiscRow').hidden,
+          grand: document.getElementById('tGrand').textContent
+        })""")
+
+        # 품목 줄 개별 할인 10%
+        page.select_option('.item-row [data-f="itemdiscmode"]', 'percent')
+        page.fill('.item-row [data-f="itemdisc"]', '10')
+        page.wait_for_timeout(250)
+        out['item'] = page.evaluate("""() => ({
+          grossHidden: document.getElementById('tGrossRow').hidden,
+          gross: document.getElementById('tGross').textContent,
+          disc: document.getElementById('tDisc').textContent,
+          supply: document.getElementById('tSupply').textContent
+        })""")
+
+        # 문서 전체 할인 5,000원
+        page.click('#btnAddItem')
+        page.wait_for_timeout(200)
+        page.select_option('.item-row:last-child [data-f="kind"]', 'discount')
+        page.wait_for_timeout(200)
+        page.fill('.item-row:last-child [data-f="price"]', '5000')
+        page.wait_for_timeout(250)
+        out['both'] = page.evaluate("""() => ({
+          gross: document.getElementById('tGross').textContent,
+          disc: document.getElementById('tDisc').textContent,
+          supply: document.getElementById('tSupply').textContent,
+          grand: document.getElementById('tGrand').textContent,
+          labelGross: document.getElementById('tGrossRow').querySelector('span').textContent,
+          labelDisc: document.getElementById('tDiscRow').querySelector('span').textContent,
+          discColor: getComputedStyle(document.getElementById('tDisc')).color
+        })""")
+        page.screenshot(path=os.path.join(HERE, '..', 'browser', 'summary_%s_editor.png' % label), full_page=True)
+
+        # 미리보기 요약 칸
+        page.fill('#fClient', '한결상사')
+        page.evaluate("() => { const b = Array.from(document.querySelectorAll('#btnPreview, #btnPreviewSide')).find(x => x.offsetParent !== null); if (b) b.click(); }")
+        page.wait_for_timeout(500)
+        out['sheet'] = page.evaluate("""() => {
+          const w = document.getElementById('sheetWrap');
+          const lines = Array.from(w.querySelectorAll('.sheet-lines .sl')).map(s => ({
+            label: s.querySelector('span').textContent,
+            value: s.querySelector('b').textContent,
+            color: getComputedStyle(s.querySelector('b')).color,
+            disc: s.className.indexOf('disc') >= 0
+          }));
+          return { open: !document.getElementById('modal').hidden, lines: lines, html: w.innerHTML };
+        }""")
+        try:
+            page.locator('#sheetWrap .sheet-sum').screenshot(
+                path=os.path.join(HERE, '..', 'browser', 'summary_%s_sheet.png' % label))
+        except Exception as e:
+            out['shotErr'] = str(e)
+        out['overflowSheet'] = overflow_of(page)
+        page.click('#btnClose')
+        page.wait_for_timeout(200)
+
+        # 할인을 모두 지우면 원래대로 (줄 숨김)
+        page.fill('.item-row:last-child [data-f="price"]', '')
+        page.fill('.item-row [data-f="itemdisc"]', '')
+        page.wait_for_timeout(250)
+        out['cleared'] = page.evaluate("""() => ({
+          grossHidden: document.getElementById('tGrossRow').hidden,
+          discHidden: document.getElementById('tDiscRow').hidden,
+          supply: document.getElementById('tSupply').textContent
+        })""")
+        page.evaluate("() => { const b = Array.from(document.querySelectorAll('#btnPreview, #btnPreviewSide')).find(x => x.offsetParent !== null); if (b) b.click(); }")
+        page.wait_for_timeout(400)
+        out['plainSheet'] = page.evaluate("() => document.getElementById('sheetWrap').innerHTML")
+        page.click('#btnClose')
+        page.wait_for_timeout(150)
+        out['overflow'] = overflow_of(page)
+        browser.close()
+    out['errors'] = errors
+    return out
+
+
 def main():
     httpd = serve()
     ok = True
@@ -280,11 +374,74 @@ def main():
             if not all(checks):
                 ok = False
                 print('   !! 실패한 검사:', [i for i, c in enumerate(checks) if not c])
+        ok = report_discount() and ok
     finally:
         httpd.shutdown()
     print()
     print('RESULT:', 'ALL PASS' if ok else 'FAIL')
     return 0 if ok else 2
+
+
+def report_discount():
+    print('== 합계 칸: 정가 합계 · 총 할인')
+    good = True
+    for width, height, label in ((1280, 900, 'desktop'), (390, 844, 'mobile')):
+        try:
+            r = run_discount(width, height, label)
+        except Exception as e:
+            print('   !! 실행 실패 (%s): %s' % (label, e))
+            return False
+        lines = r['sheet']['lines']
+        print('   [%s] 할인 없음: 정가줄 숨김 %s · 총할인줄 숨김 %s' % (
+            label, r['plain']['grossHidden'], r['plain']['discHidden']))
+        print('   [%s] 품목 10%%: 정가 %s · %s · 공급가 %s' % (
+            label, r['item']['gross'], r['item']['disc'], r['item']['supply']))
+        print('   [%s] 품목 10%% + 전체 5,000: %s / %s / 공급가 %s / 합계 %s' % (
+            label, r['both']['gross'], r['both']['disc'], r['both']['supply'], r['both']['grand']))
+        print('   [%s] 미리보기 요약 줄 %d개: %s' % (
+            label, len(lines), ' | '.join(s['label'] + ' ' + s['value'] for s in lines)))
+        print('   [%s] 할인부 색 %s / 일반부 색 %s' % (
+            label, lines[1]['color'] if len(lines) > 1 else '-', lines[0]['color'] if lines else '-'))
+        print('   [%s] 지우면 숨김: %s · 공급가 %s' % (
+            label, r['cleared']['grossHidden'], r['cleared']['supply']))
+        print('   [%s] 할인 없는 미리보기에 정가 줄 없음: %s' % (
+            label, '정가 합계' not in r['plainSheet']))
+        print('   [%s] 가로 넘침(미리보기 열림) doc=%s win=%s %s' % (
+            label, r['overflowSheet']['docW'], r['overflowSheet']['winW'], r['overflowSheet']['wide']))
+        print('   [%s] 콘솔 오류 %d %s' % (label, len(r['errors']), r['errors'][:3]))
+        checks = [
+            r['plain']['grossHidden'] is True,
+            r['plain']['discHidden'] is True,
+            r['item']['grossHidden'] is False,
+            r['item']['gross'] == '100,000원',
+            r['item']['disc'] == '-10,000원',
+            r['item']['supply'] == '90,000원',
+            r['both']['gross'] == '100,000원',
+            r['both']['disc'] == '-15,000원',
+            r['both']['supply'] == '85,000원',
+            r['both']['grand'] == '93,500원',
+            r['both']['labelGross'] == '정가 합계',
+            r['both']['labelDisc'] == '총 할인',
+            r['both']['discColor'].startswith('rgb('),
+            len(lines) == 5,
+            lines[0]['label'] == '정가 합계' and lines[0]['value'] == '100,000',
+            lines[1]['label'] == '총 할인' and lines[1]['value'] == '-15,000',
+            lines[2]['label'] == '공급가액' and lines[2]['value'] == '85,000',
+            lines[3]['value'] == '8,500',
+            lines[4]['label'] == '합계' and lines[4]['value'] == '93,500',
+            lines[1]['disc'] is True and lines[1]['color'] == 'rgb(200, 62, 55)',
+            lines[0]['disc'] is False,
+            r['cleared']['grossHidden'] is True and r['cleared']['discHidden'] is True,
+            r['cleared']['supply'] == '100,000원',
+            '정가 합계' not in r['plainSheet'] and '총 할인' not in r['plainSheet'],
+            r['overflowSheet']['docW'] <= r['overflowSheet']['winW'],
+            r['overflow']['docW'] <= r['overflow']['winW'],
+            len(r['errors']) == 0,
+        ]
+        if not all(checks):
+            good = False
+            print('   !! 실패한 검사:', [i for i, c in enumerate(checks) if not c])
+    return good
 
 
 if __name__ == '__main__':

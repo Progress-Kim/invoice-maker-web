@@ -572,5 +572,161 @@ eq('M13 다시 읽어도 단계 유지', readM[readM.length - 1].itemDiscounts.l
 click(newRowM.querySelector('[data-act="remove"]'));
 click(legacyRowM.querySelector('[data-act="remove"]'));
 
+/* ---------- N. 합계 칸: 정가 합계 · 총 할인 ---------- */
+/* 줄을 모두 비워 할인 없는 상태로 만든다 */
+var rowsN = rows();
+for (var nk = 0; nk < rowsN.length; nk++){
+  setKind(rowsN[nk], 'normal');
+  api().setDiscSteps(rowsN[nk], []);
+  var nmode = rowsN[nk].querySelector('[data-f="discmode"]');
+  if (nmode){ nmode.value = 'amount'; __fire(nmode, 'change'); }
+  clearRow(rowsN[nk]);
+}
+eq('N0 줄을 모두 비우면 합계 0', el('tGrand').textContent, '0원');
+eq('N1 할인이 없으면 정가 줄 숨김', el('tGrossRow').hidden, true);
+eq('N2 할인이 없으면 총 할인 줄 숨김', el('tDiscRow').hidden, true);
+
+var n0 = rowAt(0);
+type(n0.querySelector('[data-f="name"]'), '본체');
+type(n0.querySelector('[data-f="qty"]'), '1');
+type(n0.querySelector('[data-f="price"]'), '100000');
+setDiscMode(n0, 'percent');
+typeDisc(n0, '10');
+eq('N3 품목 할인이 생기면 정가 줄 보임', el('tGrossRow').hidden, false);
+eq('N4 품목 할인이 생기면 총 할인 줄 보임', el('tDiscRow').hidden, false);
+eq('N5 정가 합계는 할인 전 금액', el('tGross').textContent, '100,000원');
+eq('N6 총 할인은 음수 표기', el('tDisc').textContent, '-10,000원');
+eq('N7 공급가액은 할인 후 금액', el('tSupply').textContent, '90,000원');
+
+/* 문서 전체 할인(금액) 한 줄 더 */
+var n1 = newRow(1);
+setKind(n1, 'discount');
+type(n1.querySelector('[data-f="name"]'), '단골 할인');
+type(n1.querySelector('[data-f="qty"]'), '1');
+type(n1.querySelector('[data-f="price"]'), '5000');
+eq('N8 총 할인 = 품목 10,000 + 전체 5,000', el('tDisc').textContent, '-15,000원');
+eq('N9 정가 합계는 그대로', el('tGross').textContent, '100,000원');
+eq('N10 공급가액 = 85,000원', el('tSupply').textContent, '85,000원');
+eq('N11 합계 = 93,500원', el('tGrand').textContent, '93,500원');
+
+/* 문서 전체 할인(퍼센트)도 총 할인에 더해진다 */
+var n2 = newRow(2);
+setKind(n2, 'discount');
+var n2mode = n2.querySelector('[data-f="discmode"]');
+n2mode.value = 'percent';
+__fire(n2mode, 'change');
+type(n2.querySelector('[data-f="price"]'), '10');
+eq('N12 퍼센트 전체 할인 포함 총 할인', el('tDisc').textContent, '-24,000원');
+eq('N13 퍼센트 전체 할인 후 공급가액', el('tSupply').textContent, '76,000원');
+
+/* 계산 모델: 품목별 연속 할인 · 전체 할인 · 할인 없음 */
+var bdMix = api().discountBreakdown(MIX);
+eq('N14 정가 합계(MIX)', bdMix.gross, 90797);
+eq('N15 품목 할인 합(MIX)', bdMix.item, 3027);
+eq('N16 전체 할인 합(MIX: 8,777+3,000)', bdMix.invoice, 11777);
+eq('N17 총 할인(MIX)', bdMix.total, 14804);
+eq('N18 정가 - 총 할인 = 품목 합계', bdMix.gross - bdMix.total, api().itemsSum(MIX));
+var bdSeq = api().discountBreakdown([S1]);
+eq('N19 연속 할인(8%→10%) 정가', bdSeq.gross, 100000);
+eq('N20 연속 할인(8%→10%) 품목 할인', bdSeq.item, 17200);
+eq('N21 연속 할인(8%→10%) 총 할인', bdSeq.total, 17200);
+eq('N22 연속 할인 순액과 일치', bdSeq.gross - bdSeq.total, api().itemsSum([S1]));
+var bdPlain = api().discountBreakdown([ONE]);
+eq('N23 할인 없는 품목 정가 = 줄 금액', bdPlain.gross, 60530);
+eq('N24 할인 없으면 총 할인 0', bdPlain.total, 0);
+eq('N25 할인 없으면 품목 할인 0', bdPlain.item, 0);
+eq('N26 빈 품목 총 할인 0', api().discountBreakdown([]).total, 0);
+var bdSvc = api().discountBreakdown([
+  { name: '본체', qty: 1, price: 100000, kind: 'normal' },
+  { name: '설치', qty: 1, price: 50000, kind: 'service' },
+  { name: '쿠폰', qty: 1, price: 10000, kind: 'discount' }
+]);
+eq('N27 서비스 줄은 정가 합계에서 빠짐', bdSvc.gross, 100000);
+eq('N28 서비스 줄은 총 할인에 안 들어감', bdSvc.total, 10000);
+var bdFull = api().discountBreakdown([
+  { name: '본체', qty: 1, price: 10000, kind: 'normal', itemDiscount: 100, itemDiscountMode: 'percent' }
+]);
+eq('N29 100% 품목 할인이면 정가 = 총 할인', bdFull.gross, 10000);
+eq('N30 100% 품목 할인이면 총 할인 = 정가', bdFull.total, 10000);
+eq('N31 100% 품목 할인이면 품목 합계 0', api().itemsSum([{ name: '본체', qty: 1, price: 10000, kind: 'normal', itemDiscount: 100, itemDiscountMode: 'percent' }]), 0);
+
+/* 표시 통화 환산 */
+eq('N32 원화는 그대로', api().dispMoney(90797, 'KRW'), 90797);
+eq('N33 달러 환산(1,300원/달러)', api().dispMoney(10000, 'USD', 1300), 7.69);
+eq('N34 엔화는 정수', api().dispMoney(10000, 'JPY', 9), 1111);
+
+/* 미리보기 HTML: 할인 있을 때만 두 줄, 공급가액 위 */
+var sheetN = api().sheetHTML(inv);
+ok('N35 미리보기에 정가 합계 줄', sheetN.indexOf('>정가 합계<') >= 0, sheetN.slice(-900));
+ok('N36 미리보기에 총 할인 줄', sheetN.indexOf('>총 할인<') >= 0);
+ok('N37 총 할인은 -금액', sheetN.indexOf('>-14,804<') >= 0, sheetN.slice(-700));
+ok('N38 정가 합계가 공급가액보다 위', sheetN.indexOf('정가 합계') < sheetN.indexOf('>공급가액<'), 'order');
+ok('N39 총 할인 줄은 할인 색 클래스', sheetN.indexOf('class="sl disc"') >= 0);
+ok('N40 할인 없는 문서엔 정가 줄 없음', plain.indexOf('정가 합계') < 0 && plain.indexOf('총 할인') < 0);
+ok('N41 할인 없는 문서엔 할인 색 줄 없음', plain.indexOf('sl disc') < 0);
+
+/* 2x PNG */
+function canvasStubN(){
+  var ctx = {
+    _texts: [], _stack: [], _moved: false,
+    font: '', fillStyle: '', strokeStyle: '', lineWidth: 1, textAlign: 'left', textBaseline: '', globalAlpha: 1,
+    save: function(){ ctx._stack.push(ctx._moved); },
+    restore: function(){ ctx._moved = !!ctx._stack.pop(); },
+    scale: function(){}, translate: function(){ ctx._moved = true; }, rotate: function(){ ctx._moved = true; },
+    beginPath: function(){}, moveTo: function(){}, lineTo: function(){}, quadraticCurveTo: function(){},
+    closePath: function(){}, fill: function(){}, stroke: function(){}, fillRect: function(){}, strokeRect: function(){},
+    measureText: function(s){ return { width: String(s).length * 6 }; },
+    fillText: function(s, x, y){ ctx._texts.push({ s: String(s), x: Number(x), y: Number(y), color: ctx.fillStyle, align: ctx.textAlign }); }
+  };
+  return {
+    width: 0, height: 0,
+    getContext: function(){ return ctx; },
+    toBlob: function(cb){ cb(null); },
+    toDataURL: function(){ return 'data:image/png;base64,AAAA'; },
+    _ctx: ctx
+  };
+}
+var __origCreateN = document.createElement;
+globalThis.__canvas4 = null;
+document.createElement = function(tag){
+  if (String(tag).toLowerCase() === 'canvas'){
+    globalThis.__canvas4 = canvasStubN();
+    return globalThis.__canvas4;
+  }
+  return __origCreateN(tag);
+};
+api().exportPNG(inv);
+document.createElement = __origCreateN;
+var drawnN = globalThis.__canvas4 ? globalThis.__canvas4._ctx._texts : [];
+var textsN = drawnN.map(function(t){ return t.s; });
+var allN = textsN.join('\n');
+ok('N42 PNG에 정가 합계', allN.indexOf('정가 합계') >= 0, allN.slice(-260));
+ok('N43 PNG에 총 할인', allN.indexOf('총 할인') >= 0);
+ok('N44 PNG에 총 할인 금액 -14,804', allN.indexOf('-14,804') >= 0);
+ok('N45 PNG에서 정가 줄이 공급가액 위', textsN.indexOf('정가 합계') < textsN.indexOf('공급가액'), 'order');
+ok('N46 PNG에서 할인 값은 공급가액 위', textsN.indexOf('-14,804') < textsN.indexOf('공급가액'), 'order');
+ok('N47 PNG 할인 값 색은 붉은색', (function(){
+  for (var i = 0; i < drawnN.length; i++){
+    if (drawnN[i].s === '-14,804') return String(drawnN[i].color).toUpperCase() === '#C83E37';
+  }
+  return false;
+})(), 'color');
+var __origCreateN2 = document.createElement;
+globalThis.__canvas5 = null;
+document.createElement = function(tag){
+  if (String(tag).toLowerCase() === 'canvas'){
+    globalThis.__canvas5 = canvasStubN();
+    return globalThis.__canvas5;
+  }
+  return __origCreateN2(tag);
+};
+api().exportPNG({
+  number: 'plain', type: 'statement', vatMode: 'exclusive', issueDate: '2026-12-10', dueDate: '',
+  clientName: 'A', clientBizNo: '', clientContact: '', items: [ONE], memo: ''
+});
+document.createElement = __origCreateN2;
+var plainN = globalThis.__canvas5 ? globalThis.__canvas5._ctx._texts.join('\n') : '';
+ok('N48 할인 없는 PNG엔 정가 줄 없음', plainN.indexOf('정가 합계') < 0 && plainN.indexOf('총 할인') < 0, plainN.slice(-200));
+
 JSON.stringify({ total: __result.length, pass: __result.filter(function(r){ return r.pass; }).length,
   fails: __result.filter(function(r){ return !r.pass; }) });
