@@ -169,7 +169,7 @@ python3 -m http.server 8000
 - 할인이 하나라도 걸려 있으면 편집 화면 **05 금액** 칸과 미리보기 HTML·2x PNG의 요약 칸에서 `공급가액` 바로 위에 두 줄이 붙습니다: `정가 합계`(품목별·전체 할인 전 단가×수량 합)와 `총 할인`(품목별 할인 + 전체 할인, 빨간 `-금액`).
 - `discountBreakdown(items)`가 `{ gross, item, invoice, total }`을 한 번에 구합니다. `정가 합계 - 총 할인`은 할인 후 품목 합계(부가세 별도면 공급가액, 포함이면 합계금액)와 같습니다.
 - 표시 통화가 외화면 발행 시점 환율로 환산해 보여 주고(`dispMoney`), 할인이 0인 계산서는 두 줄을 숨겨 요약 칸이 예전과 똑같습니다.
-- 7개 국어 라벨: 정가 합계 = `Original` / `定価小計` / `原价小计` / `Subtotal orig.` / `Sous-total brut` / `Urspr. Zwischensumme`, 총 할인 = `Total discount` / `割引合計` / `总折扣` / `Descuento total` / `Remise totale` / `Gesamtrabatt`.
+- 7개 국어 라벨: 정가 합계 = `Original` / `定価小計` / `原价小计` / `Subtotal orig.` / `Sous-total brut` / `Urspr. Summe`, 총 할인 = `Total discount` / `割引合計` / `总折扣` / `Descuento total` / `Remise totale` / `Gesamtrabatt`.
 
 ## 테스트
 

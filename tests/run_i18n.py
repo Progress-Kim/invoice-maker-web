@@ -126,7 +126,7 @@ EXP = {
         zeroWords='Gesamt 0 KRW (zzgl. MwSt.)', itemNamePh='Bezeichnung', favBtn='★ Favoriten',
         footer='Kostenloser Online-Rechnungs-Generator', emptyTitle='Noch keine Rechnung',
         previewBtn='Vorschau & ausstellen', pngSaved='Bild gespeichert', supportBtn='Unterstützen',
-        grossLabel='Urspr. Zwischensumme', discLabel='Gesamtrabatt',
+        grossLabel='Urspr. Summe', discLabel='Gesamtrabatt',
         supTitle='Entwickler unterstützen', supTitleGlobal='Entwickler unterstützen',
         supToss='Mit Toss senden', supBank='Direkt auf ein Konto senden', supTabKr='🇰🇷 Korea', supClose='Schließen',
     ),
