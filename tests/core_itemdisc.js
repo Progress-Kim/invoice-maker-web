@@ -705,9 +705,9 @@ ok('N43 PNG에 총 할인', allN.indexOf('총 할인') >= 0);
 ok('N44 PNG에 총 할인 금액 -14,804', allN.indexOf('-14,804') >= 0);
 ok('N45 PNG에서 정가 줄이 공급가액 위', textsN.indexOf('정가 합계') < textsN.indexOf('공급가액'), 'order');
 ok('N46 PNG에서 할인 값은 공급가액 위', textsN.indexOf('-14,804') < textsN.indexOf('공급가액'), 'order');
-ok('N47 PNG 할인 값 색은 붉은색', (function(){
+ok('N47 PNG 할인 값 색은 토스 레드(#F04452)', (function(){
   for (var i = 0; i < drawnN.length; i++){
-    if (drawnN[i].s === '-14,804') return String(drawnN[i].color).toUpperCase() === '#C83E37';
+    if (drawnN[i].s === '-14,804') return String(drawnN[i].color).toUpperCase() === '#F04452';
   }
   return false;
 })(), 'color');

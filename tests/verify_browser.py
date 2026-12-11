@@ -429,7 +429,7 @@ def report_discount():
             lines[2]['label'] == '공급가액' and lines[2]['value'] == '85,000',
             lines[3]['value'] == '8,500',
             lines[4]['label'] == '합계' and lines[4]['value'] == '93,500',
-            lines[1]['disc'] is True and lines[1]['color'] == 'rgb(200, 62, 55)',
+            lines[1]['disc'] is True and lines[1]['color'] == 'rgb(240, 68, 82)',
             lines[0]['disc'] is False,
             r['cleared']['grossHidden'] is True and r['cleared']['discHidden'] is True,
             r['cleared']['supply'] == '100,000원',
